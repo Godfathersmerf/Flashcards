@@ -1,0 +1,1157 @@
+{
+ "version": 1,
+ "decks": [
+  {
+   "name": "Hiragana",
+   "key": "あ",
+   "cards": [
+    {
+     "front": "あ",
+     "reading": "a",
+     "note": "like \"ah\" · ア",
+     "speak": "あ"
+    },
+    {
+     "front": "い",
+     "reading": "i",
+     "note": "like \"ee\" · イ",
+     "speak": "い"
+    },
+    {
+     "front": "う",
+     "reading": "u",
+     "note": "\"oo\", lips relaxed · ウ",
+     "speak": "う"
+    },
+    {
+     "front": "え",
+     "reading": "e",
+     "note": "like \"eh\" · エ",
+     "speak": "え"
+    },
+    {
+     "front": "お",
+     "reading": "o",
+     "note": "like \"oh\" · オ",
+     "speak": "お"
+    },
+    {
+     "front": "か",
+     "reading": "ka",
+     "note": "like \"kah\" · カ",
+     "speak": "か"
+    },
+    {
+     "front": "き",
+     "reading": "ki",
+     "note": "like \"kee\" · キ",
+     "speak": "き"
+    },
+    {
+     "front": "く",
+     "reading": "ku",
+     "note": "like \"koo\" · ク",
+     "speak": "く"
+    },
+    {
+     "front": "け",
+     "reading": "ke",
+     "note": "like \"keh\" · ケ",
+     "speak": "け"
+    },
+    {
+     "front": "こ",
+     "reading": "ko",
+     "note": "like \"koh\" · コ",
+     "speak": "こ"
+    },
+    {
+     "front": "さ",
+     "reading": "sa",
+     "note": "like \"sah\" · サ",
+     "speak": "さ"
+    },
+    {
+     "front": "し",
+     "reading": "shi",
+     "note": "like \"she\" · シ",
+     "speak": "し"
+    },
+    {
+     "front": "す",
+     "reading": "su",
+     "note": "like \"soo\" · ス",
+     "speak": "す"
+    },
+    {
+     "front": "せ",
+     "reading": "se",
+     "note": "like \"seh\" · セ",
+     "speak": "せ"
+    },
+    {
+     "front": "そ",
+     "reading": "so",
+     "note": "like \"soh\" · ソ",
+     "speak": "そ"
+    },
+    {
+     "front": "た",
+     "reading": "ta",
+     "note": "like \"tah\" · タ",
+     "speak": "た"
+    },
+    {
+     "front": "ち",
+     "reading": "chi",
+     "note": "like \"chee\" · チ",
+     "speak": "ち"
+    },
+    {
+     "front": "つ",
+     "reading": "tsu",
+     "note": "\"ts\" of cats + oo · ツ",
+     "speak": "つ"
+    },
+    {
+     "front": "て",
+     "reading": "te",
+     "note": "like \"teh\" · テ",
+     "speak": "て"
+    },
+    {
+     "front": "と",
+     "reading": "to",
+     "note": "like \"toh\" · ト",
+     "speak": "と"
+    },
+    {
+     "front": "な",
+     "reading": "na",
+     "note": "like \"nah\" · ナ",
+     "speak": "な"
+    },
+    {
+     "front": "に",
+     "reading": "ni",
+     "note": "like \"nee\" · ニ",
+     "speak": "に"
+    },
+    {
+     "front": "ぬ",
+     "reading": "nu",
+     "note": "like \"noo\" · ヌ",
+     "speak": "ぬ"
+    },
+    {
+     "front": "ね",
+     "reading": "ne",
+     "note": "like \"neh\" · ネ",
+     "speak": "ね"
+    },
+    {
+     "front": "の",
+     "reading": "no",
+     "note": "like \"noh\" · ノ",
+     "speak": "の"
+    },
+    {
+     "front": "は",
+     "reading": "ha",
+     "note": "like \"hah\" · ハ",
+     "speak": "は"
+    },
+    {
+     "front": "ひ",
+     "reading": "hi",
+     "note": "like \"he\" · ヒ",
+     "speak": "ひ"
+    },
+    {
+     "front": "ふ",
+     "reading": "fu",
+     "note": "soft \"foo\", lips apart · フ",
+     "speak": "ふ"
+    },
+    {
+     "front": "へ",
+     "reading": "he",
+     "note": "like \"heh\" · ヘ",
+     "speak": "へ"
+    },
+    {
+     "front": "ほ",
+     "reading": "ho",
+     "note": "like \"hoh\" · ホ",
+     "speak": "ほ"
+    },
+    {
+     "front": "ま",
+     "reading": "ma",
+     "note": "like \"mah\" · マ",
+     "speak": "ま"
+    },
+    {
+     "front": "み",
+     "reading": "mi",
+     "note": "like \"mee\" · ミ",
+     "speak": "み"
+    },
+    {
+     "front": "む",
+     "reading": "mu",
+     "note": "like \"moo\" · ム",
+     "speak": "む"
+    },
+    {
+     "front": "め",
+     "reading": "me",
+     "note": "like \"meh\" · メ",
+     "speak": "め"
+    },
+    {
+     "front": "も",
+     "reading": "mo",
+     "note": "like \"moh\" · モ",
+     "speak": "も"
+    },
+    {
+     "front": "や",
+     "reading": "ya",
+     "note": "like \"yah\" · ヤ",
+     "speak": "や"
+    },
+    {
+     "front": "ゆ",
+     "reading": "yu",
+     "note": "like \"yoo\" · ユ",
+     "speak": "ゆ"
+    },
+    {
+     "front": "よ",
+     "reading": "yo",
+     "note": "like \"yoh\" · ヨ",
+     "speak": "よ"
+    },
+    {
+     "front": "ら",
+     "reading": "ra",
+     "note": "light tap \"rah\" · ラ",
+     "speak": "ら"
+    },
+    {
+     "front": "り",
+     "reading": "ri",
+     "note": "light tap \"ree\" · リ",
+     "speak": "り"
+    },
+    {
+     "front": "る",
+     "reading": "ru",
+     "note": "light tap \"roo\" · ル",
+     "speak": "る"
+    },
+    {
+     "front": "れ",
+     "reading": "re",
+     "note": "light tap \"reh\" · レ",
+     "speak": "れ"
+    },
+    {
+     "front": "ろ",
+     "reading": "ro",
+     "note": "light tap \"roh\" · ロ",
+     "speak": "ろ"
+    },
+    {
+     "front": "わ",
+     "reading": "wa",
+     "note": "like \"wah\" · ワ",
+     "speak": "わ"
+    },
+    {
+     "front": "を",
+     "reading": "wo",
+     "note": "like \"oh\" · ヲ",
+     "speak": "を"
+    },
+    {
+     "front": "ん",
+     "reading": "n",
+     "note": "hummed \"n\" · ン",
+     "speak": "ん"
+    }
+   ]
+  },
+  {
+   "name": "Katakana",
+   "key": "ア",
+   "cards": [
+    {
+     "front": "ア",
+     "reading": "a",
+     "note": "like \"ah\" · あ",
+     "speak": "ア"
+    },
+    {
+     "front": "イ",
+     "reading": "i",
+     "note": "like \"ee\" · い",
+     "speak": "イ"
+    },
+    {
+     "front": "ウ",
+     "reading": "u",
+     "note": "\"oo\", lips relaxed · う",
+     "speak": "ウ"
+    },
+    {
+     "front": "エ",
+     "reading": "e",
+     "note": "like \"eh\" · え",
+     "speak": "エ"
+    },
+    {
+     "front": "オ",
+     "reading": "o",
+     "note": "like \"oh\" · お",
+     "speak": "オ"
+    },
+    {
+     "front": "カ",
+     "reading": "ka",
+     "note": "like \"kah\" · か",
+     "speak": "カ"
+    },
+    {
+     "front": "キ",
+     "reading": "ki",
+     "note": "like \"kee\" · き",
+     "speak": "キ"
+    },
+    {
+     "front": "ク",
+     "reading": "ku",
+     "note": "like \"koo\" · く",
+     "speak": "ク"
+    },
+    {
+     "front": "ケ",
+     "reading": "ke",
+     "note": "like \"keh\" · け",
+     "speak": "ケ"
+    },
+    {
+     "front": "コ",
+     "reading": "ko",
+     "note": "like \"koh\" · こ",
+     "speak": "コ"
+    },
+    {
+     "front": "サ",
+     "reading": "sa",
+     "note": "like \"sah\" · さ",
+     "speak": "サ"
+    },
+    {
+     "front": "シ",
+     "reading": "shi",
+     "note": "like \"she\" · し",
+     "speak": "シ"
+    },
+    {
+     "front": "ス",
+     "reading": "su",
+     "note": "like \"soo\" · す",
+     "speak": "ス"
+    },
+    {
+     "front": "セ",
+     "reading": "se",
+     "note": "like \"seh\" · せ",
+     "speak": "セ"
+    },
+    {
+     "front": "ソ",
+     "reading": "so",
+     "note": "like \"soh\" · そ",
+     "speak": "ソ"
+    },
+    {
+     "front": "タ",
+     "reading": "ta",
+     "note": "like \"tah\" · た",
+     "speak": "タ"
+    },
+    {
+     "front": "チ",
+     "reading": "chi",
+     "note": "like \"chee\" · ち",
+     "speak": "チ"
+    },
+    {
+     "front": "ツ",
+     "reading": "tsu",
+     "note": "\"ts\" of cats + oo · つ",
+     "speak": "ツ"
+    },
+    {
+     "front": "テ",
+     "reading": "te",
+     "note": "like \"teh\" · て",
+     "speak": "テ"
+    },
+    {
+     "front": "ト",
+     "reading": "to",
+     "note": "like \"toh\" · と",
+     "speak": "ト"
+    },
+    {
+     "front": "ナ",
+     "reading": "na",
+     "note": "like \"nah\" · な",
+     "speak": "ナ"
+    },
+    {
+     "front": "ニ",
+     "reading": "ni",
+     "note": "like \"nee\" · に",
+     "speak": "ニ"
+    },
+    {
+     "front": "ヌ",
+     "reading": "nu",
+     "note": "like \"noo\" · ぬ",
+     "speak": "ヌ"
+    },
+    {
+     "front": "ネ",
+     "reading": "ne",
+     "note": "like \"neh\" · ね",
+     "speak": "ネ"
+    },
+    {
+     "front": "ノ",
+     "reading": "no",
+     "note": "like \"noh\" · の",
+     "speak": "ノ"
+    },
+    {
+     "front": "ハ",
+     "reading": "ha",
+     "note": "like \"hah\" · は",
+     "speak": "ハ"
+    },
+    {
+     "front": "ヒ",
+     "reading": "hi",
+     "note": "like \"he\" · ひ",
+     "speak": "ヒ"
+    },
+    {
+     "front": "フ",
+     "reading": "fu",
+     "note": "soft \"foo\", lips apart · ふ",
+     "speak": "フ"
+    },
+    {
+     "front": "ヘ",
+     "reading": "he",
+     "note": "like \"heh\" · へ",
+     "speak": "ヘ"
+    },
+    {
+     "front": "ホ",
+     "reading": "ho",
+     "note": "like \"hoh\" · ほ",
+     "speak": "ホ"
+    },
+    {
+     "front": "マ",
+     "reading": "ma",
+     "note": "like \"mah\" · ま",
+     "speak": "マ"
+    },
+    {
+     "front": "ミ",
+     "reading": "mi",
+     "note": "like \"mee\" · み",
+     "speak": "ミ"
+    },
+    {
+     "front": "ム",
+     "reading": "mu",
+     "note": "like \"moo\" · む",
+     "speak": "ム"
+    },
+    {
+     "front": "メ",
+     "reading": "me",
+     "note": "like \"meh\" · め",
+     "speak": "メ"
+    },
+    {
+     "front": "モ",
+     "reading": "mo",
+     "note": "like \"moh\" · も",
+     "speak": "モ"
+    },
+    {
+     "front": "ヤ",
+     "reading": "ya",
+     "note": "like \"yah\" · や",
+     "speak": "ヤ"
+    },
+    {
+     "front": "ユ",
+     "reading": "yu",
+     "note": "like \"yoo\" · ゆ",
+     "speak": "ユ"
+    },
+    {
+     "front": "ヨ",
+     "reading": "yo",
+     "note": "like \"yoh\" · よ",
+     "speak": "ヨ"
+    },
+    {
+     "front": "ラ",
+     "reading": "ra",
+     "note": "light tap \"rah\" · ら",
+     "speak": "ラ"
+    },
+    {
+     "front": "リ",
+     "reading": "ri",
+     "note": "light tap \"ree\" · り",
+     "speak": "リ"
+    },
+    {
+     "front": "ル",
+     "reading": "ru",
+     "note": "light tap \"roo\" · る",
+     "speak": "ル"
+    },
+    {
+     "front": "レ",
+     "reading": "re",
+     "note": "light tap \"reh\" · れ",
+     "speak": "レ"
+    },
+    {
+     "front": "ロ",
+     "reading": "ro",
+     "note": "light tap \"roh\" · ろ",
+     "speak": "ロ"
+    },
+    {
+     "front": "ワ",
+     "reading": "wa",
+     "note": "like \"wah\" · わ",
+     "speak": "ワ"
+    },
+    {
+     "front": "ヲ",
+     "reading": "wo",
+     "note": "like \"oh\" · を",
+     "speak": "ヲ"
+    },
+    {
+     "front": "ン",
+     "reading": "n",
+     "note": "hummed \"n\" · ん",
+     "speak": "ン"
+    }
+   ]
+  },
+  {
+   "name": "Kanji N5",
+   "key": "漢",
+   "cards": [
+    {
+     "front": "一",
+     "reading": "いち",
+     "note": "ichi: one",
+     "speak": "いち"
+    },
+    {
+     "front": "二",
+     "reading": "に",
+     "note": "ni: two",
+     "speak": "に"
+    },
+    {
+     "front": "三",
+     "reading": "さん",
+     "note": "san: three",
+     "speak": "さん"
+    },
+    {
+     "front": "四",
+     "reading": "よん · し",
+     "note": "yon, shi: four",
+     "speak": "よん、し"
+    },
+    {
+     "front": "五",
+     "reading": "ご",
+     "note": "go: five",
+     "speak": "ご"
+    },
+    {
+     "front": "六",
+     "reading": "ろく",
+     "note": "roku: six",
+     "speak": "ろく"
+    },
+    {
+     "front": "七",
+     "reading": "なな · しち",
+     "note": "nana, shichi: seven",
+     "speak": "なな、しち"
+    },
+    {
+     "front": "八",
+     "reading": "はち",
+     "note": "hachi: eight",
+     "speak": "はち"
+    },
+    {
+     "front": "九",
+     "reading": "きゅう · く",
+     "note": "kyuu, ku: nine",
+     "speak": "きゅう、く"
+    },
+    {
+     "front": "十",
+     "reading": "じゅう",
+     "note": "juu: ten",
+     "speak": "じゅう"
+    },
+    {
+     "front": "百",
+     "reading": "ひゃく",
+     "note": "hyaku: hundred",
+     "speak": "ひゃく"
+    },
+    {
+     "front": "千",
+     "reading": "せん",
+     "note": "sen: thousand",
+     "speak": "せん"
+    },
+    {
+     "front": "万",
+     "reading": "まん",
+     "note": "man: ten thousand",
+     "speak": "まん"
+    },
+    {
+     "front": "円",
+     "reading": "えん",
+     "note": "en: yen, circle",
+     "speak": "えん"
+    },
+    {
+     "front": "日",
+     "reading": "ひ · にち",
+     "note": "hi, nichi: day, sun",
+     "speak": "ひ、にち"
+    },
+    {
+     "front": "月",
+     "reading": "つき · げつ",
+     "note": "tsuki, getsu: moon, month",
+     "speak": "つき、げつ"
+    },
+    {
+     "front": "火",
+     "reading": "ひ · か",
+     "note": "hi, ka: fire",
+     "speak": "ひ、か"
+    },
+    {
+     "front": "水",
+     "reading": "みず · すい",
+     "note": "mizu, sui: water",
+     "speak": "みず、すい"
+    },
+    {
+     "front": "木",
+     "reading": "き · もく",
+     "note": "ki, moku: tree, wood",
+     "speak": "き、もく"
+    },
+    {
+     "front": "金",
+     "reading": "かね · きん",
+     "note": "kane, kin: gold, money",
+     "speak": "かね、きん"
+    },
+    {
+     "front": "土",
+     "reading": "つち · ど",
+     "note": "tsuchi, do: soil, earth",
+     "speak": "つち、ど"
+    },
+    {
+     "front": "曜",
+     "reading": "よう",
+     "note": "you: weekday",
+     "speak": "よう"
+    },
+    {
+     "front": "本",
+     "reading": "ほん",
+     "note": "hon: book, origin",
+     "speak": "ほん"
+    },
+    {
+     "front": "人",
+     "reading": "ひと · じん",
+     "note": "hito, jin: person",
+     "speak": "ひと、じん"
+    },
+    {
+     "front": "今",
+     "reading": "いま · こん",
+     "note": "ima, kon: now",
+     "speak": "いま、こん"
+    },
+    {
+     "front": "年",
+     "reading": "とし · ねん",
+     "note": "toshi, nen: year",
+     "speak": "とし、ねん"
+    },
+    {
+     "front": "時",
+     "reading": "とき · じ",
+     "note": "toki, ji: time, hour",
+     "speak": "とき、じ"
+    },
+    {
+     "front": "分",
+     "reading": "わける · ふん",
+     "note": "wakeru, fun: minute, part",
+     "speak": "わける、ふん"
+    },
+    {
+     "front": "半",
+     "reading": "はん",
+     "note": "han: half",
+     "speak": "はん"
+    },
+    {
+     "front": "午",
+     "reading": "ご",
+     "note": "go: noon",
+     "speak": "ご"
+    },
+    {
+     "front": "前",
+     "reading": "まえ · ぜん",
+     "note": "mae, zen: before, front",
+     "speak": "まえ、ぜん"
+    },
+    {
+     "front": "後",
+     "reading": "あと · ご",
+     "note": "ato, go: after, behind",
+     "speak": "あと、ご"
+    },
+    {
+     "front": "上",
+     "reading": "うえ · じょう",
+     "note": "ue, jou: up, above",
+     "speak": "うえ、じょう"
+    },
+    {
+     "front": "下",
+     "reading": "した · か",
+     "note": "shita, ka: down, below",
+     "speak": "した、か"
+    },
+    {
+     "front": "左",
+     "reading": "ひだり · さ",
+     "note": "hidari, sa: left",
+     "speak": "ひだり、さ"
+    },
+    {
+     "front": "右",
+     "reading": "みぎ · う",
+     "note": "migi, u: right",
+     "speak": "みぎ、う"
+    },
+    {
+     "front": "中",
+     "reading": "なか · ちゅう",
+     "note": "naka, chuu: middle, inside",
+     "speak": "なか、ちゅう"
+    },
+    {
+     "front": "外",
+     "reading": "そと · がい",
+     "note": "soto, gai: outside",
+     "speak": "そと、がい"
+    },
+    {
+     "front": "東",
+     "reading": "ひがし · とう",
+     "note": "higashi, tou: east",
+     "speak": "ひがし、とう"
+    },
+    {
+     "front": "西",
+     "reading": "にし · せい",
+     "note": "nishi, sei: west",
+     "speak": "にし、せい"
+    },
+    {
+     "front": "南",
+     "reading": "みなみ · なん",
+     "note": "minami, nan: south",
+     "speak": "みなみ、なん"
+    },
+    {
+     "front": "北",
+     "reading": "きた · ほく",
+     "note": "kita, hoku: north",
+     "speak": "きた、ほく"
+    },
+    {
+     "front": "山",
+     "reading": "やま · さん",
+     "note": "yama, san: mountain",
+     "speak": "やま、さん"
+    },
+    {
+     "front": "川",
+     "reading": "かわ · せん",
+     "note": "kawa, sen: river",
+     "speak": "かわ、せん"
+    },
+    {
+     "front": "天",
+     "reading": "てん",
+     "note": "ten: heaven, sky",
+     "speak": "てん"
+    },
+    {
+     "front": "気",
+     "reading": "き",
+     "note": "ki: spirit, air",
+     "speak": "き"
+    },
+    {
+     "front": "雨",
+     "reading": "あめ · う",
+     "note": "ame, u: rain",
+     "speak": "あめ、う"
+    },
+    {
+     "front": "花",
+     "reading": "はな · か",
+     "note": "hana, ka: flower",
+     "speak": "はな、か"
+    },
+    {
+     "front": "父",
+     "reading": "ちち · ふ",
+     "note": "chichi, fu: father",
+     "speak": "ちち、ふ"
+    },
+    {
+     "front": "母",
+     "reading": "はは · ぼ",
+     "note": "haha, bo: mother",
+     "speak": "はは、ぼ"
+    },
+    {
+     "front": "子",
+     "reading": "こ · し",
+     "note": "ko, shi: child",
+     "speak": "こ、し"
+    },
+    {
+     "front": "女",
+     "reading": "おんな · じょ",
+     "note": "onna, jo: woman",
+     "speak": "おんな、じょ"
+    },
+    {
+     "front": "男",
+     "reading": "おとこ · だん",
+     "note": "otoko, dan: man",
+     "speak": "おとこ、だん"
+    },
+    {
+     "front": "友",
+     "reading": "とも · ゆう",
+     "note": "tomo, yuu: friend",
+     "speak": "とも、ゆう"
+    },
+    {
+     "front": "名",
+     "reading": "な · めい",
+     "note": "na, mei: name",
+     "speak": "な、めい"
+    },
+    {
+     "front": "口",
+     "reading": "くち · こう",
+     "note": "kuchi, kou: mouth",
+     "speak": "くち、こう"
+    },
+    {
+     "front": "目",
+     "reading": "め · もく",
+     "note": "me, moku: eye",
+     "speak": "め、もく"
+    },
+    {
+     "front": "耳",
+     "reading": "みみ · じ",
+     "note": "mimi, ji: ear",
+     "speak": "みみ、じ"
+    },
+    {
+     "front": "手",
+     "reading": "て · しゅ",
+     "note": "te, shu: hand",
+     "speak": "て、しゅ"
+    },
+    {
+     "front": "足",
+     "reading": "あし · そく",
+     "note": "ashi, soku: foot, leg",
+     "speak": "あし、そく"
+    },
+    {
+     "front": "大",
+     "reading": "おおきい · だい",
+     "note": "ookii, dai: big",
+     "speak": "おおきい、だい"
+    },
+    {
+     "front": "小",
+     "reading": "ちいさい · しょう",
+     "note": "chiisai, shou: small",
+     "speak": "ちいさい、しょう"
+    },
+    {
+     "front": "高",
+     "reading": "たかい · こう",
+     "note": "takai, kou: tall, expensive",
+     "speak": "たかい、こう"
+    },
+    {
+     "front": "安",
+     "reading": "やすい · あん",
+     "note": "yasui, an: cheap, calm",
+     "speak": "やすい、あん"
+    },
+    {
+     "front": "長",
+     "reading": "ながい · ちょう",
+     "note": "nagai, chou: long, chief",
+     "speak": "ながい、ちょう"
+    },
+    {
+     "front": "白",
+     "reading": "しろ · はく",
+     "note": "shiro, haku: white",
+     "speak": "しろ、はく"
+    },
+    {
+     "front": "新",
+     "reading": "あたらしい · しん",
+     "note": "atarashii, shin: new",
+     "speak": "あたらしい、しん"
+    },
+    {
+     "front": "古",
+     "reading": "ふるい · こ",
+     "note": "furui, ko: old",
+     "speak": "ふるい、こ"
+    },
+    {
+     "front": "多",
+     "reading": "おおい · た",
+     "note": "ooi, ta: many",
+     "speak": "おおい、た"
+    },
+    {
+     "front": "少",
+     "reading": "すこし · しょう",
+     "note": "sukoshi, shou: a little, few",
+     "speak": "すこし、しょう"
+    },
+    {
+     "front": "行",
+     "reading": "いく · こう",
+     "note": "iku, kou: go",
+     "speak": "いく、こう"
+    },
+    {
+     "front": "来",
+     "reading": "くる · らい",
+     "note": "kuru, rai: come",
+     "speak": "くる、らい"
+    },
+    {
+     "front": "食",
+     "reading": "たべる · しょく",
+     "note": "taberu, shoku: eat, food",
+     "speak": "たべる、しょく"
+    },
+    {
+     "front": "飲",
+     "reading": "のむ · いん",
+     "note": "nomu, in: drink",
+     "speak": "のむ、いん"
+    },
+    {
+     "front": "見",
+     "reading": "みる · けん",
+     "note": "miru, ken: see",
+     "speak": "みる、けん"
+    },
+    {
+     "front": "聞",
+     "reading": "きく · ぶん",
+     "note": "kiku, bun: hear, ask",
+     "speak": "きく、ぶん"
+    },
+    {
+     "front": "読",
+     "reading": "よむ · どく",
+     "note": "yomu, doku: read",
+     "speak": "よむ、どく"
+    },
+    {
+     "front": "書",
+     "reading": "かく · しょ",
+     "note": "kaku, sho: write",
+     "speak": "かく、しょ"
+    },
+    {
+     "front": "話",
+     "reading": "はなす · わ",
+     "note": "hanasu, wa: talk",
+     "speak": "はなす、わ"
+    },
+    {
+     "front": "買",
+     "reading": "かう · ばい",
+     "note": "kau, bai: buy",
+     "speak": "かう、ばい"
+    },
+    {
+     "front": "休",
+     "reading": "やすむ · きゅう",
+     "note": "yasumu, kyuu: rest",
+     "speak": "やすむ、きゅう"
+    },
+    {
+     "front": "出",
+     "reading": "でる · しゅつ",
+     "note": "deru, shutsu: go out",
+     "speak": "でる、しゅつ"
+    },
+    {
+     "front": "入",
+     "reading": "はいる · にゅう",
+     "note": "hairu, nyuu: enter",
+     "speak": "はいる、にゅう"
+    },
+    {
+     "front": "立",
+     "reading": "たつ · りつ",
+     "note": "tatsu, ritsu: stand",
+     "speak": "たつ、りつ"
+    },
+    {
+     "front": "学",
+     "reading": "まなぶ · がく",
+     "note": "manabu, gaku: study",
+     "speak": "まなぶ、がく"
+    },
+    {
+     "front": "校",
+     "reading": "こう",
+     "note": "kou: school",
+     "speak": "こう"
+    },
+    {
+     "front": "生",
+     "reading": "いきる · せい",
+     "note": "ikiru, sei: life, birth",
+     "speak": "いきる、せい"
+    },
+    {
+     "front": "先",
+     "reading": "さき · せん",
+     "note": "saki, sen: ahead, previous",
+     "speak": "さき、せん"
+    },
+    {
+     "front": "国",
+     "reading": "くに · こく",
+     "note": "kuni, koku: country",
+     "speak": "くに、こく"
+    },
+    {
+     "front": "語",
+     "reading": "ご",
+     "note": "go: language, word",
+     "speak": "ご"
+    },
+    {
+     "front": "電",
+     "reading": "でん",
+     "note": "den: electricity",
+     "speak": "でん"
+    },
+    {
+     "front": "車",
+     "reading": "くるま · しゃ",
+     "note": "kuruma, sha: car",
+     "speak": "くるま、しゃ"
+    },
+    {
+     "front": "道",
+     "reading": "みち · どう",
+     "note": "michi, dou: road, way",
+     "speak": "みち、どう"
+    },
+    {
+     "front": "駅",
+     "reading": "えき",
+     "note": "eki: station",
+     "speak": "えき"
+    },
+    {
+     "front": "店",
+     "reading": "みせ · てん",
+     "note": "mise, ten: shop",
+     "speak": "みせ、てん"
+    },
+    {
+     "front": "社",
+     "reading": "しゃ",
+     "note": "sha: company, shrine",
+     "speak": "しゃ"
+    },
+    {
+     "front": "会",
+     "reading": "あう · かい",
+     "note": "au, kai: meet",
+     "speak": "あう、かい"
+    }
+   ]
+  }
+ ]
+}

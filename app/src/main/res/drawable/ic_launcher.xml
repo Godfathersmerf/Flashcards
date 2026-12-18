@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A lime rounded square with a dark あ-like swirl mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#4C5A16" android:pathData="M24,4 H84 A20,20 0 0 1 104,24 V84 A20,20 0 0 1 84,104 H24 A20,20 0 0 1 4,84 V24 A20,20 0 0 1 24,4 Z" />
+    <path android:strokeColor="#E4F2A0" android:strokeWidth="7" android:strokeLineCap="round"
+        android:pathData="M34,38 H72 M52,26 V70 Q52,82 40,80 Q28,76 36,64 Q50,50 66,56 Q80,64 70,78" />
+</vector>
