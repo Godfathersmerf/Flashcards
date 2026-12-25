@@ -19,7 +19,7 @@ import java.util.List;
 
 /** The home screen widget: food countdown, today, and one-tap logging. */
 public class BabyWidget extends AppWidgetProvider {
-    static final String MADE = "MADE", FED = "FED", AMOUNT = "AMOUNT", BACK = "BACK", SLEEP = "SLEEP", UNDO = "UNDO", SYNC = "SYNC";
+    static final String MADE = "MADE", FED = "FED", AMOUNT = "AMOUNT", BACK = "BACK", SLEEP = "SLEEP", UNDO = "UNDO", SYNC = "SYNC", RETIME = "RETIME", TIME = "TIME";
     private static final long PICKER = Rules.MIN, CONFIRM = 10_000;
 
     static int[] ids(Context c) {
@@ -28,7 +28,8 @@ public class BabyWidget extends AppWidgetProvider {
 
     static boolean exists(Context c) { return ids(c).length > 0; }
 
-    static long pickerEnds(Context c) { return Db.get(c).state().getLong("picker", 0); }
+    /** When the row of amounts or times closes by itself. Only one of them is open at a time. */
+    static long pickerEnds(Context c) { return Math.max(Db.get(c).state().getLong("picker", 0), Db.get(c).state().getLong("timing", 0)); }
 
     static void drawAll(Context c) {
         for (int id : ids(c)) draw(c, AppWidgetManager.getInstance(c), id);
@@ -49,17 +50,28 @@ public class BabyWidget extends AppWidgetProvider {
     public void onReceive(Context c, Intent i) {
         String a = i.getAction();
         if (a == null || a.startsWith("android.")) { super.onReceive(c, i); return; }
-        act(c, a, i.getStringExtra("amount"), System.currentTimeMillis());
+        if (a.equals(TIME)) setTime(c, i.getStringExtra("id"), i.getLongExtra("at", 0), System.currentTimeMillis());
+        else act(c, a, i.getStringExtra("amount"), System.currentTimeMillis());
+    }
+
+    /** Corrects the last sleep or wake to one of the suggested times. */
+    static void setTime(Context c, String id, long at, long now) {
+        Db db = Db.get(c);
+        db.state().edit().remove("timing").commit();
+        if (!db.retime(id, at, now)) { App.refresh(c); return; }
+        App.changed(c);
+        SyncJob.now(c);
     }
 
     static void act(Context c, String action, String amount, long now) {
         Db db = Db.get(c);
-        SharedPreferences.Editor s = db.state().edit().remove("picker").remove("undo").remove("undoUntil");
+        SharedPreferences.Editor s = db.state().edit().remove("picker").remove("timing").remove("undo").remove("undoUntil");
         boolean logged = true;
         switch (action) {
             case MADE: db.log("made", null, now); break;
             case AMOUNT: db.log("fed", amount, now); break;
-            case SLEEP: db.log(Rules.asleep(db.recent(now)) ? "woke" : "slept", null, now); break;
+            case SLEEP: db.log(Rules.asleep(db.recent(now)) ? "woke" : "slept", null, now); s.putLong("timing", now + PICKER); break;
+            case RETIME: s.putLong("timing", now + PICKER); logged = false; break;
             case UNDO:
                 Entry e = db.undoable();
                 if (e == null) { logged = false; break; }
@@ -88,11 +100,19 @@ public class BabyWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.root, Alarms.open(c, null));
 
         v.setTextViewText(R.id.made, none ? "Baby food" : "Made " + Rules.clock(made.at, zone) + (fresh ? " · Bad " + Rules.clock(made.at + Rules.FRESH, zone) : ""));
-        show(v, R.id.count, fresh);
-        show(v, R.id.hero, !fresh);
+        Entry nap = Rules.last(log, "slept", "woke");
+        boolean asleep = Rules.asleep(log);
+        // The small size has one timer. It goes to the sleep when there is no food to watch.
+        boolean napOnTop = none && !middle && asleep;
+        if (napOnTop) v.setTextViewText(R.id.made, "Asleep since " + Rules.clock(nap.at, zone));
+        show(v, R.id.count, fresh || napOnTop);
+        show(v, R.id.hero, !fresh && !napOnTop);
         if (fresh) {
             v.setChronometerCountDown(R.id.count, true);
             v.setChronometer(R.id.count, SystemClock.elapsedRealtime() + made.at + Rules.FRESH - now, "%s left", true);
+        } else if (napOnTop) {
+            v.setChronometerCountDown(R.id.count, false);
+            v.setChronometer(R.id.count, SystemClock.elapsedRealtime() - (now - nap.at), null, true);
         } else {
             v.setChronometer(R.id.count, 0, null, false);
             v.setTextViewText(R.id.hero, none ? "None made" : "Expired");
@@ -103,13 +123,19 @@ public class BabyWidget extends AppWidgetProvider {
 
         show(v, R.id.lane, middle && !none);
         if (middle && !none) v.setImageViewBitmap(R.id.lane, lane(c, made, now));
-        show(v, R.id.today, middle);
-        show(v, R.id.state, middle);
+        show(v, R.id.day, middle);
         show(v, R.id.strip, tall);
         v.setTextViewText(R.id.today, Rules.today(log, now, zone));
         Entry undo = db.undoable();
         boolean confirm = undo != null && undo.id.equals(db.state().getString("undo", null)) && now < db.state().getLong("undoUntil", 0);
         v.setTextViewText(R.id.state, confirm ? undo.by + " logged “" + Rules.label(undo) + "”" : Rules.sleepLine(log, now, zone));
+        // How long the baby has been asleep or awake, counting up. Past a day it is a forgotten entry, not a timer.
+        boolean timer = nap != null && !confirm && now - nap.at < 24 * Rules.HOUR;
+        show(v, R.id.state, !timer);
+        show(v, R.id.timer, timer);
+        if (timer) v.setChronometer(R.id.timer, SystemClock.elapsedRealtime() - (now - nap.at), (asleep ? "Asleep" : "Awake") + " %s · since " + Rules.clock(nap.at, zone), true);
+        else v.setChronometer(R.id.timer, 0, null, false);
+        v.setOnClickPendingIntent(R.id.day, nap == null ? Alarms.open(c, null) : tap(c, RETIME, null));
         if (tall) v.setImageViewBitmap(R.id.strip, strip(c, log, now, zone));
 
         boolean picking = pickerEnds(c) > now;
@@ -117,20 +143,32 @@ public class BabyWidget extends AppWidgetProvider {
         show(v, R.id.amounts, picking);
         button(c, v, R.id.b_made, R.id.i_made, R.id.t_made, !fresh, R.drawable.w_made, R.drawable.w_made_on, tap(c, MADE, null));
         button(c, v, R.id.b_fed, R.id.i_fed, R.id.t_fed, fresh, R.drawable.w_fed, R.drawable.w_fed_on, tap(c, FED, null));
-        boolean asleep = Rules.asleep(log);
         v.setImageViewResource(R.id.i_sleep, asleep ? R.drawable.w_sun : R.drawable.w_moon);
         v.setTextViewText(R.id.t_sleep, asleep ? "Wake" : "Sleep");
         v.setOnClickPendingIntent(R.id.b_sleep, tap(c, SLEEP, null));
         v.setTextViewText(R.id.t_undo, confirm ? "Remove?" : "Undo");
         v.setOnClickPendingIntent(R.id.b_undo, tap(c, UNDO, null));
 
-        List<String> quick = Rules.quickAmounts(log, db.unit());
         int[] q = {R.id.q0, R.id.q1, R.id.q2};
-        for (int n = 0; n < 3; n++) {
-            v.setTextViewText(q[n], quick.get(n));
-            v.setOnClickPendingIntent(q[n], tap(c, AMOUNT, quick.get(n)));
+        if (nap != null && db.state().getLong("timing", 0) > now) {
+            List<Rules.Choice> times = Rules.sleepChoices(log, now);
+            for (int n = 0; n < 3; n++) {
+                show(v, q[n], n < times.size());
+                if (n >= times.size()) continue;
+                v.setTextViewText(q[n], times.get(n).label);
+                Intent i = new Intent(c, BabyWidget.class).setAction(TIME).putExtra("id", nap.id).putExtra("at", times.get(n).at).addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+                v.setOnClickPendingIntent(q[n], PendingIntent.getBroadcast(c, n, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            }
+            v.setOnClickPendingIntent(R.id.q_other, Alarms.open(c, "sleep"));
+        } else {
+            List<String> quick = Rules.quickAmounts(log, db.unit());
+            for (int n = 0; n < 3; n++) {
+                show(v, q[n], true);
+                v.setTextViewText(q[n], quick.get(n));
+                v.setOnClickPendingIntent(q[n], tap(c, AMOUNT, quick.get(n)));
+            }
+            v.setOnClickPendingIntent(R.id.q_other, Alarms.open(c, "fed"));
         }
-        v.setOnClickPendingIntent(R.id.q_other, Alarms.open(c, "fed"));
         v.setOnClickPendingIntent(R.id.q_back, tap(c, BACK, null));
         return v;
     }

@@ -95,9 +95,37 @@ public class WidgetTest {
         BabyWidget.act(c, BabyWidget.SLEEP, null, at(20, 23, 0));
         View v = draw(at(21, 1, 0), 300);
         assertEquals("Wake", text(v, R.id.t_sleep));
-        assertEquals("Asleep since Sun 11:00 PM", text(v, R.id.state));
+        assertTrue(shown(v, R.id.timer));
+        assertFalse(shown(v, R.id.state));
+        assertEquals("Asleep since Sun 11:00 PM", Rules.sleepLine(db.recent(at(21, 1, 0)), at(21, 1, 0), LA));
         BabyWidget.act(c, BabyWidget.SLEEP, null, at(21, 2, 0));
-        assertEquals("Awake since 2:00 AM", text(draw(at(21, 2, 0), 300), R.id.state));
+        assertEquals("Awake since 2:00 AM", Rules.sleepLine(db.recent(at(21, 2, 0)), at(21, 2, 0), LA));
+        assertFalse("past a day it is no timer", shown(draw(at(22, 2, 1), 300), R.id.timer));
+    }
+
+    @Test
+    public void sleepTimeCanBeCorrected() {
+        db.log("woke", null, at(20, 12, 50));
+        BabyWidget.act(c, BabyWidget.SLEEP, null, at(20, 13, 0));
+        View v = draw(at(20, 13, 0), 300);
+        assertTrue("times open right after the tap", shown(v, R.id.amounts));
+        assertEquals("5 min\nago", text(v, R.id.q0));
+        assertFalse("15 min ago is before the baby woke up", shown(v, R.id.q1));
+        Entry e = Rules.last(db.recent(at(20, 13, 0)), "slept");
+        assertFalse(db.retime(e.id, at(20, 12, 45), at(20, 13, 0)));
+        assertFalse(db.retime(e.id, at(20, 13, 1), at(20, 13, 0)));
+        BabyWidget.setTime(c, e.id, at(20, 12, 55), at(20, 13, 0));
+        List<Entry> log = db.recent(at(20, 13, 0));
+        assertEquals("replaced, not added", 2, log.size());
+        assertEquals(at(20, 12, 55), log.get(0).at);
+        assertFalse(shown(draw(at(20, 13, 0), 300), R.id.amounts));
+        BabyWidget.setTime(c, e.id, at(20, 12, 52), at(20, 13, 0));
+        assertEquals("an old button does nothing", at(20, 12, 55), db.recent(at(20, 13, 0)).get(0).at);
+        BabyWidget.act(c, BabyWidget.RETIME, null, at(20, 14, 0));
+        v = draw(at(20, 14, 0), 300);
+        assertEquals("5 min\nlater", text(v, R.id.q0));
+        assertFalse(shown(v, R.id.q1));
+        assertTrue("small widget shows the sleep", text(draw(at(20, 14, 0), 120), R.id.made).startsWith("Asleep since 12:55"));
     }
 
     @Test
@@ -199,6 +227,8 @@ public class WidgetTest {
         save("expired", at(20, 14, 20), 340, 250);
         BabyWidget.act(c, BabyWidget.FED, null, now);
         save("amounts", now, 340, 250);
+        BabyWidget.act(c, BabyWidget.SLEEP, null, at(20, 13, 32));
+        save("times", at(20, 13, 32), 340, 225);
         RuntimeEnvironment.setQualifiers("+night");
         BabyWidget.act(c, BabyWidget.BACK, null, now);
         save("dark", at(20, 17, 0), 340, 250);

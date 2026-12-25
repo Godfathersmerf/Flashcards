@@ -44,6 +44,10 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 #hero svg{width:40px;height:40px}
 #hero.warn,.warn{color:var(--warn)}
 #hero small{font-size:20px;font-weight:600;align-self:flex-end;padding-bottom:5px}
+#timer{font-size:28px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+#times{border-top:1px solid var(--track);margin-top:12px;padding-top:12px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.chips button{min-height:48px;border-radius:24px;border:2px solid var(--accent);font-size:14px;font-weight:600;padding:0 6px}
 .lane{position:relative;height:12px;border-radius:6px;background:var(--track);margin:24px 0 8px}
 #fill{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--accent);width:0}
 .lane i{position:absolute;top:0;width:2px;height:12px;margin-left:-1px;background:var(--box)}
@@ -114,9 +118,23 @@ nav button[aria-current=page]{color:var(--accent)}
         <div class="ends"><span id="l0"></span><span id="l1"></span></div>
       </div>
     </div>
+    <div class="box" id="sleepbox" hidden>
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+        <div><div id="timer"></div><p id="state" class="soft"></p></div>
+        <button class="pill small" id="b-time" aria-expanded="false">Change time</button>
+      </div>
+      <div id="times" hidden>
+        <h2 id="timesq"></h2>
+        <div class="chips" id="chips"></div>
+        <form class="row" id="f-time" style="margin-top:12px">
+          <input type="time" id="exact" required aria-label="Exact time">
+          <button class="pill">Set</button>
+        </form>
+        <p class="warn" id="timeerr" role="alert" hidden></p>
+      </div>
+    </div>
     <div class="box">
       <h2 id="today"></h2>
-      <p id="state" class="soft" style="margin-top:2px"></p>
       <svg id="strip" role="img" aria-label="Feeds and sleep today, midnight to midnight"></svg>
       <div class="ends" aria-hidden="true"><span>12 AM</span><span>Noon</span><span>12 AM</span></div>
     </div>
@@ -268,6 +286,7 @@ const fromPhone = () => fetching = fetching.then(async () => {
 async function openWanted() {
   const what = (await tellPhone("launch"))?.open;
   if (what === "fed") { go("now"); fedForm(true); }
+  if (what === "sleep") { go("now"); openTimes(true); }
   if (what === "update") { go("more"); await checkUpdate(true); $("updatebox").scrollIntoView(); }
 }
 
@@ -334,6 +353,18 @@ function label(e) {
   return { made: "Food made", fed: "Ate " + e.t, slept: "Fell asleep", woke: "Woke up" }[e.k];
 }
 
+const span = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
+/* Suggested times for the last sleep or wake. Just after it was logged they count back from now,
+   later on they move the logged time. Never before the sleep or wake ahead of it, and never in the future. */
+const sleepFloor = () => live.filter(e => e.k === "slept" || e.k === "woke")[1]?.at || 0;
+function sleepChoices(now) {
+  const e = lastSleep(); if (!e) return [];
+  const fresh = now - e.at < 10 * MIN;
+  return (fresh ? [-5, -10, -15, -30, -45, -60] : [-30, -15, -5, 5, 15, 30])
+    .map(m => ({ at: (fresh ? now : e.at) + m * MIN, label: (m === -60 ? "1 hour" : Math.abs(m) + " min") + (fresh ? " ago" : m < 0 ? " earlier" : " later") }))
+    .filter(c => c.at > sleepFloor() && c.at <= now);
+}
+
 /* ---------- Changing entries ---------- */
 const newId = () => Date.now().toString(36) + "-" + [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(36).padStart(2, "0")).join("");
 async function log(k, t) {
@@ -347,6 +378,32 @@ async function commit(list) {
   for (const e of list) all.set(e.id, e);
   changed(); push();
 }
+/* Entries never change once logged, so a corrected time is the old entry undone plus a new one.
+   That way every phone, also one with an older version, ends up the same. */
+let timing = false;
+async function retime(at) {
+  const e = lastSleep(), now = Date.now();
+  if (!e || at > now || at <= sleepFloor()) return false;
+  const n = { id: newId(), at, k: e.k, p: 1 };
+  if (share?.name) n.by = share.name;
+  timing = false;
+  await commit([{ ...e, del: 1, p: 1 }, n]);
+  toast(`${label(n)} at ${clock(at)}`);
+  return true;
+}
+function drawTimes(now) {
+  $("times").hidden = !timing;
+  $("b-time").textContent = timing ? "Done" : "Change time";
+  $("b-time").setAttribute("aria-expanded", timing);
+  if (!timing) return;
+  $("timesq").textContent = asleep() ? "When did the baby fall asleep?" : "When did the baby wake up?";
+  $("chips").textContent = "";
+  for (const c of sleepChoices(now)) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = c.label;
+    b.onclick = guard(() => retime((sleepChoices(Date.now()).find(x => x.label === c.label) || c).at)); $("chips").append(b);
+  }
+}
+function openTimes(on) { timing = on && !!lastSleep(); $("timeerr").hidden = true; $("exact").value = timing ? hm(lastSleep().at) : ""; render(); }
 const undoable = () => live.find(e => e.at > set.cleared);
 let armed = null, armTimer;
 async function undo() {
@@ -555,13 +612,18 @@ function renderNow() {
   }
   $("b-fed").classList.toggle("main", state === "fresh");
   $("b-made").classList.toggle("main", state !== "fresh");
+  const nap = lastSleep();
+  if (nap) $("timer").textContent = (asleep() ? "Asleep " : "Awake ") + span(now - nap.at);
   // The rest changes only with new entries, or once a minute.
   const stamp = Math.floor(now / MIN) + "|" + live.length + "|" + live[0]?.id + "|" + set.cleared + "|" + armed;
   if (stamp === lastTick) return;
   lastTick = stamp;
   const sl = lastSleep();
   $("today").textContent = todayLine(now);
-  $("state").textContent = sl ? `${asleep() ? "Asleep" : "Awake"} since ${sod(sl.at) === sod(now) ? "" : new Date(sl.at).toLocaleDateString("en-US", { weekday: "short" }) + " "}${clock(sl.at)}` : "No sleep logged yet";
+  $("sleepbox").hidden = !sl;
+  if (!sl) timing = false;
+  $("state").textContent = sl ? `Since ${sod(sl.at) === sod(now) ? "" : new Date(sl.at).toLocaleDateString("en-US", { weekday: "short" }) + " "}${clock(sl.at)}` : "";
+  drawTimes(now);
   $("b-sleep").innerHTML = asleep() ? icon("woke") + "Wake" : icon("slept") + "Sleep";
   $("b-undo").disabled = !undoable();
   $("b-undo").lastElementChild.textContent = armed ? "Remove?" : "Undo";
@@ -839,7 +901,16 @@ $("b-made").onclick = guard(async () => { await log("made"); await checkNote(not
 $("b-fed").onclick = () => fedForm(true);
 $("fedcancel").onclick = () => fedForm(false);
 $("fedform").onsubmit = ev => { ev.preventDefault(); const t = withUnit($("amt").value); if (!t) { $("amt").value = ""; return; } fedForm(false); log("fed", t); };
-$("b-sleep").onclick = guard(() => log(asleep() ? "woke" : "slept"));
+$("b-sleep").onclick = guard(async () => { await log(asleep() ? "woke" : "slept"); openTimes(true); });
+$("b-time").onclick = () => openTimes(!timing);
+$("f-time").onsubmit = async ev => {
+  ev.preventDefault();
+  const [h, m] = $("exact").value.split(":"), d = new Date(); d.setHours(h, m, 0, 0);
+  if (d > Date.now()) d.setDate(d.getDate() - 1);          // a time later than now means yesterday
+  if (await retime(d.getTime())) return;
+  $("timeerr").textContent = `That is before the last ${asleep() ? "wake-up" : "time the baby fell asleep"}, at ${clock(sleepFloor())}.`;
+  $("timeerr").hidden = false;
+};
 $("b-undo").onclick = guard(undo);
 $("b-update").onclick = $("updateline").onclick = guard(updateTap);
 $("syncline").onclick = () => go("more");

@@ -15,10 +15,14 @@
     </RelativeLayout>
 
     <ImageView android:id="@+id/lane" android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="4dp" android:scaleType="fitXY" android:importantForAccessibility="no" />
-    <TextView android:id="@+id/today" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
+    <LinearLayout android:id="@+id/day" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="vertical">
+    <TextView android:id="@+id/today" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:maxLines="1" android:ellipsize="end" android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold" />
     <TextView android:id="@+id/state" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:maxLines="1" android:ellipsize="end" android:textColor="@color/soft" android:textSize="13sp" />
+    <Chronometer android:id="@+id/timer" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:maxLines="1" android:ellipsize="end" android:textColor="@color/soft" android:textSize="13sp" />
+    </LinearLayout>
     <ImageView android:id="@+id/strip" android:layout_width="match_parent" android:layout_height="16dp" android:layout_marginTop="4dp" android:scaleType="fitXY" android:importantForAccessibility="no" />
 
     <LinearLayout android:id="@+id/actions" style="@style/WidgetRow">
