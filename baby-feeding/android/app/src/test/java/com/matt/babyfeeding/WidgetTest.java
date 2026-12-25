@@ -96,8 +96,8 @@ public class WidgetTest {
         View v = draw(at(21, 1, 0), 300);
         assertEquals("Wake", text(v, R.id.t_sleep));
         assertTrue(shown(v, R.id.timer));
-        assertFalse(shown(v, R.id.state));
-        assertEquals("Asleep since Sun 11:00 PM", Rules.sleepLine(db.recent(at(21, 1, 0)), at(21, 1, 0), LA));
+        assertEquals("Asleep since Sun 11:00 PM", text(v, R.id.state));
+        assertEquals("2:00:00", text(v, R.id.timer));
         BabyWidget.act(c, BabyWidget.SLEEP, null, at(21, 2, 0));
         assertEquals("Awake since 2:00 AM", Rules.sleepLine(db.recent(at(21, 2, 0)), at(21, 2, 0), LA));
         assertFalse("past a day it is no timer", shown(draw(at(22, 2, 1), 300), R.id.timer));

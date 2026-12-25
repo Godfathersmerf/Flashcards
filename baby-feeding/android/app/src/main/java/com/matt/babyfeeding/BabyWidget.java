@@ -131,9 +131,8 @@ public class BabyWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.state, confirm ? undo.by + " logged “" + Rules.label(undo) + "”" : Rules.sleepLine(log, now, zone));
         // How long the baby has been asleep or awake, counting up. Past a day it is a forgotten entry, not a timer.
         boolean timer = nap != null && !confirm && now - nap.at < 24 * Rules.HOUR;
-        show(v, R.id.state, !timer);
         show(v, R.id.timer, timer);
-        if (timer) v.setChronometer(R.id.timer, SystemClock.elapsedRealtime() - (now - nap.at), (asleep ? "Asleep" : "Awake") + " %s · since " + Rules.clock(nap.at, zone), true);
+        if (timer) v.setChronometer(R.id.timer, SystemClock.elapsedRealtime() - (now - nap.at), null, true);
         else v.setChronometer(R.id.timer, 0, null, false);
         v.setOnClickPendingIntent(R.id.day, nap == null ? Alarms.open(c, null) : tap(c, RETIME, null));
         if (tall) v.setImageViewBitmap(R.id.strip, strip(c, log, now, zone));
