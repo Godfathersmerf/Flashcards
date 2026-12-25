@@ -27,7 +27,14 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Check that both apps' private keys open
+        env:
+          SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
+        run: if [ -n "$SIGNING_KEYS" ]; then for app in baby kana; do ../signing/sign.sh $app check; done; fi
+      # Branches save their downloads too. Fetching everything each time ran into Maven Central's limit.
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - run: npm ci
       - run: npx cap sync android
       - name: Build
@@ -48,7 +55,6 @@ jobs:
           MAIN: ${{ github.ref == 'refs/heads/main' }}
         run: |
           if [ -n "$SIGNING_KEYS" ]; then
-            ../signing/sign.sh kana check
             ../signing/sign.sh baby android/app/build/outputs/apk/release/app-release.apk
           elif [ "$MAIN" = true ]; then echo "::error::Add the SIGNING_KEYS secret under Settings, Secrets and variables, Actions"; exit 1
           else echo "::warning::No SIGNING_KEYS secret, so this preview has only the old public key"; fi
