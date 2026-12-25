@@ -1,17 +1,39 @@
 package com.matt.kanacards
 
 import android.content.Context
+import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.os.Handler
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.widget.Toast
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.security.MessageDigest
 import java.util.Locale
 
-/** Speaks Japanese with the phone's own text-to-speech voice. */
+/**
+ * Speaks Japanese. First choice is Google Translate's voice: the clip is downloaded once and kept, so a
+ * card heard before plays offline too. If that fails (no internet, or Google changes the link), the
+ * phone's own text-to-speech voice says it instead.
+ */
 object Speaker {
+    private const val PREFS = "voice"
+    private const val USE_GOOGLE = "useGoogle"
+
+    fun usesGoogle(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(USE_GOOGLE, true)
+
+    fun setUsesGoogle(context: Context, on: Boolean) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(USE_GOOGLE, on).apply()
+
     private var tts: TextToSpeech? = null
     private var ready = CompletableDeferred<Boolean>()
 
@@ -31,6 +53,64 @@ object Speaker {
     }
 
     suspend fun say(context: Context, text: String) {
+        if (usesGoogle(context) && playGoogle(context, text)) return
+        sayWithPhone(context, text)
+    }
+
+    /** Plays Google Translate's Japanese voice for [text]. Returns false if it couldn't. */
+    private suspend fun playGoogle(context: Context, text: String): Boolean {
+        val clip = withContext(Dispatchers.IO) { runCatching { googleClip(context, text) }.getOrNull() } ?: return false
+        val done = CompletableDeferred<Boolean>()
+        val player = MediaPlayer()
+        return try {
+            player.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build(),
+            )
+            player.setDataSource(clip.path)
+            player.setOnCompletionListener { done.complete(true) }
+            player.setOnErrorListener { _, _, _ -> done.complete(false); true }
+            player.prepare()
+            player.start()
+            withTimeoutOrNull(10000) { done.await() } ?: true
+        } catch (e: Exception) {
+            clip.delete()
+            false
+        } finally {
+            player.release()
+        }
+    }
+
+    /** The saved clip for [text], downloading it the first time. */
+    private fun googleClip(context: Context, text: String): File {
+        val dir = File(context.filesDir, "voice").apply { mkdirs() }
+        val name = MessageDigest.getInstance("SHA-1").digest(text.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+        val file = File(dir, "$name.mp3")
+        if (file.length() > 0) return file
+        val url = "https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&q=" +
+            URLEncoder.encode(text, "UTF-8")
+        val conn = URL(url).openConnection() as HttpURLConnection
+        conn.connectTimeout = 4000
+        conn.readTimeout = 5000
+        conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36")
+        try {
+            check(conn.responseCode == 200) { "HTTP ${conn.responseCode}" }
+            check(conn.contentType?.startsWith("audio") == true) { "Not audio" }
+            val tmp = File(dir, "$name.part")
+            conn.inputStream.use { input -> tmp.outputStream().use { input.copyTo(it) } }
+            check(tmp.length() > 0) { "Empty clip" }
+            tmp.renameTo(file)
+        } finally {
+            conn.disconnect()
+        }
+        return file
+    }
+
+    /** Says [text] with the phone's own text-to-speech voice. */
+    suspend fun sayWithPhone(context: Context, text: String) {
         warmUp(context)
         val ok = withTimeoutOrNull(5000) { ready.await() } ?: false
         val t = tts

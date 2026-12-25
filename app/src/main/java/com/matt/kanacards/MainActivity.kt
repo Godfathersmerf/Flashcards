@@ -25,6 +25,8 @@ class MainActivity : Activity() {
     private val scope: CoroutineScope = MainScope()
     private lateinit var voiceStatus: TextView
     private lateinit var cardStatus: TextView
+    private lateinit var statsText: TextView
+    private lateinit var voiceChoice: Button
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -42,10 +44,14 @@ class MainActivity : Activity() {
         }.also { col.addView(it) }
 
         text("Kana Cards", 28f)
-        text("Hiragana, katakana and N5 kanji on your home screen. Tap 🔊 on a card to hear it.", 16f, "#CBCFBB")
+        text("Hiragana, katakana and N5 kanji on your home screen. Tap 🔊 on a card to hear it in Google Translate's voice. Clips are saved, so cards you've heard play offline.", 16f, "#CBCFBB")
 
         text("Voice", 20f)
         voiceStatus = text("Checking the Japanese voice…", 15f, "#CBCFBB")
+        voiceChoice = button("") {
+            Speaker.setUsesGoogle(this, !Speaker.usesGoogle(this)); showVoiceChoice()
+        }
+        showVoiceChoice()
         button("Test the voice") { scope.launch { Speaker.say(this@MainActivity, "こんにちは") } }
         button("Install Japanese voice") {
             runCatching { startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
@@ -62,6 +68,17 @@ class MainActivity : Activity() {
             if (mgr.isRequestPinAppWidgetSupported) mgr.requestPinAppWidget(ComponentName(this, KanaWidgetReceiver::class.java), null, null)
         }
 
+        text("Progress", 20f)
+        statsText = text("", 15f, "#FFFFFF")
+        text("Every Got it and Again is saved in stats.json: right and wrong per card, time per card (only answers under 10 seconds), and totals by day and week.", 14f, "#CBCFBB")
+        button("Save stats.json to my phone") {
+            startActivityForResult(
+                Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
+                    .setType("application/json").putExtra(Intent.EXTRA_TITLE, "kana-stats-${Stats.today()}.json"),
+                SAVE_STATS,
+            )
+        }
+
         text("Cards", 20f)
         cardStatus = text(countText(), 15f, "#CBCFBB")
         button("Check for new cards") { refresh() }
@@ -71,14 +88,34 @@ class MainActivity : Activity() {
         col.gravity = Gravity.START
     }
 
+    private fun showVoiceChoice() {
+        voiceChoice.text = if (Speaker.usesGoogle(this)) "Voice: Google Translate (tap to use the phone's voice)"
+        else "Voice: phone's voice (tap to use Google Translate)"
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode != SAVE_STATS || resultCode != RESULT_OK || uri == null) return
+        val ok = runCatching {
+            val file = Stats.file(this)
+            contentResolver.openOutputStream(uri)!!.use { out ->
+                if (file.exists()) file.inputStream().use { it.copyTo(out) } else out.write("{}".toByteArray())
+            }
+        }.isSuccess
+        android.widget.Toast.makeText(this, if (ok) "Saved stats.json" else "Couldn't save the file", android.widget.Toast.LENGTH_SHORT).show()
+    }
+
     override fun onResume() {
         super.onResume()
+        statsText.text = Stats.summary(this)
         scope.launch {
             voiceStatus.text = when (Speaker.japaneseStatus(this@MainActivity)) {
                 null -> "The phone's voice engine didn't start. Try Open voice settings and pick Speech Services by Google."
                 TextToSpeech.LANG_MISSING_DATA, TextToSpeech.LANG_NOT_SUPPORTED ->
                     "No Japanese voice yet. Tap Install Japanese voice, or in voice settings install Japanese voice data."
-                else -> "Japanese voice is ready ✓"
+                else -> "Phone's Japanese voice is ready ✓ (used when Google Translate can't be reached)"
             }
         }
     }
@@ -100,6 +137,8 @@ class MainActivity : Activity() {
             }
         }
     }
+
+    companion object { private const val SAVE_STATS = 7 }
 
     override fun onDestroy() { scope.cancel(); super.onDestroy() }
 }

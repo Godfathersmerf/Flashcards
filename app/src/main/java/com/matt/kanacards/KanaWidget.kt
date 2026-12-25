@@ -9,9 +9,11 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
@@ -31,6 +33,7 @@ import androidx.glance.layout.Box
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
 import androidx.glance.layout.Spacer
+import androidx.glance.layout.fillMaxHeight
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
@@ -44,6 +47,8 @@ import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
+import java.time.format.TextStyle as DayStyle
+import java.util.Locale
 import kotlin.random.Random
 
 // The same olive and lime look as the Claude Kana widget.
@@ -56,6 +61,10 @@ private val OnAccent = ColorProvider(Color(0xFF2B340B))
 
 private val DeckKey = intPreferencesKey("deck")
 private val ShownKey = booleanPreferencesKey("shown")
+// When the card now on the widget first appeared, for the time-on-card record.
+private val CardSinceKey = longPreferencesKey("cardSince")
+private val StatsRevKey = intPreferencesKey("statsRev")
+private val Track = ColorProvider(Color(0xFF6A763E))
 private fun queueKey(d: Int) = stringPreferencesKey("queue$d")
 
 private val DeckParam = ActionParameters.Key<Int>("deck")
@@ -145,6 +154,12 @@ class KanaWidget : GlanceAppWidget() {
             }
             Spacer(GlanceModifier.height(8.dp))
 
+            // The week: answers per day for the last 7 days, today lit. Only on a tall widget.
+            if (size.height >= 330.dp) {
+                WeekTracker(p[StatsRevKey] ?: 0)
+                Spacer(GlanceModifier.height(8.dp))
+            }
+
             // Buttons: speak, then Show or Again / Got it.
             if (card != null) {
                 val h = if (small) 38.dp else 44.dp
@@ -161,6 +176,32 @@ class KanaWidget : GlanceAppWidget() {
                         pill("Again", false, GlanceModifier.defaultWeight().height(h), actionRunCallback<AgainAction>())
                         Spacer(GlanceModifier.width(8.dp))
                         pill("Got it", true, GlanceModifier.defaultWeight().height(h), actionRunCallback<GotAction>())
+                    }
+                }
+            }
+        }
+    }
+
+    @Composable
+    private fun WeekTracker(@Suppress("UNUSED_PARAMETER") statsRev: Int) {
+        val days = Stats.lastDays(LocalContext.current, 7)
+        val most = maxOf(1, days.maxOf { it.second })
+        val today = days.last().second
+        Column(GlanceModifier.fillMaxWidth()) {
+            Row(GlanceModifier.fillMaxWidth()) {
+                Text("This week", style = TextStyle(fontSize = 13.sp, color = Soft), modifier = GlanceModifier.defaultWeight())
+                Text("$today today · ${days.sumOf { it.second }} in 7 days", style = TextStyle(fontSize = 13.sp, color = Ink))
+            }
+            Spacer(GlanceModifier.height(4.dp))
+            Row(GlanceModifier.fillMaxWidth().height(40.dp), verticalAlignment = Alignment.Bottom) {
+                days.forEachIndexed { i, (day, n) ->
+                    Column(GlanceModifier.defaultWeight().fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally, verticalAlignment = Alignment.Bottom) {
+                        val h = if (n == 0) 3 else maxOf(4, n * 24 / most)
+                        Box(
+                            GlanceModifier.width(14.dp).height(h.dp).cornerRadius(4.dp)
+                                .background(if (i == days.size - 1) Accent else if (n > 0) Soft else Track),
+                        ) {}
+                        Text(day.dayOfWeek.getDisplayName(DayStyle.NARROW, Locale.getDefault()), style = TextStyle(fontSize = 11.sp, color = Soft))
                     }
                 }
             }
@@ -194,30 +235,44 @@ class FlipAction : ActionCallback {
         change(context, glanceId) { p, _ -> p[ShownKey] = !(p[ShownKey] ?: false) }
 }
 
+/** Got it (right) or Again (wrong): moves the deck on and writes the answer to stats.json. */
+private suspend fun answer(context: Context, id: GlanceId, right: Boolean) {
+    var answered: Triple<Deck, Card, Long?>? = null
+    var known = 0
+    change(context, id) { p, decks ->
+        val d = p.deckIndex(decks)
+        val deck = decks[d]
+        val q = queueOf(p, d, deck.cards.size)
+        if (q.isEmpty()) return@change
+        val now = System.currentTimeMillis()
+        val since = p[CardSinceKey]
+        answered = Triple(deck, deck.cards[q[0]], since?.let { now - it })
+        val c = q.removeAt(0)
+        if (!right) q.add(minOf(3, q.size), c)
+        known = deck.cards.size - q.size
+        p.setQueue(d, q); p[ShownKey] = false; p[CardSinceKey] = now
+    }
+    val done = answered ?: return
+    Stats.record(context, done.first, done.second, right, done.third, known)
+    // Redraw once more so the week tracker shows this answer too.
+    change(context, id) { p, _ -> p[StatsRevKey] = (p[StatsRevKey] ?: 0) + 1 }
+}
+
 class GotAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
-        change(context, glanceId) { p, decks ->
-            val d = p.deckIndex(decks)
-            val q = queueOf(p, d, decks[d].cards.size)
-            if (q.isNotEmpty()) q.removeAt(0)
-            p.setQueue(d, q); p[ShownKey] = false
-        }
+        answer(context, glanceId, right = true)
 }
 
 class AgainAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
-        change(context, glanceId) { p, decks ->
-            val d = p.deckIndex(decks)
-            val q = queueOf(p, d, decks[d].cards.size)
-            if (q.isNotEmpty()) { val c = q.removeAt(0); q.add(minOf(3, q.size), c) }
-            p.setQueue(d, q); p[ShownKey] = false
-        }
+        answer(context, glanceId, right = false)
 }
 
 class DeckAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
         change(context, glanceId) { p, decks ->
             p[DeckKey] = (parameters[DeckParam] ?: 0).coerceIn(0, decks.size - 1); p[ShownKey] = false
+            p[CardSinceKey] = System.currentTimeMillis()
         }
 }
 
@@ -226,6 +281,7 @@ class RestartAction : ActionCallback {
         change(context, glanceId) { p, decks ->
             val d = p.deckIndex(decks)
             p.setQueue(d, (0 until decks[d].cards.size).shuffled()); p[ShownKey] = false
+            p[CardSinceKey] = System.currentTimeMillis()
         }
 }
 
