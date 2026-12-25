@@ -138,12 +138,26 @@ final class Db extends SQLiteOpenHelper implements SyncClient.Store {
     }
 
     Entry log(String kind, String amount, long now) {
-        byte[] r = new byte[8];
-        new SecureRandom().nextBytes(r);
-        String id = Long.toString(now, 36) + "-" + Long.toString(new java.math.BigInteger(1, r).longValue() & Long.MAX_VALUE, 36);
-        Entry e = new Entry(id, now, kind, amount, shared() ? name() : null, false, true);
+        Entry e = new Entry(newId(now), now, kind, amount, shared() ? name() : null, false, true);
         put(java.util.Collections.singletonList(e));
         return e;
+    }
+
+    /**
+     * Corrects when the last sleep or wake happened. Entries never change once logged, so the old one is undone
+     * and a new one takes its place. That way every phone, also one with an older version, ends up the same.
+     */
+    synchronized boolean retime(String id, long at, long now) {
+        List<Entry> log = recent(now);
+        Entry e = Rules.last(log, "slept", "woke");
+        if (e == null || !e.id.equals(id) || at > now || at <= Rules.sleepFloor(log)) return false;
+        return put(java.util.Arrays.asList(e.undone(), new Entry(newId(now), at, e.kind, null, shared() ? name() : null, false, true)));
+    }
+
+    private static String newId(long now) {
+        byte[] r = new byte[8];
+        new SecureRandom().nextBytes(r);
+        return Long.toString(now, 36) + "-" + Long.toString(new java.math.BigInteger(1, r).longValue() & Long.MAX_VALUE, 36);
     }
 
     /** The entry Undo would remove. Never one from before the list was cleared. */

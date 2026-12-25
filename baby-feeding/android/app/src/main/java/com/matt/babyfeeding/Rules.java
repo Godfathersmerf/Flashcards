@@ -93,6 +93,40 @@ final class Rules {
         return (asleep(log) ? "Asleep since " : "Awake since ") + day + clock(e.at, zone);
     }
 
+    /** A suggested time for the last sleep or wake. */
+    static final class Choice {
+        final String label;
+        final long at;
+        Choice(String label, long at) { this.label = label; this.at = at; }
+    }
+
+    /** The time the last "slept" or "woke" may not go before: the one logged ahead of it. */
+    static long sleepFloor(List<Entry> log) {
+        boolean first = true;
+        for (Entry e : log) {
+            if (!e.kind.equals("slept") && !e.kind.equals("woke")) continue;
+            if (!first) return e.at;
+            first = false;
+        }
+        return 0;
+    }
+
+    /**
+     * Up to three times to correct the last sleep or wake to. Just after it was logged they count back from now,
+     * later on they move the logged time. Mirrors sleepChoices() in index.html, which offers more of them.
+     */
+    static List<Choice> sleepChoices(List<Entry> log, long now) {
+        List<Choice> out = new ArrayList<>();
+        Entry e = last(log, "slept", "woke");
+        if (e == null) return out;
+        boolean fresh = now - e.at < 10 * MIN;
+        for (int m : fresh ? new int[] {-5, -15, -30} : new int[] {-15, -5, 5}) {
+            long at = (fresh ? now : e.at) + m * MIN;
+            if (at > sleepFloor(log) && at <= now) out.add(new Choice(Math.abs(m) + " min\n" + (fresh ? "ago" : m < 0 ? "earlier" : "later"), at));
+        }
+        return out;
+    }
+
     /** Sleeps as {from, to}, oldest first. One that is still going ends at now. */
     static List<long[]> sleeps(List<Entry> log, long now) {
         List<long[]> out = new ArrayList<>();

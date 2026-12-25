@@ -36,9 +36,10 @@
         <item name="android:textStyle">bold</item>
     </style>
     <style name="WidgetAmount" parent="WidgetButton">
-        <item name="android:maxLines">1</item>
+        <item name="android:maxLines">2</item>
         <item name="android:textColor">@color/text</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
 </resources>

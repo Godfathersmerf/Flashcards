@@ -30,6 +30,8 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - run: npm ci
       - run: npx cap sync android
       # The family version is built too, so a change here can't quietly break it.
