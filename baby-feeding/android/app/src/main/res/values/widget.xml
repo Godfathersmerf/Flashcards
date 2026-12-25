@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_about">Food countdown, today's feeds and sleep, and one-tap logging</string>
+    <string name="widget_about">Food countdown, feeds and sleep for today, and one-tap logging</string>
     <style name="WidgetHero">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
