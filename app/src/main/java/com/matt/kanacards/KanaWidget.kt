@@ -69,6 +69,8 @@ private fun queueKey(d: Int) = stringPreferencesKey("queue$d")
 
 private val DeckParam = ActionParameters.Key<Int>("deck")
 private val SpeakParam = ActionParameters.Key<String>("speak")
+private val SpeakDeckParam = ActionParameters.Key<String>("speakDeck")
+private val SpeakFrontParam = ActionParameters.Key<String>("speakFront")
 
 /** The order still to go through in a deck: card numbers, front of the line first. */
 private fun queueOf(p: Preferences, d: Int, size: Int): MutableList<Int> {
@@ -166,7 +168,9 @@ class KanaWidget : GlanceAppWidget() {
                 Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         GlanceModifier.size(h).cornerRadius(22.dp).background(BoxFill)
-                            .clickable(actionRunCallback<SpeakAction>(actionParametersOf(SpeakParam to card.speak))),
+                            .clickable(actionRunCallback<SpeakAction>(
+                                actionParametersOf(SpeakParam to card.speak, SpeakDeckParam to deck.name, SpeakFrontParam to card.front),
+                            )),
                         contentAlignment = Alignment.Center,
                     ) { Text("🔊", style = TextStyle(fontSize = 18.sp)) }
                     Spacer(GlanceModifier.width(8.dp))
@@ -287,6 +291,10 @@ class RestartAction : ActionCallback {
 
 class SpeakAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        parameters[SpeakParam]?.let { Speaker.say(context, it) }
+        val text = parameters[SpeakParam] ?: return
+        Speaker.say(context, text)
+        val deck = parameters[SpeakDeckParam]
+        val front = parameters[SpeakFrontParam]
+        if (deck != null && front != null) Stats.heard(context, deck, front)
     }
 }

@@ -23,6 +23,8 @@ object Stats {
     // of a review. Change this one number to move the cutoff.
     const val TIME_LIMIT_MS = 10_000L
     private const val RECENT_TIMES = 10
+    // The answer log keeps this many of the newest answers, enough for months of study (about 1 MB).
+    private const val LOG_LIMIT = 15_000
     private val lock = Mutex()
 
     fun file(context: Context) = File(context.filesDir, "stats.json")
@@ -61,6 +63,8 @@ object Stats {
         } else if (msOnCard != null) {
             c.bump("slowAnswersSkipped")
         }
+        // A slip: missing a card you had already got right before.
+        if (!right && c.has("lastCorrect")) c.bump("slips")
         if (right) c.put("lastCorrect", now)
         c.put("lastSeen", now)
         cards.put(key, c)
@@ -74,15 +78,50 @@ object Stats {
         root.put("days", days)
 
         val decks = root.optJSONObject("decks") ?: JSONObject()
-        decks.put(deck.name, JSONObject().put("knownThisRound", known).put("total", deck.cards.size))
+        val ds = decks.optJSONObject(deck.name) ?: JSONObject()
+        ds.put("knownThisRound", known).put("total", deck.cards.size)
+        ds.bump(if (right) "correct" else "incorrect")
+        val all = ds.optInt("correct") + ds.optInt("incorrect")
+        ds.put("percentCorrect", Math.round(ds.optInt("correct") * 100.0 / all))
+        decks.put(deck.name, ds)
         root.put("decks", decks)
 
+        // Every answer, newest last, so new kinds of analysis can be worked out later.
+        val log = root.optJSONArray("log") ?: org.json.JSONArray()
+        log.put(JSONObject().put("at", java.time.LocalDateTime.now().withNano(0).toString())
+            .put("deck", deck.name).put("card", card.front).put("right", right)
+            .apply { if (msOnCard != null) put("seconds", round1(msOnCard / 1000.0)) })
+        while (log.length() > LOG_LIMIT) log.remove(0)
+        root.put("log", log)
+
+        root.put("streakDays", streak(days))
         root.put("weeks", weeksOf(days))
         root.put("about", "correct = Got it, incorrect = Again. Every answer counts as right or wrong; " +
             "time only counts answers under timeCutoffSeconds. recentSeconds = last $RECENT_TIMES times on that card.")
         root.put("timeCutoffSeconds", TIME_LIMIT_MS / 1000)
         root.put("updated", now)
         file(context).writeText(root.toString(1))
+    }
+
+    /** Records a tap on the speaker for a card. */
+    suspend fun heard(context: Context, deckName: String, front: String) = lock.withLock {
+        val root = read(context)
+        val cards = root.optJSONObject("cards") ?: JSONObject()
+        val key = "$deckName|$front"
+        val c = cards.optJSONObject(key) ?: JSONObject().put("deck", deckName).put("front", front)
+        c.bump("speakerTaps")
+        cards.put(key, c)
+        root.put("cards", cards)
+        file(context).writeText(root.toString(1))
+    }
+
+    /** Days in a row with at least one answer, up to today (or yesterday, if today has none yet). */
+    private fun streak(days: JSONObject): Int {
+        var day = today()
+        if (!days.has(day.toString())) day = day.minusDays(1)
+        var n = 0
+        while (days.has(day.toString())) { n++; day = day.minusDays(1) }
+        return n
     }
 
     /** Totals by ISO week (Monday to Sunday), newest last. */
@@ -133,14 +172,36 @@ object Stats {
             val avg = if (w.has("averageSeconds")) ", ${w.optDouble("averageSeconds")} s a card" else ""
             lines += "$label: ${w.optInt("answers")} answers, ${w.optInt("percentCorrect")}% right, ${w.optInt("daysStudied")} days$avg"
         }
+        lines += ""
+        val days = root.optJSONObject("days") ?: JSONObject()
+        lines += "Streak: ${streak(days)} days in a row"
+
+        val decks = root.optJSONObject("decks") ?: JSONObject()
+        val deckLine = decks.keys().asSequence().map { k -> "$k ${decks.getJSONObject(k).optInt("percentCorrect")}%" }.toList()
+        if (deckLine.isNotEmpty()) lines += "Right by deck: " + deckLine.joinToString(" · ")
+
         val cards = root.optJSONObject("cards") ?: JSONObject()
-        val missed = cards.keys().asSequence().map { cards.getJSONObject(it) }
-            .filter { it.optInt("incorrect") > 0 }
-            .sortedByDescending { it.optInt("incorrect") - it.optInt("correct") / 2.0 }
-            .take(5).toList()
-        if (missed.isNotEmpty()) {
-            lines += ""
-            lines += "Most missed: " + missed.joinToString("  ") { "${it.optString("front")} (${it.optInt("incorrect")}×)" }
+        val all = cards.keys().asSequence().map { cards.getJSONObject(it) }.toList()
+        val hardest = all.filter { it.optInt("incorrect") > 0 }
+            .sortedByDescending { it.optInt("incorrect") - it.optInt("correct") / 2.0 }.take(5)
+        if (hardest.isNotEmpty()) lines += "Most missed: " + hardest.joinToString("  ") { "${it.optString("front")} (${it.optInt("incorrect")}×)" }
+        val slowest = all.filter { it.optInt("timedAnswers") >= 2 }.sortedByDescending { it.optDouble("averageSeconds") }.take(5)
+        if (slowest.isNotEmpty()) lines += "Slowest: " + slowest.joinToString("  ") { "${it.optString("front")} (${it.optDouble("averageSeconds")} s)" }
+        val slipped = all.filter { it.optInt("slips") > 0 }.sortedByDescending { it.optInt("slips") }.take(5)
+        if (slipped.isNotEmpty()) lines += "Slipped after learning: " + slipped.joinToString("  ") { it.optString("front") }
+
+        // Best time of day, once each part of the day has 20 answers.
+        val log = root.optJSONArray("log")
+        if (log != null) {
+            val parts = linkedMapOf("Morning" to IntArray(2), "Afternoon" to IntArray(2), "Evening" to IntArray(2), "Night" to IntArray(2))
+            for (i in 0 until log.length()) {
+                val e = log.getJSONObject(i)
+                val hour = e.optString("at").substringAfter('T').take(2).toIntOrNull() ?: continue
+                val part = when (hour) { in 5..11 -> "Morning"; in 12..16 -> "Afternoon"; in 17..21 -> "Evening"; else -> "Night" }
+                parts.getValue(part).let { it[1]++; if (e.optBoolean("right")) it[0]++ }
+            }
+            val best = parts.filter { it.value[1] >= 20 }.maxByOrNull { it.value[0].toDouble() / it.value[1] }
+            if (best != null) lines += "Best time of day: ${best.key.lowercase()}, ${Math.round(best.value[0] * 100.0 / best.value[1])}% right"
         }
         return lines.joinToString("\n")
     }
