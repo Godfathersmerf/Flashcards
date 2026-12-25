@@ -1,13 +1,14 @@
 name: Build Baby Feeding for the store
 
-# Builds and tests only. It publishes nothing: the files are under Artifacts on the run's page.
+# Builds and tests. Nothing goes to Google Play. The branch the store version lives on also puts a test APK in
+# the "baby-feeding-store-test" release, which no phone checks for updates.
 on:
   push:
     paths: ["baby-feeding/**", ".github/workflows/baby-feeding-store.yml"]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: baby-feeding-store-${{ github.ref }}
@@ -44,3 +45,12 @@ jobs:
             baby-feeding/android/app/build/outputs/apk/store/debug/*.apk
             baby-feeding/android/app/build/outputs/bundle/storeRelease/*.aab
             baby-feeding/android/app/build/reports/tests
+      - name: Publish the test APK
+        if: github.ref == 'refs/heads/claude/project-thread-wj3l2z'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: baby-feeding-store-test
+        run: |
+          cp android/app/build/outputs/apk/store/debug/app-store-debug.apk BabyFeedingTest.apk
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" BabyFeedingTest.apk --target "$GITHUB_SHA" --prerelease --title "Baby Feeding store version, test build ${{ github.run_number }}" --notes "For trying out only. It installs beside the family app and keeps its own log."

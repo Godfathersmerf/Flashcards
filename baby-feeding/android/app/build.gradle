@@ -54,6 +54,11 @@ android {
     }
     testOptions { unitTests { includeAndroidResources = true } }
     buildTypes {
+        // For trying things out. Its own id, so it never replaces a real copy, and one key, so test builds update each other.
+        debug {
+            applicationIdSuffix '.test'
+            signingConfig signingConfigs.home
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
