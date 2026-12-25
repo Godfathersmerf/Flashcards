@@ -46,5 +46,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk BabyFeeding.apk
+          (cd android/app/build && zip -qr "$GITHUB_WORKSPACE/baby-feeding/widget-pictures.zip" widget)
           gh release delete baby-feeding --yes --cleanup-tag || true
-          gh release create baby-feeding BabyFeeding.apk --target "$GITHUB_SHA" --latest=false --title "Baby Feeding (build ${{ github.run_number }})" --notes "Open this page on your phone and tap BabyFeeding.apk to install or update."
+          gh release create baby-feeding BabyFeeding.apk widget-pictures.zip --target "$GITHUB_SHA" --latest=false --title "Baby Feeding (build ${{ github.run_number }})" --notes "Open this page on your phone and tap BabyFeeding.apk to install or update."
