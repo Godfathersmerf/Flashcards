@@ -3,6 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths-ignore: ["baby-feeding/**", ".github/workflows/baby-feeding.yml"]
   workflow_dispatch:
 
 permissions:
@@ -27,13 +28,20 @@ jobs:
           gradle-version: "8.11.1"
       - name: Build
         run: gradle :app:assembleRelease --no-daemon
+      - name: Write version.json for the app's self-update
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk KanaCards.apk
+          SHA=$(sha256sum KanaCards.apk | cut -d' ' -f1)
+          echo "{\"code\": ${{ github.run_number }}, \"apk\": \"KanaCards.apk\", \"sha256\": \"$SHA\"}" > version.json
+          cat version.json
+      # Only main publishes, so a test build on another branch never reaches the phone.
       - name: Publish as the "latest" download
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/release/app-release.apk KanaCards.apk
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest KanaCards.apk --title "Kana Cards (build ${{ github.run_number }})" --notes "Open this page on your phone and tap KanaCards.apk to install or update."
+          gh release create latest KanaCards.apk version.json --title "Kana Cards (build ${{ github.run_number }})" --notes "Open this page on your phone and tap KanaCards.apk to install or update."
       - uses: actions/upload-artifact@v4
         with:
           name: KanaCards
