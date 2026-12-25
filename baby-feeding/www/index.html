@@ -614,7 +614,7 @@ function renderNow() {
   $("b-fed").classList.toggle("main", state === "fresh");
   $("b-made").classList.toggle("main", state !== "fresh");
   const nap = lastSleep();
-  if (nap) $("timer").textContent = (asleep() ? "Asleep " : "Awake ") + span(now - nap.at);
+  if (nap) $("timer").textContent = span(now - nap.at);
   // The rest changes only with new entries, or once a minute.
   const stamp = Math.floor(now / MIN) + "|" + live.length + "|" + live[0]?.id + "|" + set.cleared + "|" + armed;
   if (stamp === lastTick) return;
@@ -623,7 +623,7 @@ function renderNow() {
   $("today").textContent = todayLine(now);
   $("sleepbox").hidden = !sl;
   if (!sl) timing = false;
-  $("state").textContent = sl ? `Since ${sod(sl.at) === sod(now) ? "" : new Date(sl.at).toLocaleDateString("en-US", { weekday: "short" }) + " "}${clock(sl.at)}` : "";
+  $("state").textContent = sl ? `${asleep() ? "Asleep" : "Awake"} since ${sod(sl.at) === sod(now) ? "" : new Date(sl.at).toLocaleDateString("en-US", { weekday: "short" }) + " "}${clock(sl.at)}` : "";
   drawTimes(now);
   $("b-sleep").innerHTML = asleep() ? icon("woke") + "Wake" : icon("slept") + "Sleep";
   $("b-undo").disabled = !undoable();
