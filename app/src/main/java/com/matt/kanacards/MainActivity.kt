@@ -74,8 +74,8 @@ class MainActivity : Activity() {
 
         text("Progress", 20f)
         statsText = text("", 15f, "#FFFFFF")
-        text("Every Got it and Again is saved in stats.json: right and wrong per card, time per card (only answers under 10 seconds), and totals by day and week.", 14f, "#CBCFBB")
-        button("Save stats.json to my phone") {
+        text("The app keeps these stats by itself, inside the app. Nothing to save by hand. Updates keep them.", 14f, "#CBCFBB")
+        button("Export a copy of the stats file (optional)") {
             startActivityForResult(
                 Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
                     .setType("application/json").putExtra(Intent.EXTRA_TITLE, "kana-stats-${Stats.today()}.json"),
