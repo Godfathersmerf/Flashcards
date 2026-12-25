@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Signs an APK with the private key from the SIGNING_KEYS secret: signing/sign.sh <baby|kana> <app.apk>
+# With "check" instead of an APK, only opens the key and shows its fingerprint, which is not secret.
 # The first keys are public (they are in this repository), so they no longer prove anything. They are still
 # needed here once more: the APK carries a statement by the old key that the new one replaces it, which is
 # what lets an app that is already installed accept the update. Android 9 and newer then trust only the new key.
@@ -20,6 +21,10 @@ k = json.load(open(d + "/keys.json"))
 open(d + "/new.p12", "wb").write(base64.b64decode(k[app]))
 open(d + "/pass", "w").write(k["pass"] + "\n")
 PY
+if [ "$apk" = check ]; then
+  keytool -list -v -keystore "$tmp/new.p12" -storepass:file "$tmp/pass" -alias "$alias" | grep "SHA256:"
+  exit
+fi
 printf '%s\n' "$old_pass" > "$tmp/old_pass"
 signer=$(command -v apksigner || ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
 "$signer" rotate --out "$tmp/lineage" \

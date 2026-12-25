@@ -47,7 +47,9 @@ jobs:
           SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
           MAIN: ${{ github.ref == 'refs/heads/main' }}
         run: |
-          if [ -n "$SIGNING_KEYS" ]; then ../signing/sign.sh baby android/app/build/outputs/apk/release/app-release.apk
+          if [ -n "$SIGNING_KEYS" ]; then
+            ../signing/sign.sh kana check
+            ../signing/sign.sh baby android/app/build/outputs/apk/release/app-release.apk
           elif [ "$MAIN" = true ]; then echo "::error::Add the SIGNING_KEYS secret under Settings, Secrets and variables, Actions"; exit 1
           else echo "::warning::No SIGNING_KEYS secret, so this preview has only the old public key"; fi
       # Phones update themselves from the "baby-feeding" release, so only main publishes there.
