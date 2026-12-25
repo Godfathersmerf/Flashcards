@@ -44,7 +44,8 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 #hero svg{width:40px;height:40px}
 #hero.warn,.warn{color:var(--warn)}
 #hero small{font-size:20px;font-weight:600;align-self:flex-end;padding-bottom:5px}
-#timer{font-size:28px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+#exact{color-scheme:dark}
+#timer{white-space:nowrap;font-size:28px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
 #times{border-top:1px solid var(--track);margin-top:12px;padding-top:12px}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .chips button{min-height:48px;border-radius:24px;border:2px solid var(--accent);font-size:14px;font-weight:600;padding:0 6px}
@@ -121,7 +122,7 @@ nav button[aria-current=page]{color:var(--accent)}
     <div class="box" id="sleepbox" hidden>
       <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
         <div><div id="timer"></div><p id="state" class="soft"></p></div>
-        <button class="pill small" id="b-time" aria-expanded="false">Change time</button>
+        <button class="pill small" id="b-time" aria-expanded="false">Change</button>
       </div>
       <div id="times" hidden>
         <h2 id="timesq"></h2>
@@ -393,7 +394,7 @@ async function retime(at) {
 }
 function drawTimes(now) {
   $("times").hidden = !timing;
-  $("b-time").textContent = timing ? "Done" : "Change time";
+  $("b-time").textContent = timing ? "Done" : "Change";
   $("b-time").setAttribute("aria-expanded", timing);
   if (!timing) return;
   $("timesq").textContent = asleep() ? "When did the baby fall asleep?" : "When did the baby wake up?";
