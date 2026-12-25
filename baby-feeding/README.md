@@ -4,7 +4,20 @@ An Android app that tracks when baby food was made (good for 1 hour), feeds and 
 
 - **Install / update:** open the [baby-feeding release](../../../releases/tag/baby-feeding) and tap `BabyFeeding.apk`. Updates install over the old app and keep the log. After that the app looks for a newer build itself (when opened and once a day) and installs it with a tap.
 - **The app** is one file, `www/index.html`. It also runs as an installable web page if `www/` is served over HTTPS.
-- **Build:** each push to `main` that touches `baby-feeding/` builds the APK with GitHub Actions and replaces the `baby-feeding` release, which is where phones look for updates. **Merging to main ships to the phones.** Other branches publish to `baby-feeding-preview`. To build on a PC with Node 24, JDK 21 and the Android SDK: `npm ci && npx cap sync android && cd android && ./gradlew assembleRelease`.
+- **Build:** each push to `main` that touches `baby-feeding/` builds the APK with GitHub Actions and replaces the `baby-feeding` release, which is where phones look for updates. **Merging to main ships to the phones.** Other branches publish to `baby-feeding-preview`. To build on a PC with Node 24, JDK 21 and the Android SDK: `npm ci && npx cap sync android && cd android && ./gradlew assembleFamilyRelease`.
+
+## Two versions
+
+The same code builds two apps. They can sit side by side on one phone.
+
+| | family | store |
+|---|---|---|
+| For | our own phones | Google Play, not published yet |
+| Sharing | the family makes its own Firebase database | one database for everyone, invites are links |
+| Updates | itself, from GitHub | Google Play |
+| Expiry reminder | always on the minute | on the minute once the user allows it in Android's settings |
+
+What differs is in `android/app/src/family`, `android/app/src/store` and the flavors in `android/app/build.gradle`. The page asks the Android side which version it is in. See [store/README.md](store/README.md) for publishing.
 
 ## The widget and the background
 

@@ -465,7 +465,7 @@ function listen() {
     const { path, data } = JSON.parse(ev.data), id = path.slice(1);
     const map = !id ? data : id.includes("/") ? null : { [id]: data };
     inbox = inbox.then(() => mine === session ? receive(map) : 0).then(() => {
-      if (mine === session && s === stream) { retry = 0; setState("ok"); if (id === "" && !data) leaveIfGone(); }
+      if (mine === session && s === stream) { retry = 0; setState("ok"); if (id ? !data : !Object.keys(data || {}).length) leaveIfGone(); }
     }).catch(() => {});
   };
   s.addEventListener("put", got);
