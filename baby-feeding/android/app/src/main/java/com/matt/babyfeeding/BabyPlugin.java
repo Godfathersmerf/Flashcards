@@ -24,6 +24,7 @@ import org.json.JSONObject;
 public class BabyPlugin extends Plugin {
     private static volatile BabyPlugin open;
     private String wanted;
+    private volatile Updater.Update update;
 
     static void tell(String event) {
         BabyPlugin p = open;
@@ -33,6 +34,8 @@ public class BabyPlugin extends Plugin {
     @Override
     public void load() {
         open = this;
+        Updater.watch(getContext());
+        Updater.listener = problem -> notifyListeners("updated", new JSObject().put("problem", problem));
         want(getActivity().getIntent());
     }
 
@@ -57,7 +60,7 @@ public class BabyPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
-        if (open == this) open = null;
+        if (open == this) { open = null; Updater.listener = null; }
         super.handleOnDestroy();
     }
 
@@ -97,6 +100,42 @@ public class BabyPlugin extends Plugin {
     public void launch(PluginCall call) {
         call.resolve(new JSObject().put("open", wanted == null ? "" : wanted));
         wanted = null;
+    }
+
+    @PluginMethod
+    public void version(PluginCall call) { call.resolve(new JSObject().put("build", Updater.installed(getContext()))); }
+
+    /** Answers with the newer build number, or 0. */
+    @PluginMethod
+    public void checkUpdate(PluginCall call) {
+        new Thread(() -> {
+            try {
+                update = Updater.check(getContext());
+                call.resolve(new JSObject().put("build", update == null ? 0 : update.code));
+            } catch (Exception e) {
+                call.reject("Could not check for updates. " + (e instanceof java.net.UnknownHostException ? "There is no internet." : e.getMessage()));
+            }
+        }, "check").start();
+    }
+
+    /** Answers with allowed: false when Android's one-time permission screen was opened instead. */
+    @PluginMethod
+    public void installUpdate(PluginCall call) {
+        Updater.Update u = update;
+        if (u == null) { call.reject("Check for updates first."); return; }
+        if (!Updater.allowed(getContext())) {
+            getContext().startActivity(Updater.allowScreen(getContext()));
+            call.resolve(new JSObject().put("allowed", false));
+            return;
+        }
+        new Thread(() -> {
+            try {
+                Updater.install(getContext(), u);
+                call.resolve(new JSObject().put("allowed", true));
+            } catch (Exception e) {
+                call.reject("The update did not download. " + e.getMessage());
+            }
+        }, "install").start();
     }
 
     @PluginMethod

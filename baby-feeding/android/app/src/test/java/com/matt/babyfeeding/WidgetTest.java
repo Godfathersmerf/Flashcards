@@ -173,6 +173,17 @@ public class WidgetTest {
         assertNotEquals(log.get(0).amount, log.get(1).amount);
     }
 
+    @Test
+    public void onlyAHigherBuildIsAnUpdate() throws Exception {
+        String feed = c.getString(R.string.update_feed), sha = new String(new char[64]).replace('\0', 'a');
+        String json = "{\"code\": 7, \"apk\": \"BabyFeeding.apk\", \"sha256\": \"" + sha + "\"}";
+        assertNull(Updater.newer(feed, json, 7));
+        assertNull(Updater.newer(feed, json, 8));
+        Updater.Update u = Updater.newer(feed, json, 6);
+        assertEquals(feed.replace("version.json", "BabyFeeding.apk"), u.url);
+        assertThrows(org.json.JSONException.class, () -> Updater.newer(feed, json.replace("BabyFeeding.apk", "../x.apk"), 6));
+    }
+
     /** Pictures of the widget, kept with the build so its look can be checked. */
     @Test
     public void pictures() throws Exception {
@@ -182,8 +193,8 @@ public class WidgetTest {
         for (int h : new int[] {0, 6, 9, 12}) db.log("fed", h == 9 ? "2.5 oz" : "3 oz", at(20, h, 20));
         db.log("made", null, at(20, 13, 5));
         long now = at(20, 13, 30);
-        save("fresh", now, 340, 250);
-        save("middle", now, 340, 180);
+        save("fresh", now, 340, 225);
+        save("middle", now, 340, 190);
         save("small", now, 260, 120);
         save("expired", at(20, 14, 20), 340, 250);
         BabyWidget.act(c, BabyWidget.FED, null, now);

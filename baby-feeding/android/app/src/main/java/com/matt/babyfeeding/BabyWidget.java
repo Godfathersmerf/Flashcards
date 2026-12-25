@@ -83,7 +83,7 @@ public class BabyWidget extends AppWidgetProvider {
         Entry made = Rules.last(log, "made");
         Rules.Food food = Rules.food(made, now);
         boolean fresh = food == Rules.Food.FRESH, none = food == Rules.Food.NONE;
-        boolean middle = heightDp == 0 || heightDp >= 165, tall = heightDp == 0 || heightDp >= 225;
+        boolean middle = heightDp == 0 || heightDp >= 190, tall = heightDp == 0 || heightDp >= 225;
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.baby_widget);
         v.setOnClickPendingIntent(R.id.root, Alarms.open(c, null));
 

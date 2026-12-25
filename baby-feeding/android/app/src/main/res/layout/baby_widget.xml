@@ -3,7 +3,7 @@
     android:id="@+id/root"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/w_box" android:gravity="center_vertical" android:orientation="vertical"
-    android:paddingHorizontal="14dp" android:paddingVertical="10dp">
+    android:paddingHorizontal="14dp" android:paddingVertical="8dp">
 
     <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
         <ImageView android:id="@+id/sync" android:layout_width="48dp" android:layout_height="48dp" android:layout_alignParentEnd="true"

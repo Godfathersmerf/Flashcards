@@ -65,6 +65,7 @@ form.row input,.field input{flex:1;min-width:0;width:100%;height:52px;border-rad
 form>*+*{margin-top:12px}
 form.row>*+*{margin-top:0}
 input::placeholder{color:var(--soft);opacity:.8}
+.link.warn{color:var(--warn);font-weight:600}
 .link{min-height:48px;display:flex;align-items:center;gap:8px;color:var(--soft);font-size:13px;margin-top:8px;text-align:left}
 
 /* Log and Trends */
@@ -130,6 +131,7 @@ nav button[aria-current=page]{color:var(--accent)}
       <button class="pill" id="b-sleep"></button>
       <button class="pill" id="b-undo"><svg class="i"><use href="#i-undo"/></svg><span></span></button>
     </div>
+    <button class="link warn" id="updateline" hidden>A new version is ready. Tap to install it.</button>
     <button class="link" id="syncline"></button>
   </section>
 
@@ -180,6 +182,11 @@ nav button[aria-current=page]{color:var(--accent)}
         <button class="pill small" id="x-rest">Restore</button>
         <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
       </div>
+    </div>
+    <div class="box" id="updatebox" hidden>
+      <h2>App updates</h2>
+      <p class="soft" id="updatestate" style="margin-top:4px"></p>
+      <button class="pill small" id="b-update" style="margin-top:12px">Check for updates</button>
     </div>
   </section>
 </main>
@@ -259,7 +266,9 @@ const fromPhone = () => fetching = fetching.then(async () => {
   phoneSeq = r.seq;
 });
 async function openWanted() {
-  if ((await tellPhone("launch"))?.open === "fed") { go("now"); fedForm(true); }
+  const what = (await tellPhone("launch"))?.open;
+  if (what === "fed") { go("now"); fedForm(true); }
+  if (what === "update") { go("more"); await checkUpdate(true); $("updatebox").scrollIntoView(); }
 }
 
 function reindex() {
@@ -727,6 +736,32 @@ function form(f, go) {
   };
 }
 
+/* ---------- App updates (Android app only) ----------
+   The Android side asks this app's GitHub release for a newer build and installs it. */
+let build = 0, newBuild = 0, updating = false;
+function drawUpdate(text) {
+  $("updatestate").textContent = text || (newBuild ? `Build ${newBuild} is ready. You have build ${build}. Your log stays.` : `You have build ${build}.`);
+  $("b-update").textContent = newBuild ? "Install update" : "Check for updates";
+  $("b-update").classList.toggle("main", !!newBuild);
+  $("b-update").disabled = updating;
+  $("updateline").hidden = !newBuild;
+}
+async function checkUpdate(asked) {
+  const N = plugin("BabyNative"); if (!N) return;
+  $("updatebox").hidden = false;
+  build ||= (await tellPhone("version"))?.build || 0;
+  if (asked) drawUpdate("Checking…"); else drawUpdate();
+  try { newBuild = (await N.checkUpdate()).build; drawUpdate(newBuild ? "" : asked ? `Build ${build} is the newest version.` : ""); }
+  catch (e) { drawUpdate(asked ? e.message : ""); }
+}
+async function installUpdate() {
+  updating = true; drawUpdate("Downloading… The app closes while it updates. Open it again after.");
+  try {
+    if (!(await plugin("BabyNative").installUpdate()).allowed) { updating = false; drawUpdate("Allow Baby Feeding to install apps on the screen that opened, come back, and tap Install update again. Android asks this once."); }
+  } catch (e) { updating = false; drawUpdate(e.message); }
+}
+async function updateTap() { if (newBuild) { go("more"); $("updatebox").scrollIntoView(); await installUpdate(); } else await checkUpdate(true); }
+
 /* ---------- Export, backup ---------- */
 async function copy(text, done) {
   try { await navigator.clipboard.writeText(text); }
@@ -806,6 +841,7 @@ $("fedcancel").onclick = () => fedForm(false);
 $("fedform").onsubmit = ev => { ev.preventDefault(); const t = withUnit($("amt").value); if (!t) { $("amt").value = ""; return; } fedForm(false); log("fed", t); };
 $("b-sleep").onclick = guard(() => log(asleep() ? "woke" : "slept"));
 $("b-undo").onclick = guard(undo);
+$("b-update").onclick = $("updateline").onclick = guard(updateTap);
 $("syncline").onclick = () => go("more");
 $("b-clear").onclick = () => confirmClear(true);
 $("b-noclear").onclick = () => confirmClear(false);
@@ -838,7 +874,8 @@ addEventListener("offline", () => { if (share) setState("offline"); });
   await tellPhone("put", { entries: [...all.values()] });
   plugin("BabyNative")?.addListener("changed", fromPhone);
   plugin("BabyNative")?.addListener("open", openWanted);
-  checkNote(); openWanted();
+  plugin("BabyNative")?.addListener("updated", r => { updating = false; drawUpdate(r.problem || ""); });
+  checkNote(); await openWanted(); if (!newBuild) checkUpdate();
   setInterval(() => { if (!document.hidden && tab === "now") renderNow(); }, 1000);
   startSync();
   navigator.storage?.persist?.();

@@ -4,4 +4,6 @@
     <string name="title_activity_main">Baby Feeding</string>
     <string name="package_name">com.matt.babyfeeding</string>
     <string name="custom_url_scheme">com.matt.babyfeeding</string>
+    <string name="update_feed" translatable="false">https://github.com/Godfathersmerf/Flashcards/releases/download/baby-feeding/version.json</string>
+    <string name="update_open" translatable="false">update</string>
 </resources>

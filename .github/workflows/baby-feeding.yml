@@ -41,11 +41,15 @@ jobs:
           path: |
             baby-feeding/android/app/build/widget
             baby-feeding/android/app/build/reports/tests
-      - name: Publish as the "baby-feeding" download
+      # Phones update themselves from the "baby-feeding" release, so only main publishes there.
+      # Other branches publish to "baby-feeding-preview", which no phone looks at.
+      - name: Publish the download
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref == 'refs/heads/main' && 'baby-feeding' || 'baby-feeding-preview' }}
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk BabyFeeding.apk
           (cd android/app/build && zip -qr "$GITHUB_WORKSPACE/baby-feeding/widget-pictures.zip" widget)
-          gh release delete baby-feeding --yes --cleanup-tag || true
-          gh release create baby-feeding BabyFeeding.apk widget-pictures.zip --target "$GITHUB_SHA" --latest=false --title "Baby Feeding (build ${{ github.run_number }})" --notes "Open this page on your phone and tap BabyFeeding.apk to install or update."
+          echo "{\"code\": ${{ github.run_number }}, \"apk\": \"BabyFeeding.apk\", \"sha256\": \"$(sha256sum BabyFeeding.apk | cut -d' ' -f1)\"}" > version.json
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" BabyFeeding.apk version.json widget-pictures.zip --target "$GITHUB_SHA" --latest=false --title "Baby Feeding (build ${{ github.run_number }})" --notes "Open this page on your phone and tap BabyFeeding.apk to install or update."
