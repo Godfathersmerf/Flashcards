@@ -19,7 +19,10 @@ import java.time.temporal.TemporalAdjusters
  * longer wait usually means the phone was put down.
  */
 object Stats {
+    // Answers that take this long or longer don't count toward time, e.g. the card left open at the end
+    // of a review. Change this one number to move the cutoff.
     const val TIME_LIMIT_MS = 10_000L
+    private const val RECENT_TIMES = 10
     private val lock = Mutex()
 
     fun file(context: Context) = File(context.filesDir, "stats.json")
@@ -50,6 +53,11 @@ object Stats {
             c.bump("timedAnswers"); c.put("totalMs", c.optLong("totalMs") + msOnCard!!)
             c.put("averageSeconds", round1(c.optLong("totalMs") / 1000.0 / c.optInt("timedAnswers")))
             if (!c.has("fastestMs") || msOnCard < c.optLong("fastestMs")) c.put("fastestMs", msOnCard)
+            // The last few times, oldest first: they should shrink as you learn the card.
+            val recent = c.optJSONArray("recentSeconds") ?: org.json.JSONArray()
+            recent.put(round1(msOnCard / 1000.0))
+            while (recent.length() > RECENT_TIMES) recent.remove(0)
+            c.put("recentSeconds", recent)
         } else if (msOnCard != null) {
             c.bump("slowAnswersSkipped")
         }
@@ -70,7 +78,9 @@ object Stats {
         root.put("decks", decks)
 
         root.put("weeks", weeksOf(days))
-        root.put("about", "correct = Got it, incorrect = Again. Time counts only answers under 10 seconds.")
+        root.put("about", "correct = Got it, incorrect = Again. Every answer counts as right or wrong; " +
+            "time only counts answers under timeCutoffSeconds. recentSeconds = last $RECENT_TIMES times on that card.")
+        root.put("timeCutoffSeconds", TIME_LIMIT_MS / 1000)
         root.put("updated", now)
         file(context).writeText(root.toString(1))
     }
