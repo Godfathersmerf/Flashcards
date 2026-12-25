@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Join a family in Baby Feeding</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 38rem; margin: 0 auto; padding: 32px 20px; background: #0A6376; color: #fff; }
+  a { color: inherit; } h1 { line-height: 1.2; } h2 { margin-top: 1.6em; font-size: 1.15em; }
+  .pill { display: inline-block; margin: 8px 8px 0 0; padding: 12px 20px; border: 2px solid #fff; border-radius: 99px; background: none; color: #fff; font: inherit; text-decoration: none; cursor: pointer; }
+  .main { background: #fff; color: #0A6376; }
+</style>
+</head>
+<body>
+<h1>Join a family in Baby Feeding</h1>
+<div id="ok" hidden>
+  <p>Someone invited you to share their baby's feeding and sleep log.</p>
+  <ol>
+    <li>Install the app, if you don't have it yet.<br><a class="pill" id="get">Get it on Google Play</a></li>
+    <li>Come back to this page and open the invite.<br><a class="pill main" id="open">Open the app</a></li>
+  </ol>
+  <p>If the app does not open, copy the invite. Then open Family in the app, tap “I have an invite” and paste it.<br><button class="pill" id="copy">Copy the invite</button></p>
+  <p>The app is for Android phones.</p>
+</div>
+<p id="bad">This invite link is not complete. Ask for it again and open the whole link.</p>
+<p><a href="/privacy">Privacy</a></p>
+<script>
+// The family code comes after the #, so the browser never sends it to this site.
+const APP = "com.matt.babyfeeding.store";     // same as applicationId in android/app/build.gradle
+const code = /^#([\w-]{43})$/.exec(location.hash)?.[1];
+if (code) {
+  document.getElementById("ok").hidden = false;
+  document.getElementById("bad").hidden = true;
+  document.getElementById("get").href = "https://play.google.com/store/apps/details?id=" + APP;
+  document.getElementById("open").href = "babyfeeding://join/" + code;
+  document.getElementById("copy").onclick = async e => {
+    try { await navigator.clipboard.writeText(location.href); e.target.textContent = "Copied"; }
+    catch { e.target.textContent = "Copy the link from the address bar"; }
+  };
+}
+</script>
+</body>
+</html>

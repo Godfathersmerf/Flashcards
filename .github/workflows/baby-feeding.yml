@@ -2,6 +2,8 @@ name: Build Baby Feeding
 
 on:
   push:
+    # The unpublished store version. It has its own build and must not replace the family downloads.
+    branches-ignore: ["claude/project-thread-wj3l2z"]
     paths: ["baby-feeding/**", "signing/**", ".github/workflows/baby-feeding.yml"]
   workflow_dispatch:
 
@@ -33,7 +35,7 @@ jobs:
       - name: Build
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-        run: cd android && ./gradlew testDebugUnitTest assembleRelease
+        run: cd android && ./gradlew testFamilyDebugUnitTest assembleFamilyRelease
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -47,7 +49,7 @@ jobs:
           SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
           MAIN: ${{ github.ref == 'refs/heads/main' }}
         run: |
-          if [ -n "$SIGNING_KEYS" ]; then ../signing/sign.sh baby android/app/build/outputs/apk/release/app-release.apk
+          if [ -n "$SIGNING_KEYS" ]; then ../signing/sign.sh baby android/app/build/outputs/apk/family/release/app-family-release.apk
           elif [ "$MAIN" = true ]; then echo "::error::Add the SIGNING_KEYS secret under Settings, Secrets and variables, Actions"; exit 1
           else echo "::warning::No SIGNING_KEYS secret, so this preview has only the old public key"; fi
       # Phones update themselves from the "baby-feeding" release, so only main publishes there.
@@ -57,7 +59,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref == 'refs/heads/main' && 'baby-feeding' || 'baby-feeding-preview' }}
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk BabyFeeding.apk
+          cp android/app/build/outputs/apk/family/release/app-family-release.apk BabyFeeding.apk
           (cd android/app/build && zip -qr "$GITHUB_WORKSPACE/baby-feeding/widget-pictures.zip" widget)
           echo "{\"code\": ${{ github.run_number }}, \"apk\": \"BabyFeeding.apk\", \"sha256\": \"$(sha256sum BabyFeeding.apk | cut -d' ' -f1)\"}" > version.json
           gh release delete "$TAG" --yes --cleanup-tag || true

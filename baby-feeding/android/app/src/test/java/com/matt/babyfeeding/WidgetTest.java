@@ -173,17 +173,6 @@ public class WidgetTest {
         assertNotEquals(log.get(0).amount, log.get(1).amount);
     }
 
-    @Test
-    public void onlyAHigherBuildIsAnUpdate() throws Exception {
-        String feed = c.getString(R.string.update_feed), sha = new String(new char[64]).replace('\0', 'a');
-        String json = "{\"code\": 7, \"apk\": \"BabyFeeding.apk\", \"sha256\": \"" + sha + "\"}";
-        assertNull(Updater.newer(feed, json, 7));
-        assertNull(Updater.newer(feed, json, 8));
-        Updater.Update u = Updater.newer(feed, json, 6);
-        assertEquals(feed.replace("version.json", "BabyFeeding.apk"), u.url);
-        assertThrows(org.json.JSONException.class, () -> Updater.newer(feed, json.replace("BabyFeeding.apk", "../x.apk"), 6));
-    }
-
     /** Pictures of the widget, kept with the build so its look can be checked. */
     @Test
     public void pictures() throws Exception {

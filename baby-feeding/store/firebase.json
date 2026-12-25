@@ -1,0 +1,9 @@
+{
+  "database": { "rules": "database.rules.json" },
+  "hosting": {
+    "public": "site",
+    "cleanUrls": true,
+    "redirects": [{ "source": "/", "destination": "/privacy", "type": 302 }],
+    "headers": [{ "source": "**", "headers": [{ "key": "Referrer-Policy", "value": "no-referrer" }] }]
+  }
+}

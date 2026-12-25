@@ -216,6 +216,7 @@ const plugin = name => window.Capacitor?.isNativePlatform?.() ? window.Capacitor
 let idb, all = new Map(), live = [];
 let set = { cleared: 0, unit: "oz", chartSpan: 0 };
 let share = null;              // { url, secret, name, cursor }
+let store = null;              // { url, site } in the Google Play version, where everyone uses one database
 
 function openDb() {
   return new Promise((ok, no) => {
@@ -268,6 +269,7 @@ const fromPhone = () => fetching = fetching.then(async () => {
 async function openWanted() {
   const what = (await tellPhone("launch"))?.open;
   if (what === "fed") { go("now"); fedForm(true); }
+  if (what?.startsWith("join:")) openInvite(what.slice(5));
   if (what === "update") { go("more"); await checkUpdate(true); $("updatebox").scrollIntoView(); }
 }
 
@@ -427,6 +429,7 @@ async function push() {
     }
     if (stream?.readyState === 1) setState("ok"); else renderSync();
   } catch (e) {
+    if (mine === session && (e.status === 401 || e.status === 403) && await leaveIfGone()) return;
     if (mine === session) { setState(e.status === 401 || e.status === 403 ? "denied" : "offline"); later(); }
   } finally {
     sending = false;
@@ -462,7 +465,7 @@ function listen() {
     const { path, data } = JSON.parse(ev.data), id = path.slice(1);
     const map = !id ? data : id.includes("/") ? null : { [id]: data };
     inbox = inbox.then(() => mine === session ? receive(map) : 0).then(() => {
-      if (mine === session && s === stream) { retry = 0; setState("ok"); }
+      if (mine === session && s === stream) { retry = 0; setState("ok"); if (id === "" && !data) leaveIfGone(); }
     }).catch(() => {});
   };
   s.addEventListener("put", got);
@@ -481,14 +484,40 @@ async function startSync() {
   ({ room, key } = await deriveKeys(share.secret));
   setState("connecting"); listen(); push();
 }
-async function wake() { render(); await fromPhone(); if (share) { listen(); push(); } }
+async function wake() { render(); checkNote(); await fromPhone(); if (share) { listen(); push(); } }
 
 function tidyUrl(text) {
   let u; try { u = new URL(/^https?:/.test(text.trim()) ? text.trim() : "https://" + text.trim()); } catch { return null; }
   return u.protocol === "https:" && /\.(firebaseio\.com|firebasedatabase\.app)$/.test(u.hostname) ? "https://" + u.host : null;
 }
+/* In the store version a family can delete its shared log. A marker stays behind, so that no phone fills it again. */
+const ours = url => !!store?.url && url === store.url;
+const familyUrl = (url, r) => `${url}/rooms/${r}`;
+async function isGone(url, r) {
+  const a = await fetch(familyUrl(url, r) + "/gone.json", { signal: AbortSignal.timeout(15000) });
+  return a.ok && await a.json() !== null;
+}
+async function stopSharing() { share = null; shareView = ""; await saveShare(); await startSync(); renderShare(); render(); }
+async function leaveIfGone() {
+  if (!share || !ours(share.url)) return false;
+  const mine = session;
+  try { if (!await isGone(share.url, room) || mine !== session) return false; } catch { return false; }
+  await stopSharing();
+  toast("Your family's shared log was deleted. This phone keeps its own copy.");
+  return true;
+}
+async function deleteFamily() {
+  const r = await fetch(familyUrl(share.url, room) + ".json?print=silent", { method: "PUT", body: JSON.stringify({ gone: { ".sv": "timestamp" } }), signal: AbortSignal.timeout(20000) });
+  if (!r.ok && !await isGone(share.url, room)) throw new Error();
+  await stopSharing();
+}
+const inviteText = () => ours(share.url)
+  ? `Join our baby log in the Baby Feeding app: ${store.site}/join#${share.secret}`
+  : "Baby Feeding invite. In the app, open Family, tap “I have an invite” and paste this whole message:\n" + invite();
 const invite = () => "BABY1-" + b64(utf(JSON.stringify([share.url, share.secret])));
 function readInvite(text) {
+  const link = store?.url && /\/join#([\w-]{43})(?![\w-])/.exec(text.replace(/\s+/g, " "));
+  if (link) return { url: store.url, secret: link[1] };
   try {
     const [url, secret] = JSON.parse(new TextDecoder().decode(unb64(/BABY1-([\w-]+)/.exec(text.replace(/\s+/g, ""))[1])));
     return tidyUrl(url) && /^[\w-]{43}$/.test(secret) ? { url: tidyUrl(url), secret } : null;
@@ -499,7 +528,11 @@ async function connect(url, secret, name) {
   const k = await deriveKeys(secret);
   let r;
   try { r = await fetch(roomUrl(url, k.room) + since(0) + "&limitToFirst=1", { signal: AbortSignal.timeout(15000) }); }
-  catch { throw new Error("No answer from the database. Check the internet connection and the address."); }
+  catch { throw new Error(ours(url) ? "No answer. Check the internet connection." : "No answer from the database. Check the internet connection and the address."); }
+  if (ours(url)) {
+    if (!r.ok) throw new Error("Sharing is not working right now. Try again later.");
+    if (await isGone(url, k.room)) throw new Error("That family deleted its shared log. Ask for a new invite.");
+  }
   if (r.status === 404) throw new Error("There is no database at that address. Copy it again from the Data tab.");
   if (!r.ok) throw new Error("The database said no. Paste the rules in its Rules tab and press Publish.");
   share = { url, secret, name, cursor: 0 };
@@ -522,6 +555,11 @@ async function checkNote(ask) {
   $("notestate").textContent = noteOk ? "On. This phone tells you 1 hour after food is made, whoever made it."
     : "Off. If nothing pops up, allow notifications for Baby Feeding in Android settings.";
   $("b-note").hidden = noteOk;
+  if (noteOk && r.exact === false) {        // the store version has to ask for this
+    $("notestate").textContent = "On, but it can come several minutes late. Allow alarms for Baby Feeding to get it on the minute.";
+    $("b-note").hidden = false;
+  }
+  $("b-note").textContent = noteOk ? "Allow exact time" : "Turn on reminder";
 }
 
 /* ---------- Drawing ---------- */
@@ -668,11 +706,18 @@ const RULES = `{
     }
   }
 }`;
-let shareView = "";        // "", "new", "join", "leave"
+let shareView = "";        // "", "new", "join", "leave", "delete"
+let joinText = "";         // from an invite link that opened the app
+function openInvite(secret) {
+  go("more");
+  if (share) return toast(share.secret === secret ? "This phone is already in that family." : "This phone already shares a log. Stop sharing here first to join another family.");
+  if (!store?.url) return;
+  joinText = `${store.site}/join#${secret}`; shareView = "join"; renderShare();
+}
 function syncText() {
   const n = [...all.values()].filter(e => e.p).length;
   return syncState === "ok" ? (n ? "Sending…" : "Shared and up to date")
-    : syncState === "denied" ? "The shared database refused. Check its rules."
+    : syncState === "denied" ? (ours(share?.url) ? "Sharing is not working right now." : "The shared database refused. Check its rules.")
     : syncState === "connecting" ? "Connecting…"
     : n ? `Offline. ${n} ${n === 1 ? "entry" : "entries"} will be sent later.` : "Offline. New entries will be sent later.";
 }
@@ -686,21 +731,32 @@ function renderShare() {
   if (share && shareView === "leave") {
     box.innerHTML = `<h2>Stop sharing on this phone?</h2><p class="soft">Everything logged so far stays here. New entries will not go to the other phone.</p>
       <div class="row"><button class="pill small" data-v="">Cancel</button><button class="pill small yellow" id="b-leave">Stop sharing</button></div>`;
-    $("b-leave").onclick = async () => { share = null; shareView = ""; await saveShare(); await startSync(); renderShare(); render(); };
+    $("b-leave").onclick = stopSharing;
+  } else if (share && shareView === "delete") {
+    box.innerHTML = `<h2>Delete the shared log for everyone?</h2><p class="soft">This erases your family's log from our database and stops sharing on every phone. It cannot be undone. Each phone keeps its own copy.</p>
+      <div class="row"><button class="pill small" data-v="">Cancel</button><button class="pill small yellow" id="b-delete">Delete for everyone</button></div>`;
+    $("b-delete").onclick = guard(async () => {
+      try { await deleteFamily(); toast("The shared log is deleted"); } catch { toast("That did not work. Check the internet connection and try again."); }
+    });
   } else if (share) {
     box.innerHTML = `<h2>Sharing as ${esc(share.name)}</h2><p id="sharestate" class="soft" style="margin-top:4px"></p>
       <p>To add a phone, install the app there, then send it this invite. Anyone with the invite can see and add entries, so only send it to family.</p>
-      <div class="row"><button class="pill small main" id="b-invite">Send invite</button><button class="pill small" id="b-copy">Copy invite</button><button class="pill small" data-v="leave">Stop sharing</button></div>`;
-    const text = () => "Baby Feeding invite. In the app, open Family, tap “I have an invite” and paste this whole message:\n" + invite();
-    $("b-invite").onclick = () => sendText(text());
-    $("b-copy").onclick = () => copy(text(), "Invite copied");
+      <div class="row"><button class="pill small main" id="b-invite">Send invite</button><button class="pill small" id="b-copy">Copy invite</button><button class="pill small" data-v="leave">Stop sharing</button>${ours(share.url) ? `<button class="pill small" data-v="delete">Delete shared log</button>` : ""}</div>`;
+    $("b-invite").onclick = () => sendText(inviteText());
+    $("b-copy").onclick = () => copy(inviteText(), "Invite copied");
   } else if (shareView === "join") {
-    box.innerHTML = `<h2>Join with an invite</h2><form id="f-join">${nameField()}<label class="field"><span>Invite</span><input name="code" required autocomplete="off" placeholder="Paste the whole message"></label>
+    box.innerHTML = `<h2>Join with an invite</h2><form id="f-join">${nameField()}<label class="field"><span>Invite</span><input name="code" required autocomplete="off" placeholder="Paste the whole message" value="${esc(joinText)}"></label>
       <p class="warn" role="alert" hidden></p><div class="row"><button class="pill small main">Join</button><button type="button" class="pill small" data-v="">Back</button></div></form>`;
     form($("f-join"), async f => {
       const i = readInvite(f.code.value); if (!i) throw new Error("That invite is not complete. Copy the whole message again.");
       await connect(i.url, i.secret, f.who.value.trim());
     });
+  } else if (shareView === "new" && store) {
+    box.innerHTML = `<h2>Start a family</h2><p class="soft" style="margin-top:4px">Then send an invite to the other parent. Entries are scrambled before they leave the phone, and only phones with the invite can read them.</p>
+      <form id="f-new">${nameField()}<p class="warn" role="alert" hidden></p><div class="row"><button class="pill small main">Start</button><button type="button" class="pill small" data-v="">Back</button></div></form>`;
+    form($("f-new"), f => connect(store.url, b64(crypto.getRandomValues(new Uint8Array(32))), f.who.value.trim()));
+  } else if (store && !store.url) {
+    box.innerHTML = `<h2>Share with family</h2><p class="soft" style="margin-top:4px">Sharing is not switched on in this version yet.</p>`;
   } else if (shareView === "new") {
     box.innerHTML = `<h2>Set up sharing</h2><p class="soft" style="margin-top:4px">Do this once, on one phone. It uses a free Google Firebase database that belongs to you. Entries are scrambled before they leave the phone.</p>
       <ol style="margin-top:12px"><li>Open <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> and create a project.</li>
@@ -719,9 +775,10 @@ function renderShare() {
     });
   } else {
     box.innerHTML = `<h2>Share with family</h2><p class="soft" style="margin-top:4px">Two or more phones can keep one log. Each phone still works with no internet and catches up later.</p>
-      <div class="row"><button class="pill small main" data-v="join">I have an invite</button><button class="pill small" data-v="new">Set up sharing</button></div>`;
+      <div class="row"><button class="pill small main" data-v="join">I have an invite</button><button class="pill small" data-v="new">${store ? "Start a family" : "Set up sharing"}</button></div>`;
   }
-  for (const b of box.querySelectorAll("[data-v]")) b.onclick = () => { shareView = b.dataset.v; renderShare(); };
+  if (store?.site) box.insertAdjacentHTML("beforeend", `<p class="soft" style="margin-top:12px"><a href="${esc(store.site)}/privacy" target="_blank" rel="noopener">Privacy</a></p>`);
+  for (const b of box.querySelectorAll("[data-v]")) b.onclick = () => { joinText = ""; shareView = b.dataset.v; renderShare(); };
   renderSync();
 }
 function form(f, go) {
@@ -747,7 +804,7 @@ function drawUpdate(text) {
   $("updateline").hidden = !newBuild;
 }
 async function checkUpdate(asked) {
-  const N = plugin("BabyNative"); if (!N) return;
+  const N = plugin("BabyNative"); if (!N || store) return;      // Google Play updates the store version
   $("updatebox").hidden = false;
   build ||= (await tellPhone("version"))?.build || 0;
   if (asked) drawUpdate("Checking…"); else drawUpdate();
@@ -848,7 +905,7 @@ $("b-noclear").onclick = () => confirmClear(false);
 $("b-doclear").onclick = async () => { set.cleared = Date.now(); await saveSet(); confirmClear(false); render(); };
 $("b-span").onclick = async () => { set.chartSpan = (set.chartSpan + 1) % SPANS.length; renderTrends(); await saveSet(); };
 $("b-unit").onclick = async () => { set.unit = set.unit === "oz" ? "ml" : "oz"; renderUnit(); await saveSet(); };
-$("b-note").onclick = () => checkNote(true);
+$("b-note").onclick = () => noteOk ? tellPhone("askExact") : checkNote(true);
 $("x-csv").onclick = () => sendFile("baby-feeding-entries.csv", entriesCsv(), "text/csv");
 $("x-days").onclick = () => sendFile("baby-feeding-days.csv", daysCsv(), "text/csv");
 $("x-text").onclick = () => copy(todayText(), "Today copied");
@@ -868,6 +925,7 @@ addEventListener("offline", () => { if (share) setState("offline"); });
   for (const e of await tx("entries", s => s.getAll())) all.set(e.id, e);
   set = { ...set, ...await tx("kv", s => s.get("set")) };
   share = await tx("kv", s => s.get("share")) || null;
+  store = (await tellPhone("version"))?.store || null;
   reindex(); renderUnit(); go("now");
   await fromPhone();
   await phoneConfig();

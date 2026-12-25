@@ -4,6 +4,9 @@ def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
 def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
 
+// The database and website of the store version. Both are public addresses, not secrets.
+def store = new groovy.json.JsonSlurper().parse(file('../../store/settings.json'))
+
 android {
     namespace = "com.matt.babyfeeding"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -27,10 +30,31 @@ android {
             keyPassword 'babyfeeding'
         }
     }
+    buildFeatures { buildConfig = true }
+    flavorDimensions = ['version']
+    productFlavors {
+        // For our own phones: updates itself from GitHub, and the family brings its own database.
+        family {
+            dimension 'version'
+            signingConfig signingConfigs.home
+            buildConfigField 'boolean', 'STORE', 'false'
+            buildConfigField 'String', 'STORE_DATABASE', '""'
+            buildConfigField 'String', 'STORE_SITE', '""'
+        }
+        // For Google Play: one database for everyone, invites are links, and Play does the updates.
+        store {
+            dimension 'version'
+            // Can never change once the app is on Google Play. Not the family app's id, so both fit on one phone.
+            applicationId 'com.matt.babyfeeding.store'
+            buildConfigField 'boolean', 'STORE', 'true'
+            buildConfigField 'String', 'STORE_DATABASE', "\"${store.database}\""
+            buildConfigField 'String', 'STORE_SITE', "\"${store.site}\""
+            manifestPlaceholders = [joinHost: store.site ? new URI(store.site).host : 'not-set-up.invalid']
+        }
+    }
     testOptions { unitTests { includeAndroidResources = true } }
     buildTypes {
         release {
-            signingConfig signingConfigs.home
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

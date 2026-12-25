@@ -1,9 +1,12 @@
 package com.matt.babyfeeding;
 
 import android.Manifest;
+import android.app.AlarmManager;
 import android.app.NotificationManager;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -46,8 +49,18 @@ public class BabyPlugin extends Plugin {
         if (wanted != null) tell("open");
     }
 
+    /** The family code in an invite link, or null. */
+    static String joinCode(Intent i) {
+        if (!BuildConfig.STORE || i.getData() == null || !Intent.ACTION_VIEW.equals(i.getAction())) return null;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("[#/]([\\w-]{43})$").matcher(i.getData().toString());
+        return m.find() ? m.group(1) : null;
+    }
+
     private void want(Intent i) {
-        if (i == null || i.getStringExtra("open") == null) return;
+        if (i == null) return;
+        String code = joinCode(i);
+        if (code != null) { wanted = "join:" + code; i.setData(null); return; }
+        if (i.getStringExtra("open") == null) return;
         wanted = i.getStringExtra("open");
         i.removeExtra("open");
     }
@@ -103,7 +116,11 @@ public class BabyPlugin extends Plugin {
     }
 
     @PluginMethod
-    public void version(PluginCall call) { call.resolve(new JSObject().put("build", Updater.installed(getContext()))); }
+    public void version(PluginCall call) {
+        JSObject r = new JSObject().put("build", Updater.installed(getContext()));
+        if (BuildConfig.STORE) r.put("store", new JSObject().put("url", BuildConfig.STORE_DATABASE).put("site", BuildConfig.STORE_SITE));
+        call.resolve(r);
+    }
 
     /** Answers with the newer build number, or 0. */
     @PluginMethod
@@ -141,7 +158,15 @@ public class BabyPlugin extends Plugin {
     @PluginMethod
     public void noteState(PluginCall call) {
         boolean on = getContext().getSystemService(NotificationManager.class).areNotificationsEnabled();
-        call.resolve(new JSObject().put("on", on));
+        boolean exact = Build.VERSION.SDK_INT < 31 || getContext().getSystemService(AlarmManager.class).canScheduleExactAlarms();
+        call.resolve(new JSObject().put("on", on).put("exact", exact));
+    }
+
+    /** Opens Android's screen where the user lets the reminder come exactly on time. */
+    @PluginMethod
+    public void askExact(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 31) getActivity().startActivity(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getContext().getPackageName())));
+        call.resolve();
     }
 
     @PluginMethod
