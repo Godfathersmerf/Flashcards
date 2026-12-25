@@ -27,6 +27,8 @@ class MainActivity : Activity() {
     private lateinit var cardStatus: TextView
     private lateinit var statsText: TextView
     private lateinit var voiceChoice: Button
+    private lateinit var clipStatus: TextView
+    private var downloading = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,6 +55,8 @@ class MainActivity : Activity() {
         }
         showVoiceChoice()
         button("Test the voice") { scope.launch { Speaker.say(this@MainActivity, "こんにちは") } }
+        clipStatus = text("", 14f, "#CBCFBB")
+        button("Download Google voice for all cards") { downloadClips() }
         button("Install Japanese voice") {
             runCatching { startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA)) }
         }
@@ -93,6 +97,34 @@ class MainActivity : Activity() {
         else "Voice: phone's voice (tap to use Google Translate)"
     }
 
+    private fun allSpeech() = CardStore.decks(this).flatMap { d -> d.cards.map { it.speak } }.distinct()
+
+    private fun showClipStatus(extra: String? = null) {
+        val all = allSpeech()
+        val have = all.count { Speaker.hasClip(this, it) }
+        val problem = Speaker.lastProblem(this)
+        clipStatus.text = listOfNotNull(
+            "Google voice saved for $have of ${all.size} cards. Saved clips play on the widget even without internet.",
+            extra,
+            problem?.let { "Last voice problem: $it" },
+        ).joinToString("\n")
+    }
+
+    /** Saves Google's clip for every card while the app is open, so the widget never needs the internet. */
+    private fun downloadClips() {
+        if (downloading) return
+        val all = allSpeech()
+        if (all.all { Speaker.hasClip(this, it) }) return
+        downloading = true
+        scope.launch {
+            val failed = Speaker.downloadAll(this@MainActivity, all) { done, total ->
+                runOnUiThread { showClipStatus("Downloading $done of $total…") }
+            }
+            downloading = false
+            showClipStatus(if (failed > 0) "$failed couldn't download. Tap Download to try again." else "All downloaded ✓")
+        }
+    }
+
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
@@ -110,6 +142,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         statsText.text = Stats.summary(this)
+        showClipStatus()
+        if (Speaker.usesGoogle(this)) downloadClips()
         scope.launch {
             voiceStatus.text = when (Speaker.japaneseStatus(this@MainActivity)) {
                 null -> "The phone's voice engine didn't start. Try Open voice settings and pick Speech Services by Google."

@@ -10,6 +10,7 @@ import android.speech.tts.UtteranceProgressListener
 import android.widget.Toast
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
@@ -59,7 +60,8 @@ object Speaker {
 
     /** Plays Google Translate's Japanese voice for [text]. Returns false if it couldn't. */
     private suspend fun playGoogle(context: Context, text: String): Boolean {
-        val clip = withContext(Dispatchers.IO) { runCatching { googleClip(context, text) }.getOrNull() } ?: return false
+        val got = withContext(Dispatchers.IO) { runCatching { googleClip(context, text) } }
+        val clip = got.getOrElse { note(context, "Couldn't get Google's clip for $text: ${it.message ?: it.javaClass.simpleName}"); return false }
         val done = CompletableDeferred<Boolean>()
         val player = MediaPlayer()
         return try {
@@ -74,21 +76,56 @@ object Speaker {
             player.setOnErrorListener { _, _, _ -> done.complete(false); true }
             player.prepare()
             player.start()
-            withTimeoutOrNull(10000) { done.await() } ?: true
+            val ok = withTimeoutOrNull(10000) { done.await() } ?: true
+            note(context, if (ok) null else "Google's clip for $text wouldn't play")
+            ok
         } catch (e: Exception) {
             clip.delete()
+            note(context, "Google's clip for $text wouldn't play: ${e.message}")
             false
         } finally {
             player.release()
         }
     }
 
-    /** The saved clip for [text], downloading it the first time. */
-    private fun googleClip(context: Context, text: String): File {
+    /** Remembers the last time the Google voice failed (null = it just worked), for the app screen. */
+    private fun note(context: Context, problem: String?) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("lastProblem", problem).apply()
+
+    fun lastProblem(context: Context): String? =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("lastProblem", null)
+
+    private fun clipFile(context: Context, text: String): File {
         val dir = File(context.filesDir, "voice").apply { mkdirs() }
         val name = MessageDigest.getInstance("SHA-1").digest(text.toByteArray())
             .joinToString("") { "%02x".format(it) }
-        val file = File(dir, "$name.mp3")
+        return File(dir, "$name.mp3")
+    }
+
+    fun hasClip(context: Context, text: String) = clipFile(context, text).length() > 0
+
+    /**
+     * Downloads Google's clip for every card that doesn't have one yet. Run while the app is open:
+     * Android can block the internet for a widget tap, but a saved clip plays without it.
+     * Returns how many failed.
+     */
+    suspend fun downloadAll(context: Context, texts: List<String>, progress: (done: Int, total: Int) -> Unit): Int {
+        val missing = texts.distinct().filterNot { hasClip(context, it) }
+        var failed = 0
+        missing.forEachIndexed { i, t ->
+            val ok = withContext(Dispatchers.IO) { runCatching { googleClip(context, t) }.isSuccess }
+            if (!ok) failed++
+            progress(i + 1, missing.size)
+            delay(120) // Go gently, so Google doesn't refuse.
+        }
+        return failed
+    }
+
+    /** The saved clip for [text], downloading it the first time. */
+    private fun googleClip(context: Context, text: String): File {
+        val file = clipFile(context, text)
+        val dir = file.parentFile!!
+        val name = file.nameWithoutExtension
         if (file.length() > 0) return file
         val url = "https://translate.google.com/translate_tts?ie=UTF-8&tl=ja&client=tw-ob&q=" +
             URLEncoder.encode(text, "UTF-8")
