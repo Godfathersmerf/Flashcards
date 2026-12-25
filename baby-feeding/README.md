@@ -6,6 +6,12 @@ An Android app that tracks when baby food was made (good for 1 hour), feeds and 
 - **The app** is one file, `www/index.html`. It also runs as an installable web page if `www/` is served over HTTPS.
 - **Build:** each push that touches `baby-feeding/` builds the APK with GitHub Actions and replaces the `baby-feeding` release. To build on a PC with Node 24, JDK 21 and the Android SDK: `npm ci && npx cap sync android && cd android && ./gradlew assembleRelease`.
 
+## The widget and the background
+
+The page can't run while the app is closed, so the widget, the reminder and background sync are native Java in `android/app/src/main/java`. They keep their own copy of the log (`Db`). The page hands over its changes and fetches theirs through `BabyPlugin`. `Rules` and `SyncClient` repeat the rules and the sync format of `index.html`, so change both together.
+
+Background sync runs right after a widget tap and otherwise about every 15 minutes, which is the shortest Android allows for a regular job. It can take longer while the phone sleeps.
+
 ## How sharing works
 
 Every phone keeps the full log and works offline. With sharing on, entries are encrypted on the phone (AES-GCM) and stored in the family's own Firebase Realtime Database (free plan) through its web API. The invite holds the database address and the family secret, so anyone who has it can read and add entries. An undone entry is kept as a marker so that a phone that was offline can't bring it back.

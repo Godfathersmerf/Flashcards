@@ -33,7 +33,14 @@ jobs:
       - name: Build
         env:
           BUILD_NUMBER: ${{ github.run_number }}
-        run: cd android && ./gradlew assembleRelease --no-daemon
+        run: cd android && ./gradlew testReleaseUnitTest assembleRelease
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: widget-pictures-and-tests
+          path: |
+            baby-feeding/android/app/build/widget
+            baby-feeding/android/app/build/reports/tests
       - name: Publish as the "baby-feeding" download
         env:
           GH_TOKEN: ${{ github.token }}

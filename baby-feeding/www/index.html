@@ -226,10 +226,41 @@ function tx(store, fn) {
     t.onerror = t.onabort = () => no(t.error);
   }).catch(e => { toast("Could not save on this phone. Free up some storage."); throw e; });
 }
-const putEntries = list => tx("entries", s => { for (const e of list) s.put(e); });
+const keep = list => tx("entries", s => { for (const e of list) s.put(e); });
+const putEntries = async list => { await keep(list); await tellPhone("put", { entries: list }); };
 const putKv = (k, v) => tx("kv", s => s.put(v, k));
-const saveSet = () => putKv("set", set);
-const saveShare = () => putKv("share", share);
+const phoneConfig = () => tellPhone("config", { url: share?.url, secret: share?.secret, name: share?.name, unit: set.unit, cleared: set.cleared });
+const saveSet = async () => { await putKv("set", set); await phoneConfig(); };
+const saveShare = async () => { await putKv("share", share); await phoneConfig(); };
+const saveCursor = () => putKv("share", share);
+
+/* ---------- The Android side ----------
+   The widget, the reminder and background sync have their own copy of the log.
+   The page hands over what it changes, and fetches what they changed. */
+let phoneSeq = 0;
+async function tellPhone(method, data) {
+  try { return await plugin("BabyNative")?.[method](data); } catch (e) { console.warn(method, e); }
+}
+let fetching = Promise.resolve();
+const fromPhone = () => fetching = fetching.then(async () => {
+  const r = await tellPhone("changes", { since: phoneSeq });
+  if (!r) return;
+  const save = [], back = [];
+  for (const raw of r.entries) {
+    const e = clean(raw); if (!e) continue;
+    if (raw.p) e.p = 1;
+    const mine = all.get(e.id);
+    if (!mine || (e.del && !mine.del)) save.push(e);
+    else if (mine.del && !e.del) back.push(mine);
+    else if (mine.p && !raw.p) { const sent = { ...mine }; delete sent.p; save.push(sent); }   // already sent in the background
+  }
+  if (save.length) { await keep(save); for (const e of save) all.set(e.id, e); changed(); }
+  if (back.length) await tellPhone("put", { entries: back });
+  phoneSeq = r.seq;
+});
+async function openWanted() {
+  if ((await tellPhone("launch"))?.open === "fed") { go("now"); fedForm(true); }
+}
 
 function reindex() {
   live = [...all.values()].filter(e => !e.del).sort((a, b) => b.at - a.at || (a.id < b.id ? 1 : -1));
@@ -321,7 +352,7 @@ async function undo() {
   await commit([{ ...e, del: 1, p: 1 }]);
   toast("Removed: " + label(e));
 }
-function changed() { reindex(); render(); remind(); }
+function changed() { reindex(); render(); }
 
 /* ---------- Sync ----------
    Entries are encrypted on the phone, then stored in the family's own Firebase
@@ -407,7 +438,7 @@ async function receive(map) {
   }
   if (!share) return;
   if (save.length) { await putEntries(save); for (const e of save) all.set(e.id, e); changed(); }
-  if (top > (share.cursor || 0)) { share.cursor = top; await saveShare(); }
+  if (top > (share.cursor || 0)) { share.cursor = top; await saveCursor(); }
   if (again) push();
 }
 function hush() { if (stream) { stream.close(); stream = null; } clearInterval(beat); }
@@ -441,7 +472,7 @@ async function startSync() {
   ({ room, key } = await deriveKeys(share.secret));
   setState("connecting"); listen(); push();
 }
-function wake() { render(); remind(); if (share) { listen(); push(); } }
+async function wake() { render(); await fromPhone(); if (share) { listen(); push(); } }
 
 function tidyUrl(text) {
   let u; try { u = new URL(/^https?:/.test(text.trim()) ? text.trim() : "https://" + text.trim()); } catch { return null; }
@@ -471,32 +502,17 @@ async function connect(url, secret, name) {
   await startSync();
 }
 
-/* ---------- Expiry reminder ---------- */
-let remindFor, noteOk = null;
-async function remind(force) {
-  const LN = plugin("LocalNotifications");
-  if (!LN) return;
-  const m = lastMade(), due = m ? m.at + FRESH : 0, want = due > Date.now() ? m.id : null;
-  if (want === remindFor && !force) return;
-  remindFor = want;
-  try {
-    await LN.cancel({ notifications: [{ id: 1 }] });
-    if (want && want === remindFor) await LN.schedule({ notifications: [{
-      id: 1, title: "Baby food expired", body: `Made at ${clock(m.at)}. Time to make a new one.`,
-      schedule: { at: new Date(due), allowWhileIdle: true }
-    }] });
-  } catch (e) { console.warn("reminder", e); }
-}
+/* ---------- Expiry reminder ----------
+   The Android side sets the alarm itself. The page only shows and asks for the permission. */
+let noteOk = null;
 async function checkNote(ask) {
-  const LN = plugin("LocalNotifications");
-  if (!LN) { $("notestate").textContent = "Reminders work in the Android app only."; $("b-note").hidden = true; return; }
-  let p = await LN.checkPermissions();
-  if (ask && p.display !== "granted") p = await LN.requestPermissions();
-  const was = noteOk; noteOk = p.display === "granted";
-  $("notestate").textContent = noteOk ? "On. This phone tells you 1 hour after food is made."
+  if (!plugin("BabyNative")) { $("notestate").textContent = "Reminders work in the Android app only."; $("b-note").hidden = true; return; }
+  let r = await tellPhone("noteState");
+  if (ask && !r?.on) r = await tellPhone("askNotes");
+  noteOk = !!r?.on;
+  $("notestate").textContent = noteOk ? "On. This phone tells you 1 hour after food is made, whoever made it."
     : "Off. If nothing pops up, allow notifications for Baby Feeding in Android settings.";
   $("b-note").hidden = noteOk;
-  if (noteOk && was === false) remind(true);
 }
 
 /* ---------- Drawing ---------- */
@@ -816,7 +832,13 @@ addEventListener("offline", () => { if (share) setState("offline"); });
   for (const e of await tx("entries", s => s.getAll())) all.set(e.id, e);
   set = { ...set, ...await tx("kv", s => s.get("set")) };
   share = await tx("kv", s => s.get("share")) || null;
-  reindex(); renderUnit(); go("now"); remind(); checkNote();
+  reindex(); renderUnit(); go("now");
+  await fromPhone();
+  await phoneConfig();
+  await tellPhone("put", { entries: [...all.values()] });
+  plugin("BabyNative")?.addListener("changed", fromPhone);
+  plugin("BabyNative")?.addListener("open", openWanted);
+  checkNote(); openWanted();
   setInterval(() => { if (!document.hidden && tab === "now") renderNow(); }, 1000);
   startSync();
   navigator.storage?.persist?.();

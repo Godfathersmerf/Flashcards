@@ -27,6 +27,7 @@ android {
             keyPassword 'babyfeeding'
         }
     }
+    testOptions { unitTests { includeAndroidResources = true } }
     buildTypes {
         release {
             signingConfig signingConfigs.home
@@ -42,6 +43,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.18.1'
 }
 
 apply from: 'capacitor.build.gradle'

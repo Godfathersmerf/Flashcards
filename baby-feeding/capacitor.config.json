@@ -4,7 +4,8 @@
   "webDir": "www",
   "backgroundColor": "#0A6376",
   "plugins": {
-    "SystemBars": { "style": "DARK" },
-    "LocalNotifications": { "smallIcon": "ic_stat_bottle", "iconColor": "#0A6376" }
+    "SystemBars": {
+      "style": "DARK"
+    }
   }
 }
