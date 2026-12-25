@@ -5,3 +5,7 @@ An Android app with a home screen widget for hiragana, katakana and N5 kanji fla
 - **Install / update:** open the [latest release](../../releases/tag/latest) on your phone and tap `KanaCards.apk`.
 - **Cards:** all in `app/src/main/assets/cards.json`. Each card has `front`, `reading`, `note` and `speak` (what the voice says).
 - **Build:** every push to `main` builds the APK with GitHub Actions and replaces the `latest` release.
+
+---
+
+This repository also holds **Baby Feeding**, a separate app: see [baby-feeding](baby-feeding/).

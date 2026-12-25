@@ -1,0 +1,19 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        "e": {
+          ".read": "$room.length === 43",
+          ".indexOn": "v",
+          "$id": {
+            ".write": "$room.length === 43 && newData.exists()",
+            ".validate": "newData.hasChildren(['c', 'v'])",
+            "c": { ".validate": "newData.isString() && newData.val().length < 2000" },
+            "v": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}

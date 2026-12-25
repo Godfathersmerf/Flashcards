@@ -1,0 +1,43 @@
+name: Build Baby Feeding
+
+on:
+  push:
+    paths: ["baby-feeding/**", ".github/workflows/baby-feeding.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: baby-feeding
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: baby-feeding
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Build
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: cd android && ./gradlew assembleRelease --no-daemon
+      - name: Publish as the "baby-feeding" download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk BabyFeeding.apk
+          gh release delete baby-feeding --yes --cleanup-tag || true
+          gh release create baby-feeding BabyFeeding.apk --target "$GITHUB_SHA" --latest=false --title "Baby Feeding (build ${{ github.run_number }})" --notes "Open this page on your phone and tap BabyFeeding.apk to install or update."

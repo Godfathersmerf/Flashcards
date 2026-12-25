@@ -3,6 +3,7 @@ name: Build APK
 on:
   push:
     branches: [main]
+    paths-ignore: ["baby-feeding/**", ".github/workflows/baby-feeding.yml"]
   workflow_dispatch:
 
 permissions:
