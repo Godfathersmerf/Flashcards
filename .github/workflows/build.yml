@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# A newer push replaces a build still running, so two builds never race to publish.
+concurrency:
+  group: build
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
