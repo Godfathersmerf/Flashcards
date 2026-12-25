@@ -28,6 +28,15 @@ jobs:
           gradle-version: "8.11.1"
       - name: Build
         run: gradle :app:assembleRelease --no-daemon
+      # Re-signs with the new private key (the old one is public). Must come before version.json, which holds the sha256.
+      - name: Sign with the private key
+        env:
+          SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
+          MAIN: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          if [ -n "$SIGNING_KEYS" ]; then signing/sign.sh kana app/build/outputs/apk/release/app-release.apk
+          elif [ "$MAIN" = true ]; then echo "::error::Add the SIGNING_KEYS secret under Settings, Secrets and variables, Actions"; exit 1
+          else echo "::warning::No SIGNING_KEYS secret, so this preview has only the old public key"; fi
       - name: Write version.json for the app's self-update
         run: |
           cp app/build/outputs/apk/release/app-release.apk KanaCards.apk
