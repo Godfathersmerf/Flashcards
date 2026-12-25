@@ -2,7 +2,7 @@ name: Build Baby Feeding
 
 on:
   push:
-    paths: ["baby-feeding/**", ".github/workflows/baby-feeding.yml"]
+    paths: ["baby-feeding/**", "signing/**", ".github/workflows/baby-feeding.yml"]
   workflow_dispatch:
 
 permissions:
@@ -41,6 +41,15 @@ jobs:
           path: |
             baby-feeding/android/app/build/widget
             baby-feeding/android/app/build/reports/tests
+      # Once phones have a build with the private key, they refuse one without it. So main never publishes without it.
+      - name: Sign with the private key
+        env:
+          SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
+          MAIN: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          if [ -n "$SIGNING_KEYS" ]; then ../signing/sign.sh baby android/app/build/outputs/apk/release/app-release.apk
+          elif [ "$MAIN" = true ]; then echo "::error::Add the SIGNING_KEYS secret under Settings, Secrets and variables, Actions"; exit 1
+          else echo "::warning::No SIGNING_KEYS secret, so this preview has only the old public key"; fi
       # Phones update themselves from the "baby-feeding" release, so only main publishes there.
       # Other branches publish to "baby-feeding-preview", which no phone looks at.
       - name: Publish the download

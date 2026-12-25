@@ -19,7 +19,7 @@ android {
         }
     }
     signingConfigs {
-        // One fixed key, so updates install over the old app and keep the log.
+        // The first key. It is public, so signing/sign.sh replaces it with a private one after the build.
         home {
             storeFile file('baby.keystore')
             storePassword 'babyfeeding'
