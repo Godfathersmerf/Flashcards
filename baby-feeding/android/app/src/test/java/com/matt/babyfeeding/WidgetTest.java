@@ -56,7 +56,11 @@ public class WidgetTest {
     private static long at(int day, int hour, int min) { return ZonedDateTime.of(2026, 12, day, hour, min, 0, 0, LA).toInstant().toEpochMilli(); }
 
     private View draw(long now, int height) {
-        return BabyWidget.build(c, now, height).apply(c, new FrameLayout(c));
+        return draw(now, 340, height);
+    }
+
+    private View draw(long now, int width, int height) {
+        return BabyWidget.build(c, now, width, height).apply(c, new FrameLayout(c));
     }
 
     private static String text(View v, int id) { return ((TextView) v.findViewById(id)).getText().toString(); }
@@ -216,6 +220,49 @@ public class WidgetTest {
         assertThrows(org.json.JSONException.class, () -> Updater.newer(feed, json.replace("BabyFeeding.apk", "../x.apk"), 6));
     }
 
+    /** The rows of the large widget as text, top to bottom. */
+    private List<String> rows(View v) {
+        android.widget.ListAdapter a = ((android.widget.ListView) v.findViewById(R.id.list)).getAdapter();
+        List<String> out = new java.util.ArrayList<>();
+        for (int i = 0; i < a.getCount(); i++) {
+            View r = a.getView(i, null, new FrameLayout(c));
+            out.add(r.findViewById(R.id.d_name) != null ? text(r, R.id.d_name) + " | " + text(r, R.id.d_total)
+                : text(r, R.id.e_what) + " | " + text(r, R.id.e_more) + " | " + text(r, R.id.e_time));
+        }
+        return out;
+    }
+
+    @Test
+    public void largeWidgetListsPastFeeds() {
+        assertEquals("No feeds logged yet", text(draw(at(20, 7, 0), 600), R.id.empty));
+        db.configure("https://x.firebaseio.com", "s", "Matt", "oz", 0);
+        db.log("fed", "4.5 oz", at(19, 21, 0));
+        db.log("slept", null, at(19, 22, 0));
+        db.log("woke", null, at(20, 1, 0));
+        db.receive(Collections.singletonList(new Entry("a", at(20, 1, 10), "fed", "3.5 oz", "Sam", false, false)));
+        db.log("made", null, at(20, 7, 50));
+        db.log("fed", "3 oz", at(20, 8, 0));
+        long now = at(20, 9, 0);
+        View v = draw(now, 600);
+        assertEquals("Fed at 8:00 AM", text(v, R.id.fed));
+        assertEquals("3 oz", text(v, R.id.fed_amount));
+        assertEquals(Arrays.asList("Today | 2 feeds · 6.5 oz · 1 h sleep", "Ate 3 oz | after 6 h 50 min | 8:00 AM", "Ate 3.5 oz | after 4 h 10 min · Sam | 1:10 AM",
+            "Yesterday | 1 feed · 4.5 oz · 2 h sleep", "Ate 4.5 oz |  | 9:00 PM"), rows(v));
+        BabyWidget.act(c, BabyWidget.VIEW, "all", now);
+        List<String> all = rows(draw(now, 600));
+        assertEquals(8, all.size());
+        assertEquals("Woke up | after 3 h | 1:00 AM", all.get(4));
+        BabyWidget.act(c, BabyWidget.VIEW, "trends", now);
+        v = draw(now, 600);
+        assertTrue(shown(v, R.id.trends));
+        assertEquals("Eaten · avg 5.5 oz", text(v, R.id.eaten_title));
+        assertEquals("Sleep · avg 1.5 h", text(v, R.id.slept_title));
+        assertEquals(2, rows(v).size());
+        db.configure("https://x.firebaseio.com", "s", "Matt", "oz", at(20, 2, 0));
+        BabyWidget.act(c, BabyWidget.VIEW, "feeds", now);
+        assertEquals("a cleared list stays cleared, the totals stay whole", Arrays.asList("Today | 2 feeds · 6.5 oz · 1 h sleep", "Ate 3 oz | after 6 h 50 min | 8:00 AM"), rows(draw(now, 600)));
+    }
+
     /** Pictures of the widget, kept with the build so its look can be checked. */
     @Test
     public void pictures() throws Exception {
@@ -238,11 +285,26 @@ public class WidgetTest {
         RuntimeEnvironment.setQualifiers("+night");
         BabyWidget.act(c, BabyWidget.BACK, null, now);
         save("dark", at(20, 17, 0), 340, 250);
+        for (int d = 13; d < 20; d++) {
+            db.log("slept", null, at(d, 0, 30));
+            db.log("woke", null, at(d, 5 + d % 3, 40));
+            for (int h : new int[] {0, 6, 9, 12, 16, 20}) db.log("fed", h == 9 ? "2.5 oz" : d % 2 == 0 ? "3 oz" : "4 oz", at(d, h, 5 + d));
+        }
+        save("big-none", at(20, 17, 0), 376, 620);
+        save("big-360", now, 340, 360);
+        RuntimeEnvironment.setQualifiers("+notnight");
+        save("big-feeds", now, 376, 620);
+        BabyWidget.act(c, BabyWidget.VIEW, "all", now);
+        save("big-all", now, 376, 620);
+        BabyWidget.act(c, BabyWidget.VIEW, "trends", now);
+        save("big-trends", now, 376, 620);
+        BabyWidget.act(c, BabyWidget.FED, null, now);
+        save("big-amounts", at(20, 14, 5) - 35 * Rules.MIN, 340, 470);
     }
 
     private void save(String name, long now, int w, int h) throws Exception {
         float d = c.getResources().getDisplayMetrics().density;
-        View v = draw(now, h);
+        View v = draw(now, w, h);
         v.measure(View.MeasureSpec.makeMeasureSpec((int) (w * d), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec((int) (h * d), View.MeasureSpec.EXACTLY));
         v.layout(0, 0, v.getMeasuredWidth(), v.getMeasuredHeight());
         Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
