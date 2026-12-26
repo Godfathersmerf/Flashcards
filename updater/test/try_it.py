@@ -61,7 +61,7 @@ def wait(pattern, seconds=90, **kw):
 
 
 def tap(pattern, **kw):
-    x1, y1, x2, y2 = map(int, re.findall(r"\d+", wait(pattern, clickable=True, **kw).get("bounds")))
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", wait(pattern, **{"clickable": True, **kw}).get("bounds")))
     adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
 
 
@@ -115,9 +115,7 @@ if have_old:
     tap("Open the setting")
     time.sleep(3)
     shot("3-android-setting")
-    tap_switch = next(n for n in nodes() if "switch" in (n.get("class") or "").lower())
-    x1, y1, x2, y2 = map(int, re.findall(r"\d+", tap_switch.get("bounds")))
-    adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+    tap("^Allow from this source$", clickable=False)
     time.sleep(2)
     adb("shell", "input", "keyevent", "BACK")
     print("Android asked first:", wait_build(KANA, before))
