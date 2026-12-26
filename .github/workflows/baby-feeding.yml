@@ -1,0 +1,72 @@
+name: Build Baby Feeding
+
+on:
+  push:
+    paths: ["baby-feeding/**", "signing/**", ".github/workflows/baby-feeding.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: baby-feeding
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: baby-feeding
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Check that both apps' private keys open
+        env:
+          SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
+        run: if [ -n "$SIGNING_KEYS" ]; then for app in baby kana; do ../signing/sign.sh $app check; done; fi
+      # Branches save their downloads too. Fetching everything each time ran into Maven Central's limit.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Build
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: cd android && ./gradlew testDebugUnitTest assembleRelease
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: widget-pictures-and-tests
+          path: |
+            baby-feeding/android/app/build/widget
+            baby-feeding/android/app/build/reports/tests
+      # Once phones have a build with the private key, they refuse one without it. So main never publishes without it.
+      - name: Sign with the private key
+        env:
+          SIGNING_KEYS: ${{ secrets.SIGNING_KEYS }}
+          MAIN: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          if [ -n "$SIGNING_KEYS" ]; then
+            ../signing/sign.sh baby android/app/build/outputs/apk/release/app-release.apk
+          elif [ "$MAIN" = true ]; then echo "::error::Add the SIGNING_KEYS secret under Settings, Secrets and variables, Actions"; exit 1
+          else echo "::warning::No SIGNING_KEYS secret, so this preview has only the old public key"; fi
+      # Phones update themselves from the "baby-feeding" release, so only main publishes there.
+      # Other branches publish to "baby-feeding-preview", which no phone looks at.
+      - name: Publish the download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref == 'refs/heads/main' && 'baby-feeding' || 'baby-feeding-preview' }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk BabyFeeding.apk
+          (cd android/app/build && zip -qr "$GITHUB_WORKSPACE/baby-feeding/widget-pictures.zip" widget)
+          echo "{\"code\": ${{ github.run_number }}, \"apk\": \"BabyFeeding.apk\", \"sha256\": \"$(sha256sum BabyFeeding.apk | cut -d' ' -f1)\"}" > version.json
+          gh release delete "$TAG" --yes --cleanup-tag || true
+          gh release create "$TAG" BabyFeeding.apk version.json widget-pictures.zip --target "$GITHUB_SHA" --latest=false --title "Baby Feeding (build ${{ github.run_number }})" --notes "Open this page on your phone and tap BabyFeeding.apk to install or update."

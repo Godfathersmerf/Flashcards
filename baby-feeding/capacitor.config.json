@@ -1,0 +1,11 @@
+{
+  "appId": "com.matt.babyfeeding",
+  "appName": "Baby Feeding",
+  "webDir": "www",
+  "backgroundColor": "#0A6376",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

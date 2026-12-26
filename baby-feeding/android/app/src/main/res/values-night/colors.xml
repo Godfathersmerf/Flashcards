@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#083B45</color>
+    <color name="box">#062E36</color>
+    <color name="soft">#B5C4C7</color>
+    <color name="track">#325C65</color>
+</resources>

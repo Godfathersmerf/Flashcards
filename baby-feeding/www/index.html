@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A6376" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#083B45" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Baby Feeding">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Baby Feeding</title>
+<style>
+:root{
+  --ground:#0A6376; --box:#084D5C; --accent:#A6EEF5; --on-accent:#083B45;
+  --text:#fff; --soft:#C4DADE; --track:#347E8D; --warn:#FFE08A;
+}
+@media (prefers-color-scheme:dark){
+  :root{--ground:#083B45;--box:#062E36;--soft:#B5C4C7;--track:#325C65}
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--ground);color:var(--text);font:400 15px/1.4 system-ui,-apple-system,Roboto,sans-serif;
+  display:flex;flex-direction:column;-webkit-text-size-adjust:100%;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{flex:1;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 24px}
+main>section{max-width:520px;margin:0 auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+h1{font-size:20px;font-weight:700}
+h2{font-size:15px;font-weight:600}
+.soft{color:var(--soft)}
+.box{background:var(--box);border-radius:20px;padding:16px;margin-top:12px}
+.box p+p,.box p+.row,.box form,.box .row+p{margin-top:12px}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon{width:48px;height:48px;border-radius:24px;display:grid;place-items:center;margin-right:-12px}
+
+/* Now */
+#hero{display:flex;align-items:center;gap:10px;font-size:48px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+#hero svg{width:40px;height:40px}
+#hero.warn,.warn{color:var(--warn)}
+#hero small{font-size:20px;font-weight:600;align-self:flex-end;padding-bottom:5px}
+#exact{color-scheme:dark}
+#timer{white-space:nowrap;font-size:28px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+#fedat{font-size:22px;font-weight:700;line-height:1.3}
+#times{border-top:1px solid var(--track);margin-top:12px;padding-top:12px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.chips button{min-height:48px;border-radius:24px;border:2px solid var(--accent);font-size:14px;font-weight:600;padding:0 6px}
+.lane{position:relative;height:12px;border-radius:6px;background:var(--track);margin:24px 0 8px}
+#fill{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--accent);width:0}
+.lane i{position:absolute;top:0;width:2px;height:12px;margin-left:-1px;background:var(--box)}
+#dot{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;border:4px solid var(--box)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+#strip{display:block;width:100%;height:28px;margin:12px 0 4px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.pill{min-height:52px;border-radius:26px;border:2px solid var(--accent);padding:0 18px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.pill.main{background:var(--accent);color:var(--on-accent)}
+.pill.yellow{background:var(--warn);border-color:var(--warn);color:#083B45}
+.pill.small{min-height:48px;padding:0 16px}
+.pill:active{opacity:.75}
+.pill:disabled{opacity:.45}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+form.row input,.field input{flex:1;min-width:0;width:100%;height:52px;border-radius:26px;border:2px solid var(--track);background:var(--ground);padding:0 18px;font-size:16px}
+.field{display:block}
+.field span{display:block;margin-bottom:6px;font-weight:600}
+form>*+*{margin-top:12px}
+form.row>*+*{margin-top:0}
+input::placeholder{color:var(--soft);opacity:.8}
+.link.warn{color:var(--warn);font-weight:600}
+.link{min-height:48px;display:flex;align-items:center;gap:8px;color:var(--soft);font-size:13px;margin-top:8px;text-align:left}
+
+/* Log and Trends */
+ul{list-style:none;padding:0}
+.box ul{margin:-4px 0}
+li{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 0;font-weight:600;font-size:15px}
+li+li{border-top:1px solid var(--track)}
+li div{flex:1;min-width:0;overflow-wrap:anywhere}
+li small{font-size:13px;font-weight:400;color:var(--soft);display:block}
+li time,li .r{color:var(--soft);font-weight:400;text-align:right;font-variant-numeric:tabular-nums}
+.chart{display:block;width:100%;height:140px;margin-top:12px;touch-action:manipulation}
+.pick{min-height:20px;font-size:13px;color:var(--soft);margin-top:4px}
+.empty{padding:32px 0;text-align:center;color:var(--soft)}
+textarea{width:100%;border-radius:12px;border:2px solid var(--track);background:var(--ground);color:inherit;font:13px/1.4 ui-monospace,monospace;padding:12px;resize:none}
+ol{padding-left:20px}
+ol li{display:list-item;min-height:0;padding:4px 0;font-weight:400;border:0}
+.box a{color:var(--accent)}
+
+nav{display:flex;background:var(--box);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;min-height:60px;color:var(--soft);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+nav button[aria-current=page]{color:var(--accent)}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);margin:auto;max-width:488px;background:var(--accent);color:var(--on-accent);border-radius:16px;padding:14px 18px;font-weight:600}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-made" viewBox="0 0 24 24"><path d="M9 2h6M10 2v3L8 8v12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V8l-2-3V2M8 13h4M8 17h4"/></symbol>
+  <symbol id="i-fed" viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></symbol>
+  <symbol id="i-slept" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol>
+  <symbol id="i-woke" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6 19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12h-3"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3 2 20h20zM12 10v4M12 17v.01"/></symbol>
+  <symbol id="i-now" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6v.01M4 12v.01M4 18v.01"/></symbol>
+  <symbol id="i-trends" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M19 15a7 7 0 0 1 3 6"/></symbol>
+</svg>
+
+<main id="main">
+  <section id="s-now">
+    <div class="box" style="margin-top:0">
+      <h1 id="made"></h1>
+      <div id="hero" style="margin-top:8px"></div>
+      <div id="lanebox">
+        <div class="lane" aria-hidden="true"><div id="fill"></div><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><div id="dot"></div></div>
+        <div class="ends"><span id="l0"></span><span id="l1"></span></div>
+      </div>
+    </div>
+    <div class="box" id="sleepbox" hidden>
+      <div class="row" style="justify-content:space-between;flex-wrap:nowrap">
+        <div><div id="timer"></div><p id="state" class="soft"></p></div>
+        <button class="pill small" id="b-time" aria-expanded="false">Change</button>
+      </div>
+      <div id="times" hidden>
+        <h2 id="timesq"></h2>
+        <div class="chips" id="chips"></div>
+        <form class="row" id="f-time" style="margin-top:12px">
+          <input type="time" id="exact" required aria-label="Exact time">
+          <button class="pill">Set</button>
+        </form>
+        <p class="warn" id="timeerr" role="alert" hidden></p>
+      </div>
+    </div>
+    <div class="box">
+      <div id="fedat"></div>
+      <p id="fedago" class="soft" style="margin:0 0 12px"></p>
+      <h2 id="today"></h2>
+      <svg id="strip" role="img" aria-label="Feeds and sleep today, midnight to midnight"></svg>
+      <div class="ends" aria-hidden="true"><span>12 AM</span><span>Noon</span><span>12 AM</span></div>
+    </div>
+    <form id="fedform" class="row box" hidden autocomplete="off">
+      <input id="amt" maxlength="16" required aria-label="Amount eaten" enterkeyhint="done">
+      <button class="pill main" type="submit">Save</button>
+      <button class="pill" type="button" id="fedcancel">Cancel</button>
+    </form>
+    <div class="acts" id="acts">
+      <button class="pill" id="b-made"><svg class="i"><use href="#i-made"/></svg>Made</button>
+      <button class="pill" id="b-fed"><svg class="i"><use href="#i-fed"/></svg>Fed</button>
+      <button class="pill" id="b-sleep"></button>
+      <button class="pill" id="b-undo"><svg class="i"><use href="#i-undo"/></svg><span></span></button>
+    </div>
+    <button class="link warn" id="updateline" hidden>A new version is ready. Tap to install it.</button>
+    <button class="link" id="syncline"></button>
+  </section>
+
+  <section id="s-log" hidden>
+    <div class="top"><h1>Log</h1>
+      <div class="row" id="clearbox">
+        <button class="pill small" id="b-clear">Clear</button>
+      </div>
+      <div class="row" id="confirmbox" hidden>
+        <button class="pill small" id="b-noclear">Cancel</button>
+        <button class="pill small yellow" id="b-doclear">Clear</button>
+      </div>
+    </div>
+    <p id="clearnote" class="soft" hidden>This empties the list on this phone only. Totals and trends stay.</p>
+    <div id="log"></div>
+  </section>
+
+  <section id="s-trends" hidden>
+    <div class="top"><h1>Trends</h1><button class="pill small" id="b-span"></button></div>
+    <div id="charts"></div>
+    <div class="box"><h2>Saved days</h2><ul id="days" style="margin-top:4px"></ul></div>
+  </section>
+
+  <section id="s-more" hidden>
+    <div class="top"><h1>Family and backup</h1></div>
+    <div class="box" id="share"></div>
+    <div class="box">
+      <div class="row" style="justify-content:space-between"><h2>Default unit</h2><button class="pill small" id="b-unit"></button></div>
+    </div>
+    <div class="box">
+      <h2>Expiry reminder</h2>
+      <p class="soft" id="notestate" style="margin-top:4px"></p>
+      <button class="pill small" id="b-note" style="margin-top:12px">Turn on reminder</button>
+    </div>
+    <div class="box">
+      <h2>Export</h2>
+      <div class="row" style="margin-top:12px">
+        <button class="pill small" id="x-csv">Every entry (CSV)</button>
+        <button class="pill small" id="x-days">Daily totals (CSV)</button>
+        <button class="pill small" id="x-text">Copy today as text</button>
+      </div>
+    </div>
+    <div class="box">
+      <h2>Backup</h2>
+      <p class="soft" style="margin-top:4px">A backup file holds every entry. Restoring adds what is missing and never makes doubles.</p>
+      <div class="row">
+        <button class="pill small" id="x-back">Back up</button>
+        <button class="pill small" id="x-rest">Restore</button>
+        <input type="file" id="file" accept=".json,application/json,text/plain" hidden>
+      </div>
+    </div>
+    <div class="box" id="updatebox" hidden>
+      <h2>App updates</h2>
+      <p class="soft" id="updatestate" style="margin-top:4px"></p>
+      <button class="pill small" id="b-update" style="margin-top:12px">Check for updates</button>
+    </div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-tab="now"><svg class="i"><use href="#i-now"/></svg>Now</button>
+  <button data-tab="log"><svg class="i"><use href="#i-log"/></svg>Log</button>
+  <button data-tab="trends"><svg class="i"><use href="#i-trends"/></svg>Trends</button>
+  <button data-tab="more"><svg class="i"><use href="#i-more"/></svg>Family</button>
+</nav>
+<div id="toast" role="status" hidden></div>
+
+<script>
+"use strict";
+const MIN = 60000, HOUR = 60 * MIN, FRESH = HOUR, STALE = 3 * HOUR, OZ = 29.5735;
+const KINDS = ["made", "fed", "slept", "woke"];
+const SPANS = [
+  { name: "7 days", days: 7, per: 1 }, { name: "30 days", days: 30, per: 1 },
+  { name: "90 days", days: 90, per: 6 }, { name: "1 year", days: 364, per: 28 }
+];
+const $ = id => document.getElementById(id);
+const plugin = name => window.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins[name] : null;
+
+/* ---------- Storage ----------
+   Every entry is kept in IndexedDB. An undone entry stays as a marker (del: 1),
+   so a phone that was offline cannot bring it back. p: 1 means "not sent yet". */
+let idb, all = new Map(), live = [];
+let set = { cleared: 0, unit: "oz", chartSpan: 0 };
+let share = null;              // { url, secret, name, cursor }
+
+function openDb() {
+  return new Promise((ok, no) => {
+    const r = indexedDB.open("babyfeeding", 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("entries", { keyPath: "id" }); r.result.createObjectStore("kv"); };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => no(r.error);
+  });
+}
+function tx(store, fn) {
+  return new Promise((ok, no) => {
+    const t = idb.transaction(store, "readwrite");
+    const req = fn(t.objectStore(store));
+    t.oncomplete = () => ok(req && req.result);
+    t.onerror = t.onabort = () => no(t.error);
+  }).catch(e => { toast("Could not save on this phone. Free up some storage."); throw e; });
+}
+const keep = list => tx("entries", s => { for (const e of list) s.put(e); });
+const putEntries = async list => { await keep(list); await tellPhone("put", { entries: list }); };
+const putKv = (k, v) => tx("kv", s => s.put(v, k));
+const phoneConfig = () => tellPhone("config", { url: share?.url, secret: share?.secret, name: share?.name, unit: set.unit, cleared: set.cleared });
+const saveSet = async () => { await putKv("set", set); await phoneConfig(); };
+const saveShare = async () => { await putKv("share", share); await phoneConfig(); };
+const saveCursor = () => putKv("share", share);
+
+/* ---------- The Android side ----------
+   The widget, the reminder and background sync have their own copy of the log.
+   The page hands over what it changes, and fetches what they changed. */
+let phoneSeq = 0;
+async function tellPhone(method, data) {
+  try { return await plugin("BabyNative")?.[method](data); } catch (e) { console.warn(method, e); }
+}
+let fetching = Promise.resolve();
+const fromPhone = () => fetching = fetching.then(async () => {
+  const r = await tellPhone("changes", { since: phoneSeq });
+  if (!r) return;
+  const save = [], back = [];
+  for (const raw of r.entries) {
+    const e = clean(raw); if (!e) continue;
+    if (raw.p) e.p = 1;
+    const mine = all.get(e.id);
+    if (!mine || (e.del && !mine.del)) save.push(e);
+    else if (mine.del && !e.del) back.push(mine);
+    else if (mine.p && !raw.p) { const sent = { ...mine }; delete sent.p; save.push(sent); }   // already sent in the background
+  }
+  if (save.length) { await keep(save); for (const e of save) all.set(e.id, e); changed(); }
+  if (back.length) await tellPhone("put", { entries: back });
+  phoneSeq = r.seq;
+});
+async function openWanted() {
+  const what = (await tellPhone("launch"))?.open;
+  if (what === "fed") { go("now"); fedForm(true); }
+  if (what === "sleep") { go("now"); openTimes(true); }
+  if (what === "update") { go("more"); await checkUpdate(true); $("updatebox").scrollIntoView(); }
+}
+
+function reindex() {
+  live = [...all.values()].filter(e => !e.del).sort((a, b) => b.at - a.at || (a.id < b.id ? 1 : -1));
+}
+
+/* ---------- Rules ---------- */
+const sod = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d.getTime(); };
+const clock = t => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const lastMade = () => live.find(e => e.k === "made");
+const lastSleep = () => live.find(e => e.k === "slept" || e.k === "woke");
+const asleep = () => lastSleep()?.k === "slept";
+
+function food(now) {
+  const m = lastMade(), age = m ? now - m.at : Infinity;
+  return { m, state: age < FRESH ? "fresh" : age < STALE ? "expired" : "none" };
+}
+function withUnit(text) {
+  const t = text.trim();
+  return /^\d+(?:[.,]\d+)?$/.test(t) ? t + " " + set.unit : t;
+}
+function parseAmt(t) {
+  const m = /^(\d+(?:[.,]\d+)?)\s*(oz|ounces?|ml|cc)\b/i.exec(t || "");
+  if (!m) return null;
+  const n = parseFloat(m[1].replace(",", ".")), oz = m[2][0].toLowerCase() === "o";
+  return { n, unit: oz ? "oz" : "ml", ml: oz ? n * OZ : n };
+}
+const num = (n, d = 1) => String(+n.toFixed(d));
+const fmtMl = ml => set.unit === "oz" ? num(ml / OZ) + " oz" : Math.round(ml) + " ml";
+
+/* Finished sleeps, oldest first. If both phones logged "slept", the first one counts. */
+function sleeps() {
+  const out = []; let from = null;
+  for (let i = live.length - 1; i >= 0; i--) {
+    const e = live[i];
+    if (e.k === "slept") from ??= e.at;
+    else if (e.k === "woke" && from !== null) { out.push([from, e.at]); from = null; }
+  }
+  return { done: out, open: from };
+}
+/* Map of local midnight -> { feeds, ml, amounts, sleep (minutes), made } */
+function summarize() {
+  const days = new Map();
+  const day = t => { const k = sod(t); if (!days.has(k)) days.set(k, { feeds: 0, ml: 0, amounts: 0, sleep: 0, made: 0 }); return days.get(k); };
+  for (const e of live) {
+    const d = day(e.at);
+    if (e.k === "made") d.made++;
+    if (e.k === "fed") { d.feeds++; const a = parseAmt(e.t); if (a) { d.ml += a.ml; d.amounts++; } }
+  }
+  for (const [a, b] of sleeps().done)
+    for (let t = a; t < b;) { const end = Math.min(b, addDays(sod(t), 1)); day(t).sleep += (end - t) / MIN; t = end; }
+  return days;
+}
+function todayLine(now) {
+  const feeds = live.filter(e => e.k === "fed" && sod(e.at) === sod(now));
+  let s = feeds.length + (feeds.length === 1 ? " feed today" : " feeds today");
+  const a = feeds.map(e => parseAmt(e.t));
+  if (a.length && a.every(x => x && x.unit === a[0].unit)) s += " · " + num(a.reduce((n, x) => n + x.n, 0), 2) + " " + a[0].unit;
+  return s;
+}
+function label(e) {
+  return { made: "Food made", fed: "Ate " + e.t, slept: "Fell asleep", woke: "Woke up" }[e.k];
+}
+
+const weekday = (t, now) => sod(t) === sod(now) ? "" : new Date(t).toLocaleDateString("en-US", { weekday: "short" }) + " ";
+const ago = ms => { const m = Math.max(0, Math.floor(ms / MIN)), h = Math.floor(m / 60); return m < 1 ? "just now" : (h ? h + " h " : "") + (m % 60 || !h ? m % 60 + " min " : "") + "ago"; };
+const span = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
+/* Suggested times for the last sleep or wake. Just after it was logged they count back from now,
+   later on they move the logged time. Never before the sleep or wake ahead of it, and never in the future. */
+const sleepFloor = () => live.filter(e => e.k === "slept" || e.k === "woke")[1]?.at || 0;
+function sleepChoices(now) {
+  const e = lastSleep(); if (!e) return [];
+  const fresh = now - e.at < 10 * MIN;
+  return (fresh ? [-5, -10, -15, -30, -45, -60] : [-30, -15, -5, 5, 15, 30])
+    .map(m => ({ at: (fresh ? now : e.at) + m * MIN, label: (m === -60 ? "1 hour" : Math.abs(m) + " min") + (fresh ? " ago" : m < 0 ? " earlier" : " later") }))
+    .filter(c => c.at > sleepFloor() && c.at <= now);
+}
+
+/* ---------- Changing entries ---------- */
+const newId = () => Date.now().toString(36) + "-" + [...crypto.getRandomValues(new Uint8Array(5))].map(b => b.toString(36).padStart(2, "0")).join("");
+async function log(k, t) {
+  const e = { id: newId(), at: Date.now(), k, p: 1 };
+  if (t) e.t = t;
+  if (share?.name) e.by = share.name;
+  await commit([e]);
+}
+async function commit(list) {
+  await putEntries(list);
+  for (const e of list) all.set(e.id, e);
+  changed(); push();
+}
+/* Entries never change once logged, so a corrected time is the old entry undone plus a new one.
+   That way every phone, also one with an older version, ends up the same. */
+let timing = false;
+async function retime(at) {
+  const e = lastSleep(), now = Date.now();
+  if (!e || at > now || at <= sleepFloor()) return false;
+  const n = { id: newId(), at, k: e.k, p: 1 };
+  if (share?.name) n.by = share.name;
+  timing = false;
+  await commit([{ ...e, del: 1, p: 1 }, n]);
+  toast(`${label(n)} at ${clock(at)}`);
+  return true;
+}
+function drawTimes(now) {
+  $("times").hidden = !timing;
+  $("b-time").textContent = timing ? "Done" : "Change";
+  $("b-time").setAttribute("aria-expanded", timing);
+  if (!timing) return;
+  $("timesq").textContent = asleep() ? "When did the baby fall asleep?" : "When did the baby wake up?";
+  $("chips").textContent = "";
+  for (const c of sleepChoices(now)) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = c.label;
+    b.onclick = guard(() => retime((sleepChoices(Date.now()).find(x => x.label === c.label) || c).at)); $("chips").append(b);
+  }
+}
+function openTimes(on) { timing = on && !!lastSleep(); $("timeerr").hidden = true; $("exact").value = timing ? hm(lastSleep().at) : ""; render(); }
+const undoable = () => live.find(e => e.at > set.cleared);
+let armed = null, armTimer;
+async function undo() {
+  const e = undoable();
+  if (!e) return;
+  const theirs = share && e.by && e.by !== share.name;
+  if (theirs && armed !== e.id) {            // logged on the other phone: ask once more
+    armed = e.id; clearTimeout(armTimer); armTimer = setTimeout(() => { armed = null; render(); }, 5000);
+    toast(`${e.by} logged “${label(e)}”. Tap again to remove it for everyone.`); render(); return;
+  }
+  armed = null;
+  await commit([{ ...e, del: 1, p: 1 }]);
+  toast("Removed: " + label(e));
+}
+function changed() { reindex(); render(); }
+
+/* ---------- Sync ----------
+   Entries are encrypted on the phone, then stored in the family's own Firebase
+   Realtime Database through its plain web API. The database only sees scrambled text. */
+const b64 = u8 => { let s = ""; for (const b of u8) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+const utf = s => new TextEncoder().encode(s);
+const sha = s => crypto.subtle.digest("SHA-256", utf(s));
+let room, key, stream, beat, syncState = "off", sending = false, retry = 0, retryTimer, inbox = Promise.resolve(), session = 0;
+
+async function deriveKeys(secret) {
+  return { room: b64(new Uint8Array(await sha("room:" + secret))),
+    key: await crypto.subtle.importKey("raw", await sha("key:" + secret), "AES-GCM", false, ["encrypt", "decrypt"]) };
+}
+async function seal(e) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const body = { at: e.at, k: e.k, t: e.t, by: e.by, del: e.del };
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: utf(e.id) }, key, utf(JSON.stringify(body))));
+  const out = new Uint8Array(12 + c.length); out.set(iv); out.set(c, 12);
+  return b64(out);
+}
+async function unseal(id, c) {
+  const raw = unb64(c);
+  const p = await crypto.subtle.decrypt({ name: "AES-GCM", iv: raw.slice(0, 12), additionalData: utf(id) }, key, raw.slice(12));
+  return clean({ ...JSON.parse(new TextDecoder().decode(p)), id });
+}
+/* Checks an entry from a file or the other phone. Returns null if it is not usable. */
+function clean(e) {
+  if (!e || !KINDS.includes(e.k) || !Number.isFinite(e.at) || e.at <= 0 || e.at > 8e15) return null;
+  const id = String(e.id ?? "").replace(/[^\w-]/g, "_").slice(0, 80);
+  if (!id) return null;
+  const o = { id, at: Math.round(e.at), k: e.k };
+  if (e.k === "fed") o.t = String(e.t ?? "").slice(0, 40) || "some";
+  if (e.by) o.by = String(e.by).slice(0, 20);
+  if (e.del) o.del = 1;
+  return o;
+}
+const roomUrl = (url, r) => `${url}/rooms/${r}/e.json`;
+const since = c => `?orderBy=${encodeURIComponent('"v"')}&startAt=${c}`;
+
+function setState(s) { syncState = s; renderSync(); }
+function later() {
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => { push(); if (!stream) listen(); }, Math.min(60000, 3000 * 2 ** retry++));
+}
+async function push() {
+  if (!share || !key || sending) return;
+  const mine = session;
+  sending = true;
+  try {
+    for (;;) {
+      const batch = [...all.values()].filter(e => e.p).slice(0, 200);
+      if (!batch.length) break;
+      const body = {};
+      for (const e of batch) body[e.id] = { c: await seal(e), v: { ".sv": "timestamp" } };
+      const r = await fetch(roomUrl(share.url, room) + "?print=silent", { method: "PATCH", body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
+      if (mine !== session) return;
+      if (!r.ok) throw Object.assign(new Error("refused"), { status: r.status });
+      const sent = batch.filter(e => all.get(e.id) === e);   // skip any changed while sending
+      for (const e of sent) delete e.p;
+      await putEntries(sent);
+      retry = 0;
+    }
+    if (stream?.readyState === 1) setState("ok"); else renderSync();
+  } catch (e) {
+    if (mine === session) { setState(e.status === 401 || e.status === 403 ? "denied" : "offline"); later(); }
+  } finally {
+    sending = false;
+    if (mine !== session) push();
+  }
+}
+async function receive(map) {
+  const save = []; let top = share?.cursor || 0, again = false;
+  for (const [id, rec] of Object.entries(map || {})) {
+    if (!rec || typeof rec.c !== "string") continue;
+    if (rec.v > top) top = rec.v;
+    let e; try { e = await unseal(id, rec.c); } catch { continue; }
+    if (!e) continue;
+    const mine = all.get(e.id);
+    if (!mine) save.push(e);
+    else if (e.del && !mine.del) save.push({ ...mine, del: 1, p: undefined });
+    else if (mine.del && !e.del) { save.push({ ...mine, p: 1 }); again = true; }   // an undo always wins
+  }
+  if (!share) return;
+  if (save.length) { await putEntries(save); for (const e of save) all.set(e.id, e); changed(); }
+  if (top > (share.cursor || 0)) { share.cursor = top; await saveCursor(); }
+  if (again) push();
+}
+function hush() { if (stream) { stream.close(); stream = null; } clearInterval(beat); }
+function listen() {
+  hush();
+  if (!share || !key || document.hidden) return;
+  const mine = session, s = stream = new EventSource(roomUrl(share.url, room) + since(Math.max(0, (share.cursor || 0) - 5 * MIN)));
+  let seen = Date.now();
+  const alive = () => { seen = Date.now(); };
+  const got = ev => {
+    alive();
+    const { path, data } = JSON.parse(ev.data), id = path.slice(1);
+    const map = !id ? data : id.includes("/") ? null : { [id]: data };
+    inbox = inbox.then(() => mine === session ? receive(map) : 0).then(() => {
+      if (mine === session && s === stream) { retry = 0; setState("ok"); }
+    }).catch(() => {});
+  };
+  s.addEventListener("put", got);
+  s.addEventListener("patch", got);
+  s.addEventListener("keep-alive", alive);
+  s.onerror = () => {
+    if (s !== stream) return;
+    if (syncState !== "denied") setState("offline");
+    if (s.readyState === 2) { hush(); later(); }
+  };
+  beat = setInterval(() => { if (Date.now() - seen > 90000) { listen(); push(); } }, 15000);
+}
+async function startSync() {
+  session++; hush();
+  if (!share) { room = key = null; setState("off"); return; }
+  ({ room, key } = await deriveKeys(share.secret));
+  setState("connecting"); listen(); push();
+}
+async function wake() { render(); await fromPhone(); if (share) { listen(); push(); } }
+
+function tidyUrl(text) {
+  let u; try { u = new URL(/^https?:/.test(text.trim()) ? text.trim() : "https://" + text.trim()); } catch { return null; }
+  return u.protocol === "https:" && /\.(firebaseio\.com|firebasedatabase\.app)$/.test(u.hostname) ? "https://" + u.host : null;
+}
+const invite = () => "BABY1-" + b64(utf(JSON.stringify([share.url, share.secret])));
+function readInvite(text) {
+  try {
+    const [url, secret] = JSON.parse(new TextDecoder().decode(unb64(/BABY1-([\w-]+)/.exec(text.replace(/\s+/g, ""))[1])));
+    return tidyUrl(url) && /^[\w-]{43}$/.test(secret) ? { url: tidyUrl(url), secret } : null;
+  } catch { return null; }
+}
+/* Makes sure the database answers and has the right rules before switching sharing on. */
+async function connect(url, secret, name) {
+  const k = await deriveKeys(secret);
+  let r;
+  try { r = await fetch(roomUrl(url, k.room) + since(0) + "&limitToFirst=1", { signal: AbortSignal.timeout(15000) }); }
+  catch { throw new Error("No answer from the database. Check the internet connection and the address."); }
+  if (r.status === 404) throw new Error("There is no database at that address. Copy it again from the Data tab.");
+  if (!r.ok) throw new Error("The database said no. Paste the rules in its Rules tab and press Publish.");
+  share = { url, secret, name, cursor: 0 };
+  await saveShare();
+  const mine = [...all.values()];          // send everything already on this phone
+  for (const e of mine) { e.p = 1; if (!e.by) e.by = name; }
+  await putEntries(mine);
+  changed();
+  await startSync();
+}
+
+/* ---------- Expiry reminder ----------
+   The Android side sets the alarm itself. The page only shows and asks for the permission. */
+let noteOk = null;
+async function checkNote(ask) {
+  if (!plugin("BabyNative")) { $("notestate").textContent = "Reminders work in the Android app only."; $("b-note").hidden = true; return; }
+  let r = await tellPhone("noteState");
+  if (ask && !r?.on) r = await tellPhone("askNotes");
+  noteOk = !!r?.on;
+  $("notestate").textContent = noteOk ? "On. This phone tells you 1 hour after food is made, whoever made it."
+    : "Off. If nothing pops up, allow notifications for Baby Feeding in Android settings.";
+  $("b-note").hidden = noteOk;
+}
+
+/* ---------- Drawing ---------- */
+let tab = "now", toastTimer, lastTick = "";
+function toast(s) { const t = $("toast"); t.textContent = s; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4000); }
+const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+function render() {
+  lastTick = "";
+  renderNow();
+  if (tab === "log") renderLog();
+  if (tab === "trends") renderTrends();
+  renderSync();
+}
+function renderNow() {
+  const now = Date.now(), { m, state } = food(now);
+  $("made").textContent = state === "none" ? "Baby food" : "Made " + clock(m.at);
+  const hero = $("hero");
+  hero.classList.toggle("warn", state === "expired");
+  if (state === "fresh") {
+    const s = Math.min(3600, Math.ceil((m.at + FRESH - now) / 1000));
+    hero.innerHTML = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}<small>left</small>`;
+  } else hero.innerHTML = state === "expired" ? icon("warn") + "Expired" : "None made";
+  $("lanebox").hidden = state === "none";
+  if (m) {
+    const pct = Math.max(0, Math.min(100, (now - m.at) / FRESH * 100));
+    $("fill").style.width = $("dot").style.left = pct + "%";
+    $("fill").style.background = state === "expired" ? "var(--warn)" : "";
+    $("l0").textContent = clock(m.at); $("l1").textContent = "Bad " + clock(m.at + FRESH);
+  }
+  $("b-fed").classList.toggle("main", state === "fresh");
+  $("b-made").classList.toggle("main", state !== "fresh");
+  const nap = lastSleep();
+  if (nap) $("timer").textContent = span(now - nap.at);
+  // The rest changes only with new entries, or once a minute.
+  const stamp = Math.floor(now / MIN) + "|" + live.length + "|" + live[0]?.id + "|" + set.cleared + "|" + armed;
+  if (stamp === lastTick) return;
+  lastTick = stamp;
+  const sl = lastSleep();
+  $("today").textContent = todayLine(now);
+  const fed = live.find(e => e.k === "fed");
+  $("fedat").textContent = fed ? `Fed at ${weekday(fed.at, now)}${clock(fed.at)}` : "";
+  $("fedago").textContent = fed ? `${fed.t} · ${ago(now - fed.at)}` : "";
+  $("fedat").hidden = $("fedago").hidden = !fed;
+  $("sleepbox").hidden = !sl;
+  if (!sl) timing = false;
+  $("state").textContent = sl ? `${asleep() ? "Asleep" : "Awake"} since ${weekday(sl.at, now)}${clock(sl.at)}` : "";
+  drawTimes(now);
+  $("b-sleep").innerHTML = asleep() ? icon("woke") + "Wake" : icon("slept") + "Sleep";
+  $("b-undo").disabled = !undoable();
+  $("b-undo").lastElementChild.textContent = armed ? "Remove?" : "Undo";
+  drawStrip(now);
+}
+function drawStrip(now) {
+  const a = sod(now), b = addDays(a, 1), x = t => (Math.max(a, Math.min(b, t)) - a) / (b - a) * 100;
+  const { done, open } = sleeps();
+  let s = `<rect y="8" width="100%" height="12" rx="6" fill="var(--track)"/>`;
+  for (const [f, t] of open === null ? done : [...done, [open, now]])
+    if (t > a && f < b) s += `<rect x="${x(f)}%" y="8" width="${Math.max(.6, x(t) - x(f))}%" height="12" rx="3" fill="var(--soft)"/>`;
+  s += `<rect x="${x(now)}%" y="2" width="2" height="24" fill="#fff"/>`;
+  for (const e of live) if (e.k === "fed" && e.at >= a && e.at < b)
+    s += `<circle cx="${x(e.at)}%" cy="14" r="6" fill="var(--accent)" stroke="var(--box)" stroke-width="2"/>`;
+  $("strip").innerHTML = s;
+}
+let logShown = 200;
+function renderLog() {
+  const rows = live.filter(e => e.at > set.cleared), today = sod(Date.now());
+  $("b-clear").disabled = !rows.length;
+  $("log").innerHTML = !rows.length ? `<p class="empty">Nothing in the list. New entries show up here.</p>` :
+    `<div class="box"><ul>` + rows.slice(0, logShown).map(e => {
+      const old = today - sod(e.at), wd = old <= 0 ? "" : new Date(e.at).toLocaleDateString("en-US", old < 6.5 * 24 * HOUR ? { weekday: "short" } : { weekday: "short", month: "short", day: "numeric" }) + " ";
+      return `<li>${icon(e.k)}<div>${esc(label(e))}${share && e.by ? `<small>${esc(e.by)}</small>` : ""}</div><time>${wd}${clock(e.at)}</time></li>`;
+    }).join("") + `</ul></div>` + (rows.length > logShown ? `<button class="pill small" id="b-older" style="margin-top:12px">Show older</button>` : "");
+  if ($("b-older")) $("b-older").onclick = () => { logShown += 500; renderLog(); };
+}
+
+function buckets(days, span, value) {
+  const today = sod(Date.now()), out = [];
+  for (let end = 0; end < span.days; end += span.per) {
+    let sum = 0, n = 0;
+    for (let i = end; i < end + span.per; i++) { const d = days.get(addDays(today, -i)); if (d) { sum += value(d); n++; } }
+    out.unshift({ from: addDays(today, -(end + span.per - 1)), to: addDays(today, -end), v: n ? sum / n : null });
+  }
+  return out;
+}
+const md = t => new Date(t).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+function chart(host, title, bars, unit, digits) {
+  const box = document.createElement("div"); box.className = "box";
+  const max = Math.max(...bars.map(b => b.v || 0)) || 1, W = 320, H = 140, T = 18, B = 18, w = W / bars.length;
+  const show = v => num(v, digits) + " " + unit, y = v => (H - B) - v / max * (H - B - T);
+  let s = `<line x1="0" x2="${W}" y1="${T}" y2="${T}" stroke="var(--track)"/><line x1="0" x2="${W}" y1="${H - B}" y2="${H - B}" stroke="var(--track)"/>
+    <text x="0" y="${T - 5}" font-size="11" fill="var(--soft)">${show(max)}</text>`;
+  bars.forEach((b, i) => {
+    const last = i === bars.length - 1, g = Math.min(8, w * .25), top = y(b.v || 0), h = H - B - top;
+    if (b.v) s += `<rect x="${i * w + g / 2 + 1}" y="${top + 1}" width="${w - g - 2}" height="${Math.max(1, h - 1)}" rx="${Math.min(3, w / 4)}" stroke="var(--accent)" stroke-width="2" fill="${last ? "var(--track)" : "var(--accent)"}"/>`;
+    s += `<rect data-i="${i}" x="${i * w}" y="0" width="${w}" height="${H}" fill="transparent"/>`;
+  });
+  s += `<text x="0" y="${H - 4}" font-size="11" fill="var(--soft)">${md(bars[0].from)}</text><text x="${W}" y="${H - 4}" font-size="11" text-anchor="end" fill="var(--soft)">Today</text>`;
+  box.innerHTML = `<h2></h2><svg class="chart" viewBox="0 0 ${W} ${H}" role="img"></svg><p class="pick"></p>`;
+  box.querySelector("h2").textContent = title;
+  const svg = box.querySelector("svg"), pick = box.querySelector(".pick");
+  svg.innerHTML = s; svg.setAttribute("aria-label", title);
+  const hint = "The outlined bar includes today, so it is still filling up. Tap a bar for its number.";
+  pick.textContent = hint;
+  svg.onclick = ev => {
+    const b = bars[ev.target.dataset?.i]; if (!b) return;
+    pick.textContent = (b.from === b.to ? md(b.to) : `${md(b.from)} to ${md(b.to)}, average per logged day`) + ": " + (b.v === null ? "nothing logged" : show(b.v));
+  };
+  host.append(box);
+}
+function daySummary(d) {
+  const p = [d.feeds + (d.feeds === 1 ? " feed" : " feeds")];
+  if (d.amounts) p.push(fmtMl(d.ml));
+  if (d.sleep) p.push(num(d.sleep / 60) + " h");
+  return p.join(" · ");
+}
+function renderTrends() {
+  const span = SPANS[set.chartSpan] || SPANS[0], days = summarize(), today = sod(Date.now()), host = $("charts");
+  $("b-span").textContent = span.name;
+  host.textContent = "";
+  const from = addDays(today, 1 - span.days), inSpan = [...days].filter(([k]) => k >= from && k <= today).map(([, d]) => d);
+  const mean = f => inSpan.reduce((n, d) => n + f(d), 0) / inSpan.length;
+  if (!inSpan.length) host.innerHTML = `<p class="empty">Nothing logged in ${span.name}</p>`;
+  else {
+    if (inSpan.some(d => d.amounts)) {
+      const oz = set.unit === "oz", f = d => oz ? d.ml / OZ : d.ml, dg = oz ? 1 : 0;
+      chart(host, `Intake · avg ${num(mean(f), dg)} ${set.unit} a day`, buckets(days, span, f), set.unit, dg);
+    } else if (inSpan.some(d => d.feeds)) chart(host, `Feeds · avg ${num(mean(d => d.feeds))} a day`, buckets(days, span, d => d.feeds), "feeds", 1);
+    if (inSpan.some(d => d.sleep)) chart(host, `Sleep · avg ${num(mean(d => d.sleep / 60))} h a day`, buckets(days, span, d => d.sleep / 60), "h", 1);
+  }
+  const keys = [...days.keys()].sort((a, b) => b - a);
+  $("days").innerHTML = keys.map(k => `<li><div>${k === today ? "Today" : new Date(k).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: new Date(k).getFullYear() === new Date().getFullYear() ? undefined : "numeric" })}</div><span class="r">${daySummary(days.get(k))}</span></li>`).join("") || `<li class="soft">No days yet</li>`;
+}
+
+/* ---------- Family screen ---------- */
+const RULES = `{
+  "rules": {
+    "rooms": {
+      "$room": {
+        "e": {
+          ".read": "$room.length === 43",
+          ".indexOn": "v",
+          "$id": {
+            ".write": "$room.length === 43 && newData.exists()",
+            ".validate": "newData.hasChildren(['c', 'v'])",
+            "c": { ".validate": "newData.isString() && newData.val().length < 2000" },
+            "v": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}`;
+let shareView = "";        // "", "new", "join", "leave"
+function syncText() {
+  const n = [...all.values()].filter(e => e.p).length;
+  return syncState === "ok" ? (n ? "Sending…" : "Shared and up to date")
+    : syncState === "denied" ? "The shared database refused. Check its rules."
+    : syncState === "connecting" ? "Connecting…"
+    : n ? `Offline. ${n} ${n === 1 ? "entry" : "entries"} will be sent later.` : "Offline. New entries will be sent later.";
+}
+function renderSync() {
+  $("syncline").innerHTML = icon("more") + `<span>${share ? syncText() : "Only on this phone. Tap to share with family."}</span>`;
+  if ($("sharestate")) $("sharestate").textContent = syncText();
+}
+const nameField = v => `<label class="field"><span>Your name</span><input name="who" maxlength="20" required placeholder="Shown next to what you log" value="${esc(v || "")}"></label>`;
+function renderShare() {
+  const box = $("share");
+  if (share && shareView === "leave") {
+    box.innerHTML = `<h2>Stop sharing on this phone?</h2><p class="soft">Everything logged so far stays here. New entries will not go to the other phone.</p>
+      <div class="row"><button class="pill small" data-v="">Cancel</button><button class="pill small yellow" id="b-leave">Stop sharing</button></div>`;
+    $("b-leave").onclick = async () => { share = null; shareView = ""; await saveShare(); await startSync(); renderShare(); render(); };
+  } else if (share) {
+    box.innerHTML = `<h2>Sharing as ${esc(share.name)}</h2><p id="sharestate" class="soft" style="margin-top:4px"></p>
+      <p>To add a phone, install the app there, then send it this invite. Anyone with the invite can see and add entries, so only send it to family.</p>
+      <div class="row"><button class="pill small main" id="b-invite">Send invite</button><button class="pill small" id="b-copy">Copy invite</button><button class="pill small" data-v="leave">Stop sharing</button></div>`;
+    const text = () => "Baby Feeding invite. In the app, open Family, tap “I have an invite” and paste this whole message:\n" + invite();
+    $("b-invite").onclick = () => sendText(text());
+    $("b-copy").onclick = () => copy(text(), "Invite copied");
+  } else if (shareView === "join") {
+    box.innerHTML = `<h2>Join with an invite</h2><form id="f-join">${nameField()}<label class="field"><span>Invite</span><input name="code" required autocomplete="off" placeholder="Paste the whole message"></label>
+      <p class="warn" role="alert" hidden></p><div class="row"><button class="pill small main">Join</button><button type="button" class="pill small" data-v="">Back</button></div></form>`;
+    form($("f-join"), async f => {
+      const i = readInvite(f.code.value); if (!i) throw new Error("That invite is not complete. Copy the whole message again.");
+      await connect(i.url, i.secret, f.who.value.trim());
+    });
+  } else if (shareView === "new") {
+    box.innerHTML = `<h2>Set up sharing</h2><p class="soft" style="margin-top:4px">Do this once, on one phone. It uses a free Google Firebase database that belongs to you. Entries are scrambled before they leave the phone.</p>
+      <ol style="margin-top:12px"><li>Open <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> and create a project.</li>
+      <li>Under Databases &amp; Storage, open Realtime Database, tap Create database and pick locked mode.</li>
+      <li>In the Rules tab, replace everything with these rules and tap Publish.</li>
+      <li>In the Data tab, copy the address that starts with https:// and paste it below.</li></ol>
+      <textarea id="rules" rows="5" readonly aria-label="Database rules" style="margin-top:8px"></textarea>
+      <button class="pill small" id="b-rules" style="margin-top:8px">Copy rules</button>
+      <form id="f-new">${nameField()}<label class="field"><span>Database address</span><input name="url" required inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://…firebaseio.com"></label>
+      <p class="warn" role="alert" hidden></p><div class="row"><button class="pill small main">Connect</button><button type="button" class="pill small" data-v="">Back</button></div></form>`;
+    $("rules").value = RULES;
+    $("b-rules").onclick = () => copy(RULES, "Rules copied");
+    form($("f-new"), async f => {
+      const url = tidyUrl(f.url.value); if (!url) throw new Error("The address should end in firebaseio.com or firebasedatabase.app.");
+      await connect(url, b64(crypto.getRandomValues(new Uint8Array(32))), f.who.value.trim());
+    });
+  } else {
+    box.innerHTML = `<h2>Share with family</h2><p class="soft" style="margin-top:4px">Two or more phones can keep one log. Each phone still works with no internet and catches up later.</p>
+      <div class="row"><button class="pill small main" data-v="join">I have an invite</button><button class="pill small" data-v="new">Set up sharing</button></div>`;
+  }
+  for (const b of box.querySelectorAll("[data-v]")) b.onclick = () => { shareView = b.dataset.v; renderShare(); };
+  renderSync();
+}
+function form(f, go) {
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    const err = f.querySelector(".warn"), btn = f.querySelector(".main");
+    err.hidden = true; btn.disabled = true;
+    try {
+      if (!f.who.value.trim()) throw new Error("Type your name first.");
+      await go(f); shareView = ""; renderShare(); render(); $("main").scrollTop = 0; toast("Sharing is on");
+    } catch (e) { err.textContent = e.message; err.hidden = false; btn.disabled = false; }
+  };
+}
+
+/* ---------- App updates (Android app only) ----------
+   The Android side asks this app's GitHub release for a newer build and installs it. */
+let build = 0, newBuild = 0, updating = false;
+function drawUpdate(text) {
+  $("updatestate").textContent = text || (newBuild ? `Build ${newBuild} is ready. You have build ${build}. Your log stays.` : `You have build ${build}.`);
+  $("b-update").textContent = newBuild ? "Install update" : "Check for updates";
+  $("b-update").classList.toggle("main", !!newBuild);
+  $("b-update").disabled = updating;
+  $("updateline").hidden = !newBuild;
+}
+async function checkUpdate(asked) {
+  const N = plugin("BabyNative"); if (!N) return;
+  $("updatebox").hidden = false;
+  build ||= (await tellPhone("version"))?.build || 0;
+  if (asked) drawUpdate("Checking…"); else drawUpdate();
+  try { newBuild = (await N.checkUpdate()).build; drawUpdate(newBuild ? "" : asked ? `Build ${build} is the newest version.` : ""); }
+  catch (e) { drawUpdate(asked ? e.message : ""); }
+}
+async function installUpdate() {
+  updating = true; drawUpdate("Downloading… The app closes while it updates. Open it again after.");
+  try {
+    if (!(await plugin("BabyNative").installUpdate()).allowed) { updating = false; drawUpdate("Allow Baby Feeding to install apps on the screen that opened, come back, and tap Install update again. Android asks this once."); }
+  } catch (e) { updating = false; drawUpdate(e.message); }
+}
+async function updateTap() { if (newBuild) { go("more"); $("updatebox").scrollIntoView(); await installUpdate(); } else await checkUpdate(true); }
+
+/* ---------- Export, backup ---------- */
+async function copy(text, done) {
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = 0;
+    document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove();
+    if (!ok) return toast("Could not copy");
+  }
+  toast(done);
+}
+async function sendText(text) {
+  try {
+    if (plugin("Share")) await plugin("Share").share({ text, dialogTitle: "Send invite" });
+    else if (navigator.share) await navigator.share({ text });
+    else await copy(text, "Invite copied");
+  } catch { /* closing the share sheet is not an error */ }
+}
+async function sendFile(name, text, type) {
+  const FS = plugin("Filesystem");
+  if (FS) {
+    let uri;
+    try { ({ uri } = await FS.writeFile({ path: name, data: text, directory: "CACHE", encoding: "utf8" })); }
+    catch { return toast("Could not write the file"); }
+    try { await plugin("Share").share({ files: [uri], dialogTitle: name }); } catch { /* closed */ }
+    return;
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+const pad = n => String(n).padStart(2, "0");
+const ymd = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const hm = t => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const cell = v => /[",\n]/.test(v ?? "") ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
+const csv = rows => rows.map(r => r.map(cell).join(",")).join("\r\n") + "\r\n";
+const entriesCsv = () => csv([["date", "time", "kind", "amount", "logged by"], ...live.map(e => [ymd(e.at), hm(e.at), e.k, e.t, e.by])]);
+const daysCsv = () => csv([["date", "feeds", "total " + set.unit, "hours asleep", "times food made"],
+  ...[...summarize()].sort((a, b) => b[0] - a[0]).map(([k, d]) => [ymd(k), d.feeds, d.amounts ? num(set.unit === "oz" ? d.ml / OZ : d.ml) : "", num(d.sleep / 60, 2), d.made])]);
+function todayText() {
+  const now = Date.now(), rows = live.filter(e => sod(e.at) === sod(now)).reverse();
+  return [new Date(now).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }), todayLine(now), "", ...rows.map(e => `${clock(e.at)}  ${label(e)}`)].join("\n");
+}
+const backup = () => JSON.stringify({ app: "baby-feeding", version: 1, savedAt: Date.now(), settings: set, entries: live.map(({ p, ...e }) => e) }, null, 1);
+async function restore(text) {
+  let d; try { d = JSON.parse(text); } catch { throw new Error("That file is not a backup"); }
+  const list = Array.isArray(d) ? d : d?.entries;
+  if (!Array.isArray(list)) throw new Error("That file is not a backup");
+  const add = new Map();
+  for (const raw of list) { const e = clean(raw); if (e && !e.del && !all.has(e.id)) add.set(e.id, { ...e, p: 1 }); }
+  if (d.settings) {
+    if (["oz", "ml"].includes(d.settings.unit)) set.unit = d.settings.unit;
+    if (SPANS[d.settings.chartSpan]) set.chartSpan = +d.settings.chartSpan;
+    if (d.settings.cleared <= Date.now()) set.cleared = Math.max(set.cleared, +d.settings.cleared || 0);
+    await saveSet();
+  }
+  await commit([...add.values()]);
+  return add.size;
+}
+
+/* ---------- Buttons ---------- */
+function go(t) {
+  tab = t;
+  for (const s of ["now", "log", "trends", "more"]) $("s-" + s).hidden = s !== t;
+  for (const b of $("nav").children) b.dataset.tab === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+  confirmClear(false); $("main").scrollTop = 0; logShown = 200;
+  if (t === "more") { shareView = ""; renderShare(); renderUnit(); checkNote(); }
+  render();
+}
+function confirmClear(on) { $("clearbox").hidden = on; $("confirmbox").hidden = $("clearnote").hidden = !on; }
+function renderUnit() { $("b-unit").textContent = set.unit; $("amt").placeholder = "3 " + set.unit; }
+function fedForm(on) { $("fedform").hidden = !on; $("acts").hidden = on; if (on) { $("amt").value = ""; $("amt").focus(); } }
+const guard = fn => { let busy = false; return async () => { if (busy) return; busy = true; try { await fn(); } finally { busy = false; } }; };
+
+for (const b of $("nav").children) b.onclick = () => go(b.dataset.tab);
+$("b-made").onclick = guard(async () => { await log("made"); await checkNote(noteOk !== true); });
+$("b-fed").onclick = () => fedForm(true);
+$("fedcancel").onclick = () => fedForm(false);
+$("fedform").onsubmit = ev => { ev.preventDefault(); const t = withUnit($("amt").value); if (!t) { $("amt").value = ""; return; } fedForm(false); log("fed", t); };
+$("b-sleep").onclick = guard(async () => { await log(asleep() ? "woke" : "slept"); openTimes(true); });
+$("b-time").onclick = () => openTimes(!timing);
+$("f-time").onsubmit = async ev => {
+  ev.preventDefault();
+  const [h, m] = $("exact").value.split(":"), d = new Date(); d.setHours(h, m, 0, 0);
+  if (d > Date.now()) d.setDate(d.getDate() - 1);          // a time later than now means yesterday
+  if (await retime(d.getTime())) return;
+  $("timeerr").textContent = `That is before the last ${asleep() ? "wake-up" : "time the baby fell asleep"}, at ${clock(sleepFloor())}.`;
+  $("timeerr").hidden = false;
+};
+$("b-undo").onclick = guard(undo);
+$("b-update").onclick = $("updateline").onclick = guard(updateTap);
+$("syncline").onclick = () => go("more");
+$("b-clear").onclick = () => confirmClear(true);
+$("b-noclear").onclick = () => confirmClear(false);
+$("b-doclear").onclick = async () => { set.cleared = Date.now(); await saveSet(); confirmClear(false); render(); };
+$("b-span").onclick = async () => { set.chartSpan = (set.chartSpan + 1) % SPANS.length; renderTrends(); await saveSet(); };
+$("b-unit").onclick = async () => { set.unit = set.unit === "oz" ? "ml" : "oz"; renderUnit(); await saveSet(); };
+$("b-note").onclick = () => checkNote(true);
+$("x-csv").onclick = () => sendFile("baby-feeding-entries.csv", entriesCsv(), "text/csv");
+$("x-days").onclick = () => sendFile("baby-feeding-days.csv", daysCsv(), "text/csv");
+$("x-text").onclick = () => copy(todayText(), "Today copied");
+$("x-back").onclick = () => sendFile(`baby-feeding-backup-${ymd(Date.now())}.json`, backup(), "application/json");
+$("x-rest").onclick = () => $("file").click();
+$("file").onchange = async ev => {
+  const f = ev.target.files[0]; ev.target.value = ""; if (!f) return;
+  try { const n = await restore(await f.text()); renderUnit(); toast(n ? `Added ${n} ${n === 1 ? "entry" : "entries"}` : "Everything in that backup is already here"); }
+  catch (e) { toast(e.message); }
+};
+document.addEventListener("visibilitychange", () => document.hidden ? hush() : wake());
+addEventListener("online", () => { retry = 0; if (share) { listen(); push(); } });
+addEventListener("offline", () => { if (share) setState("offline"); });
+
+(async function start() {
+  idb = await openDb();
+  for (const e of await tx("entries", s => s.getAll())) all.set(e.id, e);
+  set = { ...set, ...await tx("kv", s => s.get("set")) };
+  share = await tx("kv", s => s.get("share")) || null;
+  reindex(); renderUnit(); go("now");
+  await fromPhone();
+  await phoneConfig();
+  await tellPhone("put", { entries: [...all.values()] });
+  plugin("BabyNative")?.addListener("changed", fromPhone);
+  plugin("BabyNative")?.addListener("open", openWanted);
+  plugin("BabyNative")?.addListener("updated", r => { updating = false; drawUpdate(r.problem || ""); });
+  checkNote(); await openWanted(); if (!newBuild) checkUpdate();
+  setInterval(() => { if (!document.hidden && tab === "now") renderNow(); }, 1000);
+  startSync();
+  navigator.storage?.persist?.();
+  if (!window.Capacitor?.isNativePlatform?.() && "serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+})().catch(e => { $("made").textContent = "Could not open the saved log"; $("hero").textContent = ""; console.error(e); });
+</script>
+</body>
+</html>
