@@ -29,6 +29,9 @@ class MainActivity : Activity() {
     private lateinit var voiceChoice: Button
     private lateinit var clipStatus: TextView
     private var downloading = false
+    private lateinit var updateStatus: TextView
+    private lateinit var updateButton: Button
+    private var update: Updater.Update? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,9 +86,17 @@ class MainActivity : Activity() {
             )
         }
 
+        text("Updates", 20f)
+        updateStatus = text("Build ${Updater.installed(this)}", 15f, "#CBCFBB")
+        updateButton = button("Check for updates") { if (update != null) installUpdate() else checkUpdate() }
+
         text("Cards", 20f)
         cardStatus = text(countText(), 15f, "#CBCFBB")
         button("Check for new cards") { refresh() }
+
+        // Looks for a new build once a day and shows a notification when there is one.
+        Updater.watch(this)
+        if (android.os.Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
 
         val scroll = ScrollView(this).apply { setBackgroundColor(Color.parseColor("#4C5A16")); addView(col) }
         setContentView(scroll)
@@ -95,6 +106,41 @@ class MainActivity : Activity() {
     private fun showVoiceChoice() {
         voiceChoice.text = if (Speaker.usesGoogle(this)) "Voice: Google Translate (tap to use the phone's voice)"
         else "Voice: phone's voice (tap to use Google Translate)"
+    }
+
+    override fun onPause() { Updater.listener = null; super.onPause() }
+
+    /** Asks GitHub whether a newer build is out. */
+    private fun checkUpdate() {
+        updateStatus.text = "Build ${Updater.installed(this)} · checking…"
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { Updater.check(this@MainActivity) } }
+            r.onSuccess { u ->
+                update = u
+                updateStatus.text = if (u == null) "Build ${Updater.installed(this@MainActivity)} · up to date ✓"
+                else "Build ${u.code} is ready (you have ${Updater.installed(this@MainActivity)})."
+                updateButton.text = if (u == null) "Check for updates" else "Install build ${u.code}"
+            }.onFailure {
+                updateStatus.text = "Build ${Updater.installed(this@MainActivity)} · couldn't check (${it.message})"
+            }
+        }
+    }
+
+    /** Downloads the new build and hands it to Android, which asks you to confirm. */
+    private fun installUpdate() {
+        val u = update ?: return
+        if (!Updater.allowed(this)) {
+            updateStatus.text = "Allow Kana Cards to install updates, then come back and tap Install again."
+            startActivity(Updater.allowScreen(this))
+            return
+        }
+        updateStatus.text = "Downloading build ${u.code}…"
+        updateButton.isEnabled = false
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { Updater.install(this@MainActivity, u) } }
+            updateButton.isEnabled = true
+            r.onFailure { updateStatus.text = it.message ?: "The update didn't download. Try again." }
+        }
     }
 
     private fun allSpeech() = CardStore.decks(this).flatMap { d -> d.cards.map { it.speak } }.distinct()
@@ -144,6 +190,8 @@ class MainActivity : Activity() {
         statsText.text = Stats.summary(this)
         showClipStatus()
         if (Speaker.usesGoogle(this)) downloadClips()
+        Updater.listener = Updater.Listener { problem -> runOnUiThread { if (problem.isNotEmpty()) updateStatus.text = problem } }
+        checkUpdate()
         scope.launch {
             voiceStatus.text = when (Speaker.japaneseStatus(this@MainActivity)) {
                 null -> "The phone's voice engine didn't start. Try Open voice settings and pick Speech Services by Google."
