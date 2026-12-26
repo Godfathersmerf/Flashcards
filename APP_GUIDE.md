@@ -46,7 +46,7 @@ An app meets the standard when every **must** is true. Check the code and the pu
 - [ ] The app compares its own build number with a `version.json` in its release: when opened, about once a day in the background, and from a "Check for updates" button.
 - [ ] One tap downloads the new APK, checks its SHA-256 and passes it to Android to install.
 - [ ] The screen shows the installed build number and a plain message when something fails.
-- [ ] `version.json` can be opened without signing in.
+- [ ] The phone can read `version.json`: without signing in, or with a read-only key the owner pasted into the app (the [private option](#keeping-the-repository-private)).
 - [ ] The build number goes up on every build and matches the one in `version.json`.
 - [ ] Every release is signed with the same private key, and that key is not in the repository.
 - [ ] Only the main branch publishes where phones look.
@@ -169,14 +169,34 @@ The first version that has the updater must be installed by hand. Later ones com
 
 ### Where phones download from
 
-The phone reads the release without signing in, so **the release must be in a public repository**. Check it rather than trusting notes: open the `version.json` link with no credentials.
+The standard updater reads the release without signing in, so the release must be in a public repository. Check it rather than trusting notes: open the `version.json` link with no credentials.
 
 | Your repository | What to do |
 |---|---|
 | Public | Use its own releases. First make sure no key, password or personal data is in it, **including its history**. |
-| Private | Ask the owner to choose: make it public after that same check, or keep the code private and publish only the APK and `version.json` to a second, public repository. The second needs a GitHub token that can write to that repository, stored as an Actions secret. |
+| Private | Ask the owner to choose one: **(a)** keep it private and paste a read-only key into the app, described below; **(b)** make it public after that same check; **(c)** keep the code private and publish only the APK and `version.json` to a second, public repository, using a token that can write there, stored as an Actions secret. |
 
-Never put a GitHub token inside the app to read a private repository. Anyone with the APK can take it out.
+Never build a GitHub token into the app or commit one. Anyone with the APK can take it out.
+
+#### Keeping the repository private
+
+The owner makes a read-only GitHub key and pastes it into the app's Settings once. This suits an app only the owner uses. If other people install it, they would each need access to the repository, so choose (b) or (c) instead.
+
+**The key.** Put a button in Settings that opens GitHub's form with most of it filled in:
+
+`https://github.com/settings/personal-access-tokens/new?name=MyApp+updates&expires_in=366&contents=read`
+
+- The link can't choose the repository. Tell the owner to pick **Only select repositories** and then this one, and to check that Contents is read-only and nothing else is added. The key can read that repository's code as well as its releases.
+- `expires_in` is 1 to 366 days, or `none` ([GitHub's list](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)). When the key expires, updates stop. On a 401, say "Your update key has expired. Make a new one in Settings." GitHub answers 404 when the key can't see the repository, so say that too.
+- Keep the key in the app's private storage. Hide it once it is saved, offer a way to remove it, and leave it out of exports, logs and Android backup.
+
+**The updater.** `Updater.java` needs changes, because the ordinary download links don't accept the key:
+
+1. Get `https://api.github.com/repos/OWNER/REPO/releases/tags/TAG` with the header `Authorization: Bearer KEY`, and find `version.json` and the APK in `assets`.
+2. Get each asset's `url` with that header and `Accept: application/octet-stream`. GitHub answers with the file or [a redirect](https://docs.github.com/en/rest/releases/assets). Follow the redirect yourself, without the key, so that it isn't sent to another server.
+3. Keep the rest the same: the build number, the SHA-256, the signature and the tap to install.
+
+With no key saved, show "Add an update key in Settings" and don't treat it as an error. Another of the owner's apps reports using this approach. It isn't in the reference code here, so test it with a missing, a wrong and an expired key.
 
 ### Code to copy
 
@@ -353,7 +373,7 @@ versionName = "1.0." + (System.getenv("BUILD_NUMBER") ?: "0")
 
 ### Prove it works
 
-1. Open the published `version.json` link without signing in.
+1. Open the published `version.json` link without signing in. With the private option, fetch it the way the app does, using a read-only key.
 2. Download the APK it names. Its SHA-256 must match.
 3. Check in the build log that the certificate fingerprint is the same as in the last release.
 4. Check that `code` is higher than the build on the phone.
@@ -505,7 +525,7 @@ App:              name, and what it does in one line
 Status:           one of the four below
 Build on release: number and date
 Get it:           link to the release page
-Update feed:      link to version.json, opened without signing in: yes / no
+Update feed:      link to version.json, and how it is read: public / private with a pasted key / not readable
 Signing:          private key in a secret / public key / debug key / unknown
 Widget:           yes / no / doesn't suit this app, because ...
 Sharing:          level 0, 1 or 2, because ...
@@ -518,7 +538,7 @@ Tried on a phone: yes / no / unknown
 |---|---|---|
 | **Updates itself** | The updater is in a published build. Give the first build number that has it. | Opens the app and taps Install. |
 | **Install once by hand** | The updater is in the newest build but not in the one before. | Installs this build from the link. Later ones come through the app. |
-| **Not ready** | Something blocks it, such as a private repository, a missing secret or a lost key. | The one step you name. |
+| **Not ready** | Something blocks it, such as a private repository with no update key, a missing secret or a lost key. | The one step you name. |
 | **Not an APK** | It runs inside the Claude app or as a web page. | Nothing. |
 
 Only write "Updates itself" after you have done steps 1 to 4 under [Prove it works](#prove-it-works). Code on a branch doesn't count.
@@ -528,7 +548,7 @@ Only write "Updates itself" after you have done steps 1 to 4 under [Prove it wor
 | What happens | Why | What to do |
 |---|---|---|
 | Android refuses the update | It was signed with a different key | Compare certificate fingerprints. Don't uninstall. |
-| The app never finds an update | The build number isn't higher, the repository is private, or the build is still on a branch | Compare `code` with the installed build, and open the feed without signing in. |
+| The app never finds an update | The build number isn't higher, the repository is private and the app has no working key, or the build is still on a branch | Compare `code` with the installed build, and read the feed the way the app does. |
 | "GitHub answered 404" for a moment | The build is replacing the release | Try again after a minute. |
 | "The download was damaged" | `version.json` was written before signing, or belongs to another build | Write it after signing. |
 | Keys turn out to be public | The notes said the repository was private | Ask GitHub, not the notes. Deleting the file doesn't help, because it stays in the history. |
@@ -536,6 +556,7 @@ Only write "Updates itself" after you have done steps 1 to 4 under [Prove it wor
 | A small number is missing in a Capacitor plugin | `PluginCall.getLong()` ignores small numbers | Read it with `getData().optLong()`. |
 | The build fails with HTTP 429 | Maven Central limits downloads | Run it once more, and cache Gradle downloads on branches too. |
 | An edit to a README ships a new build | The workflow runs on every push | Ignore `**.md`, as in the workflow above. |
+| `git checkout app` fails with "could be both a local file and a tracking branch" | A folder and a branch have the same name | Use `git switch app`, which only looks at branches. |
 | Two builds publish over each other | They ran at the same time | Use a concurrency group. |
 
 ## Keeping this guide useful
