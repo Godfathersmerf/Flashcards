@@ -87,7 +87,11 @@ jobs:
           if [ -n "$ID" ]; then gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > old.zip && mkdir -p old && unzip -q old.zip -d old; fi
           ls -R old apks || true
       - name: Start Android
+        env:
+          # The tool that makes the phone and the one that starts it look in different places without this.
+          ANDROID_AVD_HOME: ${{ github.workspace }}/avd
         run: |
+          mkdir -p "$ANDROID_AVD_HOME"
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
@@ -95,7 +99,12 @@ jobs:
           yes | "$SDK/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
           echo no | "$SDK/avdmanager" create avd -n phone -k "$IMAGE" -d pixel_6 --force
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 > emulator.log 2>&1 &
-          timeout 400 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+          for i in $(seq 100); do
+            sleep 3
+            if ! pgrep -f 'qemu|emulator' > /dev/null; then echo "::error::The emulator stopped"; cat emulator.log; exit 1; fi
+            if [ "$(timeout 10 "$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2>/dev/null)" = 1 ]; then exit 0; fi
+          done
+          echo "::error::Android didn't start in time"; cat emulator.log; exit 1
       - name: Use the app
         run: python3 updater/test/try_it.py apks/AppUpdater.apk old/KanaCards.apk shots
       - name: Keep the pictures on this branch's test release
@@ -103,7 +112,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p shots && "$ANDROID_HOME/platform-tools/adb" logcat -d -t 3000 > shots/logcat.txt || true
+          mkdir -p shots && timeout 30 "$ANDROID_HOME/platform-tools/adb" logcat -d -t 3000 > shots/logcat.txt || true
           zip -qr screens.zip shots
           gh release delete app-updater-preview --yes --cleanup-tag || true
           gh release create app-updater-preview apks/AppUpdater.apk apks/version.json screens.zip --target "$GITHUB_SHA" --prerelease --title "App Updater (test build $BUILD_NUMBER)" --notes "A test build. No phone looks here for updates."
