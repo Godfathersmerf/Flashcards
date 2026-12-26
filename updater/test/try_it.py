@@ -23,6 +23,13 @@ def shot(name):
         f.write(subprocess.run([ADB, "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout)
 
 
+def give_up(why):
+    shot("failed")
+    print("Crashes:", adb("logcat", "-b", "crash", "-d", check=False)[-6000:])
+    print("Last on screen:", adb("shell", "dumpsys activity activities | grep -E 'ResumedActivity|appupdater' | head -20", check=False))
+    raise SystemExit(f"{why}. On screen: {[n.get('text') for n in nodes() if n.get('text')]}")
+
+
 def nodes():
     adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
     try:
@@ -50,8 +57,7 @@ def wait(pattern, seconds=90, **kw):
         if n is not None:
             return n
         time.sleep(1)
-    shot("failed")
-    raise SystemExit(f"Never saw {pattern!r} {kw}. On screen: {[n.get('text') for n in nodes() if n.get('text')]}")
+    give_up(f"Never saw {pattern!r} {kw}")
 
 
 def tap(pattern, **kw):
@@ -78,8 +84,7 @@ def wait_build(pkg, wrong, seconds=120):
             adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
             asked = True
         time.sleep(1)
-    shot("failed")
-    raise SystemExit(f"{pkg} is still build {build(pkg)}. On screen: {[n.get('text') for n in nodes() if n.get('text')]}")
+    give_up(f"{pkg} is still build {build(pkg)}")
 
 
 have_old = os.path.exists(old_kana)
@@ -94,7 +99,8 @@ if have_old:
 adb("install", updater)
 adb("shell", "pm", "grant", ME, "android.permission.POST_NOTIFICATIONS")
 adb("shell", "input", "keyevent", "HOME")
-adb("shell", "am", "start", "-n", f"{ME}/.MainActivity")
+time.sleep(3)
+print(adb("shell", "am", "start", "-n", f"{ME}/.MainActivity"))
 
 wait(r"update is ready|up to date|couldn't be checked")
 time.sleep(1)
