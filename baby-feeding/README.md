@@ -12,6 +12,8 @@ The page can't run while the app is closed, so the widget, the reminder and back
 
 From 370dp high the widget uses `baby_widget_big.xml`: the last feed and sleep as big timers, past feeds or the whole log (two weeks at most), and the last 7 days as charts. The list scrolls from Android 12.
 
+Any log entry can be edited, removed or added later. Entries never change once logged: an edit is the old one undone plus a new one, so phones with an older version stay in step.
+
 Background sync runs right after a widget tap and otherwise about every 15 minutes, which is the shortest Android allows for a regular job. It can take longer while the phone sleeps.
 
 ## How sharing works

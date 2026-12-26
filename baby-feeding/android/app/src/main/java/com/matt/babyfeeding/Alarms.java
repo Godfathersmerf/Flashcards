@@ -75,4 +75,10 @@ public class Alarms extends BroadcastReceiver {
         if (what != null) i.putExtra("open", what);
         return PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
+
+    /** Opens the log. Mutable, so a row of the widget's list can add which entry to show. Only used from Android 12. */
+    static PendingIntent openEntry(Context c) {
+        Intent i = new Intent(c, MainActivity.class).setAction("open.entry").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("open", "log");
+        return PendingIntent.getActivity(c, 0, i, (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : PendingIntent.FLAG_IMMUTABLE) | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
 }
