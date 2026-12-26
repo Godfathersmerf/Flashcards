@@ -60,7 +60,7 @@ public class WidgetTest {
     }
 
     private View draw(long now, int width, int height) {
-        return BabyWidget.build(c, now, width, height).apply(c, new FrameLayout(c));
+        return BabyWidget.build(c, now, width, height).apply(c, new android.appwidget.AppWidgetHostView(c)); // the list only fills inside a host view
     }
 
     private static String text(View v, int id) { return ((TextView) v.findViewById(id)).getText().toString(); }
