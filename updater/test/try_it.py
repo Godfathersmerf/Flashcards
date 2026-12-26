@@ -44,8 +44,8 @@ def find(pattern, clickable=False, after=None):
     for n in nodes():
         t = n.get("text") or ""
         if not seen:
-            seen = bool(re.search(after, t))
-        elif re.search(pattern, t) and n.get("enabled") == "true" and (not clickable or n.get("clickable") == "true"):
+            seen = bool(re.search(after, t, re.I))
+        elif re.search(pattern, t, re.I) and n.get("enabled") == "true" and (not clickable or n.get("clickable") == "true"):
             return n
     return None
 
