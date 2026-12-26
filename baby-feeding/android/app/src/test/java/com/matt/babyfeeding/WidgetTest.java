@@ -291,7 +291,7 @@ public class WidgetTest {
             for (int h : new int[] {0, 6, 9, 12, 16, 20}) db.log("fed", h == 9 ? "2.5 oz" : d % 2 == 0 ? "3 oz" : "4 oz", at(d, h, 5 + d));
         }
         save("big-none", at(20, 17, 0), 376, 620);
-        save("big-360", now, 340, 360);
+        save("big-370", now, 340, 370);
         RuntimeEnvironment.setQualifiers("+notnight");
         save("big-feeds", now, 376, 620);
         BabyWidget.act(c, BabyWidget.VIEW, "all", now);
@@ -300,6 +300,11 @@ public class WidgetTest {
         save("big-trends", now, 376, 620);
         BabyWidget.act(c, BabyWidget.FED, null, now);
         save("big-amounts", at(20, 14, 5) - 35 * Rules.MIN, 340, 470);
+        save("big-trends-370", now, 340, 370);
+        RuntimeEnvironment.setFontScale(1.3f);
+        save("big-trends-text", now, 376, 620);
+        BabyWidget.act(c, BabyWidget.VIEW, "all", now);
+        save("big-all-text", now, 376, 620);
     }
 
     private void save(String name, long now, int w, int h) throws Exception {

@@ -27,7 +27,7 @@ import java.util.Locale;
 public class BabyWidget extends AppWidgetProvider {
     static final String MADE = "MADE", FED = "FED", AMOUNT = "AMOUNT", BACK = "BACK", SLEEP = "SLEEP", UNDO = "UNDO", SYNC = "SYNC", RETIME = "RETIME", TIME = "TIME", VIEW = "VIEW";
     private static final long PICKER = Rules.MIN, CONFIRM = 10_000;
-    private static final int BIG = 360, MOST_ROWS = 120;
+    private static final int BIG = 370, MOST_ROWS = 120;
 
     static int[] ids(Context c) {
         return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, BabyWidget.class));
@@ -103,7 +103,7 @@ public class BabyWidget extends AppWidgetProvider {
         Entry made = Rules.last(log, "made");
         Rules.Food food = Rules.food(made, now);
         boolean fresh = food == Rules.Food.FRESH, none = food == Rules.Food.NONE;
-        boolean middle = heightDp == 0 || heightDp >= 180, count = heightDp == 0 || heightDp >= 200, tall = heightDp == 0 || heightDp >= 240, big = heightDp >= BIG;
+        boolean middle = heightDp == 0 || heightDp >= 180, count = heightDp == 0 || heightDp >= 200, tall = heightDp == 0 || heightDp >= 240, big = heightDp / large(c) >= BIG;
         RemoteViews v = new RemoteViews(c.getPackageName(), big ? R.layout.baby_widget_big : R.layout.baby_widget);
         v.setOnClickPendingIntent(R.id.root, Alarms.open(c, null));
 
@@ -188,6 +188,9 @@ public class BabyWidget extends AppWidgetProvider {
         return v;
     }
 
+    /** How much bigger the phone's text setting makes everything. */
+    private static float large(Context c) { return Math.max(1, c.getResources().getConfiguration().fontScale); }
+
     /** What only the large size has: past feeds, the whole log, or the last 7 days as charts. */
     private static void big(Context c, RemoteViews v, List<Entry> log, long now, ZoneId zone, int widthDp, int heightDp, boolean timer, Entry fed) {
         Db db = Db.get(c);
@@ -196,7 +199,10 @@ public class BabyWidget extends AppWidgetProvider {
         show(v, R.id.fed_amount, fed != null);
         if (fed != null) v.setTextViewText(R.id.fed_amount, fed.amount);
         show(v, R.id.fix, timer);
-        show(v, R.id.line, heightDp >= 440);
+        // The charts take more room than a list, which can shrink. Leave out other parts before the buttons get cut off.
+        float room = heightDp / large(c) - (trends ? 90 : 0);
+        show(v, R.id.line, room >= 450);
+        show(v, R.id.tiles, !trends || room >= 380);
         tab(c, v, R.id.v_feeds, "feeds", view);
         tab(c, v, R.id.v_all, "all", view);
         tab(c, v, R.id.v_trends, "trends", view);
