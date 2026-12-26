@@ -1,0 +1,138 @@
+"""Uses App Updater on a running emulator like a person would, with the real releases on GitHub.
+
+try_it.py <AppUpdater.apk> <an older KanaCards.apk> <folder for screenshots>
+"""
+import os, re, subprocess, sys, time
+import xml.etree.ElementTree as ET
+
+ADB = os.environ["ANDROID_HOME"] + "/platform-tools/adb"
+updater, old_kana, shots = sys.argv[1:]
+os.makedirs(shots, exist_ok=True)
+ME, KANA, BABY = "com.matt.appupdater", "com.matt.kanacards", "com.matt.babyfeeding"
+
+
+def adb(*a, check=True):
+    r = subprocess.run([ADB, *a], capture_output=True, text=True, timeout=180)
+    if check and r.returncode:
+        raise SystemExit(f"adb {a} failed: {r.stdout}{r.stderr}")
+    return r.stdout
+
+
+def shot(name):
+    with open(f"{shots}/{name}.png", "wb") as f:
+        f.write(subprocess.run([ADB, "exec-out", "screencap", "-p"], capture_output=True, timeout=60).stdout)
+
+
+def nodes():
+    adb("shell", "uiautomator", "dump", "/sdcard/ui.xml", check=False)
+    try:
+        return list(ET.fromstring(adb("shell", "cat", "/sdcard/ui.xml", check=False)).iter("node"))
+    except ET.ParseError:
+        return []
+
+
+def find(pattern, clickable=False, after=None):
+    """The first item whose text matches, optionally only below the one that matches `after`."""
+    seen = after is None
+    for n in nodes():
+        t = n.get("text") or ""
+        if not seen:
+            seen = bool(re.search(after, t))
+        elif re.search(pattern, t) and n.get("enabled") == "true" and (not clickable or n.get("clickable") == "true"):
+            return n
+    return None
+
+
+def wait(pattern, seconds=90, **kw):
+    end = time.time() + seconds
+    while time.time() < end:
+        n = find(pattern, **kw)
+        if n is not None:
+            return n
+        time.sleep(1)
+    shot("failed")
+    raise SystemExit(f"Never saw {pattern!r} {kw}. On screen: {[n.get('text') for n in nodes() if n.get('text')]}")
+
+
+def tap(pattern, **kw):
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", wait(pattern, clickable=True, **kw).get("bounds")))
+    adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+
+
+def build(pkg):
+    m = re.search(r"versionCode=(\d+)", adb("shell", "dumpsys", "package", pkg))
+    return int(m.group(1)) if m else None
+
+
+def wait_build(pkg, wrong, seconds=120):
+    """Confirms Android's question if it asks, until the build changes."""
+    end = time.time() + seconds
+    asked = False
+    while time.time() < end:
+        if build(pkg) not in (None, wrong):
+            return asked
+        n = find(r"^(Install|Update)$", clickable=True, after=r"Do you want to|Update this app|Install this app")
+        if n is not None:
+            shot(f"android-asks-{pkg.split('.')[-1]}")
+            x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+            adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+            asked = True
+        time.sleep(1)
+    shot("failed")
+    raise SystemExit(f"{pkg} is still build {build(pkg)}. On screen: {[n.get('text') for n in nodes() if n.get('text')]}")
+
+
+have_old = os.path.exists(old_kana)
+if have_old:
+    adb("install", old_kana)
+    print("Older Kana Cards on the phone: build", build(KANA))
+    # A file in the app's storage stands for the owner's data. It must still be there after the update.
+    adb("shell", "am", "start", "-n", f"{KANA}/.MainActivity")
+    time.sleep(6)
+    adb("root"); time.sleep(3); adb("wait-for-device")
+    adb("shell", f"echo mine > /data/data/{KANA}/files/keep.txt")
+adb("install", updater)
+adb("shell", "pm", "grant", ME, "android.permission.POST_NOTIFICATIONS")
+adb("shell", "input", "keyevent", "HOME")
+adb("shell", "am", "start", "-n", f"{ME}/.MainActivity")
+
+wait(r"update is ready|up to date|couldn't be checked")
+time.sleep(1)
+shot("1-list")
+print([n.get("text") for n in nodes() if n.get("text")])
+
+if have_old:
+    before = build(KANA)
+    tap(r"^Update$", after="^Kana Cards$")
+    wait("Allow installs first")
+    shot("2-allow")
+    tap("Open the setting")
+    time.sleep(3)
+    shot("3-android-setting")
+    tap_switch = next(n for n in nodes() if "switch" in (n.get("class") or "").lower())
+    x1, y1, x2, y2 = map(int, re.findall(r"\d+", tap_switch.get("bounds")))
+    adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
+    time.sleep(2)
+    adb("shell", "input", "keyevent", "BACK")
+    print("Android asked first:", wait_build(KANA, before))
+    print("Kana Cards went from build", before, "to", build(KANA))
+    assert adb("shell", "cat", f"/data/data/{KANA}/files/keep.txt").strip() == "mine", "The update lost data"
+    print("Its data is still there")
+else:
+    adb("shell", "appops", "set", ME, "REQUEST_INSTALL_PACKAGES", "allow")
+
+tap(r"^Install$", after="^Baby Feeding$")
+print("Android asked first:", wait_build(BABY, None))
+print("Baby Feeding installed: build", build(BABY))
+wait(r"up to date|couldn't be checked|to install|ready")
+time.sleep(2)
+shot("4-done")
+adb("shell", "cmd", "uimode", "night", "yes")
+time.sleep(4)
+shot("5-dark")
+adb("shell", "input", "swipe", "500", "1800", "500", "300")
+time.sleep(1)
+tap("Add an app from GitHub")
+wait("Repository, such as")
+shot("6-add")
+print("All good")

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "apps": [
+    {
+      "package": "com.matt.kanacards",
+      "name": "Kana Cards",
+      "about": "Japanese flash cards that speak, on your home screen",
+      "feed": "https://github.com/Godfathersmerf/Flashcards/releases/download/latest/version.json"
+    },
+    {
+      "package": "com.matt.babyfeeding",
+      "name": "Baby Feeding",
+      "about": "Shared feeding and sleep log",
+      "feed": "https://github.com/Godfathersmerf/Flashcards/releases/download/baby-feeding/version.json"
+    },
+    {
+      "package": "com.matt.appupdater",
+      "name": "App Updater",
+      "about": "This app",
+      "feed": "https://github.com/Godfathersmerf/Flashcards/releases/download/app-updater/version.json"
+    }
+  ]
+}
