@@ -234,7 +234,7 @@ public class BabyWidget extends AppWidgetProvider {
             RemoteViews.RemoteCollectionItems.Builder items = new RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(2);
             for (int i = 0; i < rows.size(); i++) items.addItem(i, rows.get(i));
             v.setRemoteAdapter(R.id.list, items.build());
-            v.setPendingIntentTemplate(R.id.list, Alarms.open(c, trends ? "trends" : "log"));
+            v.setPendingIntentTemplate(R.id.list, trends ? Alarms.open(c, "trends") : Alarms.openEntry(c));
         } else {
             v.removeAllViews(R.id.rows);
             for (int i = 0; i < Math.min(rows.size(), 20); i++) v.addView(R.id.rows, rows.get(i));
@@ -264,7 +264,7 @@ public class BabyWidget extends AppWidgetProvider {
         r.setTextViewText(R.id.e_what, Rules.label(e));
         r.setTextViewText(R.id.e_more, theirs ? gap.isEmpty() ? e.by : gap + " · " + e.by : gap);
         r.setTextViewText(R.id.e_time, Rules.clock(e.at, zone));
-        r.setOnClickFillInIntent(R.id.row, new Intent());
+        r.setOnClickFillInIntent(R.id.row, new Intent().putExtra("entry", e.id));
         return r;
     }
 

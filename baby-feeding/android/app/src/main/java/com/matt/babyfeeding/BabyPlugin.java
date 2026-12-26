@@ -23,7 +23,7 @@ import org.json.JSONObject;
 // PluginCall.getLong() ignores small numbers, so numbers are read from getData().
 public class BabyPlugin extends Plugin {
     private static volatile BabyPlugin open;
-    private String wanted;
+    private String wanted, entry;
     private volatile Updater.Update update;
 
     static void tell(String event) {
@@ -49,6 +49,7 @@ public class BabyPlugin extends Plugin {
     private void want(Intent i) {
         if (i == null || i.getStringExtra("open") == null) return;
         wanted = i.getStringExtra("open");
+        entry = i.getStringExtra("entry");
         i.removeExtra("open");
     }
 
@@ -98,8 +99,8 @@ public class BabyPlugin extends Plugin {
     /** What a tap on the widget asked the app to show. Answers once. */
     @PluginMethod
     public void launch(PluginCall call) {
-        call.resolve(new JSObject().put("open", wanted == null ? "" : wanted));
-        wanted = null;
+        call.resolve(new JSObject().put("open", wanted == null ? "" : wanted).put("entry", entry == null ? "" : entry));
+        wanted = entry = null;
     }
 
     @PluginMethod

@@ -93,6 +93,27 @@ ol li{display:list-item;min-height:0;padding:4px 0;font-weight:400;border:0}
 nav{display:flex;background:var(--box);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav button{flex:1;min-height:60px;color:var(--soft);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 nav button[aria-current=page]{color:var(--accent)}
+#log .top h2+span{font-size:13px;color:var(--soft);text-align:right}
+#log .top{min-height:32px}
+#log li{padding:0}
+#log li button{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 0;text-align:left;font-weight:600}
+#log li button:active{opacity:.7}
+.tabs{display:flex;gap:4px;margin-top:8px}
+.tabs button{flex:1;min-height:48px;border-radius:24px;font-size:14px;font-weight:600;color:var(--soft)}
+.tabs button[aria-pressed=true]{background:var(--track);color:var(--text)}
+#sheet{margin:auto auto 0;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border:0;border-radius:24px 24px 0 0;background:var(--box);color:var(--text);padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 20px)}
+#sheet::backdrop{background:rgba(0,0,0,.55)}
+#sheet h1{outline:0}
+#sheet input{color-scheme:dark}
+#sheet .chips button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+#sheet .chips button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#sheet .four{grid-template-columns:repeat(4,1fr)}
+#sheet .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#sheet #kinds{gap:8px}
+#sheet .warnline{border-color:var(--warn);color:var(--warn)}
+#sheet .field input{padding:0 14px}
+#entrymore{border-top:1px solid var(--track);margin-top:16px;padding-top:16px}
+#toast button{float:right;margin:-12px -10px -12px 8px;min-height:44px;padding:0 10px;font-weight:700;text-decoration:underline}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);margin:auto;max-width:488px;background:var(--accent);color:var(--on-accent);border-radius:16px;padding:14px 18px;font-weight:600}
 </style>
 </head>
@@ -161,6 +182,7 @@ nav button[aria-current=page]{color:var(--accent)}
     <div class="top"><h1>Log</h1>
       <div class="row" id="clearbox">
         <button class="pill small" id="b-clear">Clear</button>
+        <button class="pill small main" id="b-add">Add</button>
       </div>
       <div class="row" id="confirmbox" hidden>
         <button class="pill small" id="b-noclear">Cancel</button>
@@ -168,6 +190,7 @@ nav button[aria-current=page]{color:var(--accent)}
       </div>
     </div>
     <p id="clearnote" class="soft" hidden>This empties the list on this phone only. Totals and trends stay.</p>
+    <div class="tabs" id="filter"><button data-f="all">Everything</button><button data-f="fed">Feeds</button><button data-f="sleep">Sleep</button></div>
     <div id="log"></div>
   </section>
 
@@ -219,6 +242,33 @@ nav button[aria-current=page]{color:var(--accent)}
   <button data-tab="trends"><svg class="i"><use href="#i-trends"/></svg>Trends</button>
   <button data-tab="more"><svg class="i"><use href="#i-more"/></svg>Family</button>
 </nav>
+<dialog id="sheet" aria-labelledby="entrytitle">
+  <h1 id="entrytitle" tabindex="-1" autofocus></h1>
+  <p id="entryhint" class="soft"></p>
+  <form id="f-entry" autocomplete="off">
+    <div class="chips two" id="kinds" role="group" aria-label="What happened"></div>
+    <div id="amountbox">
+      <label class="field"><span>Amount</span><input id="e-amt" maxlength="16" enterkeyhint="done"></label>
+      <div class="chips" id="e-quick"></div>
+    </div>
+    <div class="two">
+      <label class="field"><span>Day</span><input type="date" id="e-day" required></label>
+      <label class="field"><span id="e-timename">Time</span><input type="time" id="e-time" required></label>
+      <label class="field" id="untilbox"><span>Woke up</span><input type="time" id="e-until"></label>
+    </div>
+    <div class="chips four" id="nudge"></div>
+    <p class="warn" id="e-err" role="alert" hidden></p>
+    <div class="two"><button class="pill" type="button" id="e-cancel">Cancel</button><button class="pill main" id="e-save">Save</button></div>
+  </form>
+  <div id="entrymore">
+    <div class="chips" style="margin-top:0">
+      <button id="e-above">Add above</button>
+      <button id="e-below">Add below</button>
+      <button class="warnline" id="e-del">Remove</button>
+      <button class="warnline" id="e-delnap" style="grid-column:1/-1">Remove whole nap</button>
+    </div>
+  </div>
+</dialog>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -288,10 +338,11 @@ const fromPhone = () => fetching = fetching.then(async () => {
   phoneSeq = r.seq;
 });
 async function openWanted() {
-  const what = (await tellPhone("launch"))?.open;
+  const { open: what, entry } = await tellPhone("launch") || {};
   if (what === "fed") { go("now"); fedForm(true); }
   if (what === "sleep") { go("now"); openTimes(true); }
   if (what === "log" || what === "trends") go(what);
+  if (what === "log" && entry) openEntry(entry);
   if (what === "update") { go("more"); await checkUpdate(true); $("updatebox").scrollIntoView(); }
 }
 
@@ -426,6 +477,142 @@ async function undo() {
   toast("Removed: " + label(e));
 }
 function changed() { reindex(); render(); }
+
+/* ---------- Editing the log ----------
+   An edit is the old entry undone plus a new one, see retime(). So taking an edit back
+   also makes new entries: an undone one can never return under its own id. */
+async function swap(gone, added, text) {
+  await commit([...gone.map(e => ({ ...e, del: 1, p: 1 })), ...added]);
+  toast(text, () => swap(added, gone.map(({ del, ...e }) => ({ ...e, id: newId(), p: 1 })), "Changed back"));
+}
+const fresh = (k, at, t, by = share?.name) => ({ id: newId(), at, k, p: 1, ...(k === "fed" ? { t } : {}), ...(by ? { by } : {}) });
+const isSleep = e => e.k === "slept" || e.k === "woke";
+const dur = ms => { const m = Math.round(ms / MIN), h = Math.floor(m / 60); return m < 1 ? "less than a minute" : m < 60 ? m + " min" : h + " h" + (m % 60 ? " " + m % 60 + " min" : ""); };
+/* "after 3 h 10 min": since the feed before, or how long the baby was asleep or awake. Mirrors gap() in Rules.java. */
+function gap(i) {
+  const e = live[i]; if (e.k === "made") return "";
+  const b = live.slice(i + 1, i + 400).find(x => e.k === "fed" ? x.k === "fed" : isSleep(x));
+  if (!b || Math.round((e.at - b.at) / MIN) >= 24 * 60 || (e.k !== "fed" && b.k === e.k)) return "";
+  return "after " + dur(e.at - b.at) + (e.k === "slept" ? " awake" : "");
+}
+/* The other end of a sleep, if it was logged. */
+function partner(e) {
+  if (!isSleep(e)) return null;
+  const s = live.filter(isSleep), i = s.findIndex(x => x.id === e.id), o = s[e.k === "slept" ? i - 1 : i + 1];
+  return o && o.k !== e.k ? o : null;
+}
+function odd(e) {
+  if (!isSleep(e)) return "";
+  const s = live.filter(isSleep), i = s.findIndex(x => x.id === e.id);
+  if (e.k === "slept") return s[i - 1]?.k === "slept" ? "No wake-up logged after this" : "";
+  return s[i + 1]?.k === "woke" ? "No “fell asleep” logged before this" : "";
+}
+
+const KINDNAME = { fed: "Feed", nap: "Nap", made: "Food made", slept: "Fell asleep", woke: "Woke up" };
+let ed = null;               // the open sheet: { e: entry being edited or null, k: chosen kind, at, until }
+function openEntry(id) {
+  const i = live.findIndex(e => e.id === id), e = live[i];
+  if (!e) return toast("That entry was changed or removed");
+  ed = { e, k: e.k, at: e.at };
+  const more = [gap(i), share && e.by ? "logged by " + e.by : ""].filter(Boolean).join(" · ");
+  sheet(label(e), `${weekday(e.at, Date.now())}${clock(e.at)}${more ? " · " + more : ""}`);
+}
+/* Suggests a time in the middle of the space the new entry should fill. */
+function openAdd(newer, older) {
+  const now = Date.now(), hi = newer ? newer.at : now, lo = older ? older.at : hi - HOUR;
+  const at = newer || older ? Math.round((lo + hi) / 2) : now, half = Math.min(15 * MIN, (hi - lo) / 3);
+  const name = t => weekday(t, now) + clock(t);
+  ed = { e: null, k: "fed", at, from: at - half, until: at + half };
+  sheet("Add an entry", newer && older ? `Between ${name(lo)} and ${name(hi)}. You can pick any time.` : older ? `After ${name(lo)}. You can pick any time.`
+    : newer ? `Before ${name(hi)}. You can pick any time.` : "For now, or any time before.");
+}
+function quickAmounts() {
+  const uses = new Map();
+  for (const e of live.filter(e => e.k === "fed").slice(0, 30)) { const a = parseAmt(e.t); if (a?.unit === set.unit) uses.set(a.n, (uses.get(a.n) || 0) + 1); }
+  const top = [...uses].sort((a, b) => b[1] - a[1]).slice(0, 3).map(u => u[0]);
+  for (const n of set.unit === "oz" ? [3, 4, 2] : [90, 120, 60]) if (top.length < 3 && !top.includes(n)) top.push(n);
+  return top.sort((a, b) => a - b).map(n => n + " " + set.unit);
+}
+function chipRow(host, names, pick) {
+  $(host).textContent = "";
+  for (const [value, html] of names) {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.v = value; b.innerHTML = html;
+    b.onclick = () => pick(value); $(host).append(b);
+  }
+}
+function sheet(title, hint) {
+  $("entrytitle").textContent = title; $("entryhint").textContent = hint;
+  $("e-err").hidden = true;
+  $("e-amt").value = ed.e?.t || ""; $("e-amt").placeholder = "3 " + set.unit;
+  chipRow("kinds", Object.entries(KINDNAME).filter(([k]) => !ed.e || k !== "nap").map(([k, n]) => [k, icon(k === "nap" ? "slept" : k) + n]), pickKind);
+  chipRow("e-quick", quickAmounts().map(t => [t, t]), t => { $("e-amt").value = t; });
+  chipRow("nudge", [-15, -5, 5, 15].map(m => [m, (m < 0 ? "−" : "+") + Math.abs(m) + " min"]), m => {
+    const t = readTime(); if (t) fillTime(Math.min(Date.now(), t + m * MIN));
+  });
+  $("entrymore").hidden = !ed.e;
+  if (ed.e) {
+    $("e-del").textContent = "Remove"; ed.sure = false;
+    $("e-delnap").hidden = !partner(ed.e);
+  }
+  pickKind(ed.k);
+  if (!$("sheet").open) { $("sheet").showModal(); history.pushState({ sheet: 1 }, ""); }
+  $("sheet").scrollTop = 0;
+}
+/* Fields only hold minutes. ed.shown remembers what was filled in, so an untouched time keeps its seconds. */
+function fillTime(at) { ed.at = at; $("e-day").value = ymd(at); $("e-time").value = hm(at); ed.shown = ymd(at) + hm(at); }
+function readTime() {
+  const d = $("e-day").value, t = $("e-time").value;
+  if (!d || !t) return null;
+  return d + t === ed.shown ? ed.at : new Date(d + "T" + t).getTime();
+}
+function pickKind(k) {
+  const nap = k === "nap", was = ed.k === "nap";
+  ed.k = k; $("e-err").hidden = true;
+  for (const b of $("kinds").children) b.setAttribute("aria-pressed", b.dataset.v === k);
+  $("amountbox").hidden = k !== "fed";
+  $("untilbox").hidden = !nap; $("nudge").hidden = nap;
+  $("e-timename").textContent = nap ? "Fell asleep" : "Time";
+  if (nap !== was || !ed.shown) fillTime(nap ? ed.from : ed.at0 ??= ed.at);
+  if (nap && !was) { $("e-until").value = hm(ed.until); ed.untilShown = hm(ed.until); }
+}
+function closeSheet() { if ($("sheet").open) { $("sheet").close(); ed = null; if (history.state?.sheet) history.back(); } }
+const oops = text => { $("e-err").textContent = text; $("e-err").hidden = false; $("e-err").scrollIntoView({ block: "nearest" }); };
+/* False if the other phone changed the entry while the sheet was open. */
+const still = e => live.some(x => x.id === e.id) || (closeSheet(), toast("That entry was already changed or removed"), false);
+async function saveEntry() {
+  const now = Date.now(), at = readTime(), e = ed.e, k = ed.k;
+  if (!at) return oops("Pick a day and a time.");
+  if (at > now) return oops("That time hasn't happened yet.");
+  const t = withUnit($("e-amt").value);
+  if (k === "fed" && !t) return oops("Type how much was eaten.");
+  if (e && !still(e)) return;
+  let added;
+  if (k === "nap") {
+    if (!$("e-until").value) return oops("Pick when the baby woke up.");
+    let to = $("e-until").value === ed.untilShown && at === ed.from ? ed.until : new Date($("e-day").value + "T" + $("e-until").value).getTime();
+    if (to < at) to = addDays(to, 1);        // woke up after midnight
+    if (to > now) return oops("The baby can't have woken up later than now. To log a sleep that is still going, pick “Fell asleep”.");
+    if (to - at < MIN) return oops("A nap needs at least a minute between the two times.");
+    const { done, open } = sleeps(), hit = [...done, ...(open === null ? [] : [[open, now]])].find(([a, b]) => a < to && b > at);
+    if (hit) return oops(`That overlaps a sleep already in the log, from ${weekday(hit[0], now)}${clock(hit[0])} to ${hit[1] === now ? "now" : clock(hit[1])}.`);
+    added = [fresh("slept", at), fresh("woke", to)];
+  } else {
+    if (e && at === e.at && k === e.k && (k !== "fed" || t === e.t)) return closeSheet();
+    added = [fresh(k, at, t, e ? e.by : undefined)];
+  }
+  closeSheet();
+  await swap(e ? [e] : [], added, (e ? "Saved: " : "Added: ") + (k === "nap" ? `Nap, ${dur(added[1].at - at)}` : `${label(added[0])}, ${weekday(at, now)}${clock(at)}`)
+    + (at <= set.cleared ? ". It is from before you cleared the list, so it only shows in the totals." : ""));
+}
+async function removeEntry(both) {
+  const e = ed.e, list = both ? [e, partner(e)].filter(Boolean) : [e];
+  if (!still(e)) return;
+  if (share && !ed.sure && list.some(x => x.by && x.by !== share.name)) {
+    ed.sure = true; $(both ? "e-delnap" : "e-del").textContent = "Remove for everyone?"; return;
+  }
+  closeSheet();
+  await swap(list, [], both ? "Removed the nap" : "Removed: " + label(e));
+}
 
 /* ---------- Sync ----------
    Entries are encrypted on the phone, then stored in the family's own Firebase
@@ -590,7 +777,11 @@ async function checkNote(ask) {
 
 /* ---------- Drawing ---------- */
 let tab = "now", toastTimer, lastTick = "";
-function toast(s) { const t = $("toast"); t.textContent = s; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 4000); }
+function toast(s, back) {
+  const t = $("toast"); t.textContent = s; t.hidden = false;
+  if (back) { const b = document.createElement("button"); b.textContent = "Undo"; b.onclick = () => { t.hidden = true; back(); }; t.prepend(b); }
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, back ? 8000 : 4000);
+}
 const icon = n => `<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
@@ -651,16 +842,25 @@ function drawStrip(now) {
     s += `<circle cx="${x(e.at)}%" cy="14" r="6" fill="var(--accent)" stroke="var(--box)" stroke-width="2"/>`;
   $("strip").innerHTML = s;
 }
-let logShown = 200;
+let logShown = 200, filter = "all";
 function renderLog() {
-  const rows = live.filter(e => e.at > set.cleared), today = sod(Date.now());
-  $("b-clear").disabled = !rows.length;
-  $("log").innerHTML = !rows.length ? `<p class="empty">Nothing in the list. New entries show up here.</p>` :
-    `<div class="box"><ul>` + rows.slice(0, logShown).map(e => {
-      const old = today - sod(e.at), wd = old <= 0 ? "" : new Date(e.at).toLocaleDateString("en-US", old < 6.5 * 24 * HOUR ? { weekday: "short" } : { weekday: "short", month: "short", day: "numeric" }) + " ";
-      return `<li>${icon(e.k)}<div>${esc(label(e))}${share && e.by ? `<small>${esc(e.by)}</small>` : ""}</div><time>${wd}${clock(e.at)}</time></li>`;
-    }).join("") + `</ul></div>` + (rows.length > logShown ? `<button class="pill small" id="b-older" style="margin-top:12px">Show older</button>` : "");
-  if ($("b-older")) $("b-older").onclick = () => { logShown += 500; renderLog(); };
+  const now = Date.now(), days = summarize(), groups = new Map();
+  let n = 0, more = false;
+  $("b-clear").disabled = !undoable();
+  for (const b of $("filter").children) b.setAttribute("aria-pressed", b.dataset.f === filter);
+  for (let i = 0; i < live.length && live[i].at > set.cleared; i++) {
+    const e = live[i], day = sod(e.at);
+    if (filter === "fed" ? e.k !== "fed" : filter === "sleep" && !isSleep(e)) continue;
+    if (n++ >= logShown) { more = true; break; }
+    const soft = [gap(i), share && e.by].filter(Boolean).join(" · "), bad = odd(e);
+    if (!groups.has(day)) groups.set(day, []);
+    groups.get(day).push(`<li><button data-id="${esc(e.id)}">${icon(e.k)}<div>${esc(label(e))}${soft ? `<small>${esc(soft)}</small>` : ""}${bad ? `<small class="warn">${bad}</small>` : ""}</div><time>${clock(e.at)}</time></button></li>`);
+  }
+  const name = d => d === sod(now) ? "Today" : d === addDays(sod(now), -1) ? "Yesterday" : new Date(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  $("log").innerHTML = [...groups].map(([d, rows]) => `<div class="box"><div class="top"><h2>${name(d)}</h2><span>${daySummary(days.get(d))}${asleepLong(days.get(d)) ? " sleep" : ""}</span></div><ul>${rows.join("")}</ul></div>`).join("")
+    || `<p class="empty">Nothing in the list. New entries show up here.</p>`;
+  if (n) $("log").insertAdjacentHTML("afterbegin", `<p class="soft" style="margin-top:12px;font-size:13px">Tap an entry to change it, remove it, or add one next to it.</p>`);
+  if (more) { $("log").insertAdjacentHTML("beforeend", `<button class="pill small" id="b-older" style="margin-top:12px">Show older</button>`); $("b-older").onclick = () => { logShown += 500; renderLog(); }; }
 }
 
 function buckets(days, span, value) {
@@ -697,10 +897,11 @@ function chart(host, title, bars, unit, digits) {
   };
   host.append(box);
 }
+const asleepLong = d => num(d.sleep / 60) !== "0";     // a tap by mistake is not a sleep worth listing
 function daySummary(d) {
   const p = [d.feeds + (d.feeds === 1 ? " feed" : " feeds")];
   if (d.amounts) p.push(fmtMl(d.ml));
-  if (d.sleep) p.push(num(d.sleep / 60) + " h");
+  if (asleepLong(d)) p.push(num(d.sleep / 60) + " h");
   return p.join(" · ");
 }
 function renderTrends() {
@@ -895,6 +1096,7 @@ async function restore(text) {
 
 /* ---------- Buttons ---------- */
 function go(t) {
+  closeSheet();
   tab = t;
   for (const s of ["now", "log", "trends", "more"]) $("s-" + s).hidden = s !== t;
   for (const b of $("nav").children) b.dataset.tab === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
@@ -923,6 +1125,17 @@ $("f-time").onsubmit = async ev => {
   $("timeerr").hidden = false;
 };
 $("b-undo").onclick = guard(undo);
+$("log").onclick = ev => { const b = ev.target.closest("button[data-id]"); if (b) openEntry(b.dataset.id); };
+$("filter").onclick = ev => { if (ev.target.dataset.f) { filter = ev.target.dataset.f; renderLog(); } };
+$("b-add").onclick = () => openAdd(null, null);
+$("e-above").onclick = () => { const i = live.findIndex(e => e.id === ed.e.id); if (still(ed.e)) openAdd(live[i - 1], live[i]); };
+$("e-below").onclick = () => { const i = live.findIndex(e => e.id === ed.e.id); if (still(ed.e)) openAdd(live[i], live[i + 1]); };
+{ const save = guard(saveEntry), del = guard(() => removeEntry(false)), delNap = guard(() => removeEntry(true));
+  $("f-entry").onsubmit = ev => { ev.preventDefault(); save(); }; $("e-del").onclick = del; $("e-delnap").onclick = delNap; }
+$("e-cancel").onclick = closeSheet;
+$("sheet").oncancel = ev => { ev.preventDefault(); closeSheet(); };
+$("sheet").onclick = ev => { if (ev.target === $("sheet") && ev.offsetY < 0) closeSheet(); };   // the dimmed part above
+addEventListener("popstate", () => { if ($("sheet").open) { $("sheet").close(); ed = null; } });   // Android's back button
 $("b-update").onclick = $("updateline").onclick = guard(updateTap);
 $("syncline").onclick = () => go("more");
 $("b-clear").onclick = () => confirmClear(true);

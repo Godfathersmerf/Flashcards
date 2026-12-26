@@ -108,7 +108,7 @@ final class Rules {
         String line(String unit) {
             String s = feeds + (feeds == 1 ? " feed" : " feeds");
             if (ml > 0) s += " · " + amount(ml, unit) + " " + unit;
-            return slept > 0 ? s + " · " + hours(slept) + " h sleep" : s;
+            return !hours(slept).equals("0") ? s + " · " + hours(slept) + " h sleep" : s;
         }
     }
 
@@ -158,7 +158,7 @@ final class Rules {
             if (b.kind.equals("made") || b.kind.equals("fed") != fed) continue;
             long min = Math.round((e.at - b.at) / (double) MIN);
             if (min >= 24 * 60 || (!fed && b.kind.equals(e.kind))) return "";
-            String t = min < 60 ? min + " min" : min / 60 + " h" + (min % 60 == 0 ? "" : " " + min % 60 + " min");
+            String t = min < 1 ? "less than a minute" : min < 60 ? min + " min" : min / 60 + " h" + (min % 60 == 0 ? "" : " " + min % 60 + " min");
             return "after " + t + (e.kind.equals("slept") ? " awake" : "");
         }
         return "";
