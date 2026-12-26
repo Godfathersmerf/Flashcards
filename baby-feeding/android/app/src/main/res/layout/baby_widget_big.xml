@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget from 370dp high. It uses the ids of baby_widget.xml, so BabyWidget fills in both the same way. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/w_box" android:orientation="vertical"
+    android:paddingHorizontal="14dp" android:paddingVertical="12dp">
+
+    <RelativeLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <ImageView android:id="@+id/sync" android:layout_width="48dp" android:layout_height="48dp" android:layout_alignParentEnd="true"
+            android:layout_marginEnd="-6dp" android:padding="13dp" android:src="@drawable/w_sync" android:contentDescription="Sync now" />
+        <TextView android:id="@+id/made" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_toStartOf="@id/sync"
+            android:layout_marginStart="2dp" android:maxLines="1" android:ellipsize="end" android:textColor="@color/soft" android:textSize="15sp" />
+        <Chronometer android:id="@+id/count" style="@style/WidgetHero" android:layout_below="@id/made" android:layout_marginStart="2dp" android:textSize="44sp" />
+        <TextView android:id="@+id/hero" style="@style/WidgetHero" android:layout_below="@id/made" android:layout_marginStart="2dp" android:textSize="40sp" />
+    </RelativeLayout>
+    <ImageView android:id="@+id/lane" android:layout_width="match_parent" android:layout_height="12dp" android:layout_marginTop="6dp" android:scaleType="fitXY" android:importantForAccessibility="no" />
+
+    <LinearLayout android:id="@+id/tiles" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="horizontal" android:baselineAligned="false">
+        <LinearLayout style="@style/BigTile" android:layout_marginEnd="8dp">
+            <TextView android:id="@+id/fed" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/soft" android:textSize="13sp" android:maxLines="2" android:ellipsize="end" />
+            <Chronometer android:id="@+id/fed_timer" style="@style/BigTimer" />
+            <TextView android:id="@+id/fed_amount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/soft" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/day" style="@style/BigTile">
+            <TextView android:id="@+id/state" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/soft" android:textSize="13sp" android:maxLines="2" android:ellipsize="end" />
+            <Chronometer android:id="@+id/timer" style="@style/BigTimer" />
+            <TextView android:id="@+id/fix" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/soft" android:textSize="13sp" android:maxLines="1" android:text="Tap to fix the time" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/line" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:orientation="vertical">
+        <ImageView android:id="@+id/strip" android:layout_width="match_parent" android:layout_height="18dp" android:scaleType="fitXY" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView style="@style/BigAxis" android:text="12 AM" />
+            <TextView style="@style/BigAxis" android:gravity="center_horizontal" android:text="Noon" />
+            <TextView style="@style/BigAxis" android:gravity="end" android:text="12 AM" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginTop="6dp" android:orientation="horizontal" android:baselineAligned="false">
+        <TextView android:id="@+id/v_feeds" style="@style/BigTab" android:text="Feeds" />
+        <TextView android:id="@+id/v_all" style="@style/BigTab" android:text="Everything" />
+        <TextView android:id="@+id/v_trends" style="@style/BigTab" android:text="7 days" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/trends" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal" android:baselineAligned="false" android:visibility="gone">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginEnd="12dp" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/eaten_title" style="@style/BigTitle" />
+            <ImageView android:id="@+id/eaten" android:layout_width="match_parent" android:layout_height="84dp" android:importantForAccessibility="no" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/slept_title" style="@style/BigTitle" />
+            <ImageView android:id="@+id/slept" android:layout_width="match_parent" android:layout_height="84dp" android:importantForAccessibility="no" />
+        </LinearLayout>
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_marginTop="4dp" android:layout_weight="1">
+        <!-- Scrolls from Android 12. Older versions get as many rows as fit. -->
+        <ListView android:id="@+id/list" android:layout_width="match_parent" android:layout_height="match_parent" android:divider="@null" android:dividerHeight="0dp" />
+        <LinearLayout android:id="@+id/rows" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:visibility="gone" />
+        <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textColor="@color/soft" android:textSize="15sp" />
+    </FrameLayout>
+
+    <LinearLayout android:id="@+id/actions" style="@style/BigRow">
+        <LinearLayout android:id="@+id/b_made" style="@style/WidgetButton">
+            <ImageView android:id="@+id/i_made" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/w_made" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/t_made" style="@style/BigButtonText" android:text="Made" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/b_fed" style="@style/WidgetButton">
+            <ImageView android:id="@+id/i_fed" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/w_fed" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/t_fed" style="@style/BigButtonText" android:text="Fed" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/b_sleep" style="@style/WidgetButton">
+            <ImageView android:id="@+id/i_sleep" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/w_moon" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/t_sleep" style="@style/BigButtonText" android:text="Sleep" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/b_undo" style="@style/WidgetButton">
+            <ImageView android:id="@+id/i_undo" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/w_undo" android:importantForAccessibility="no" />
+            <TextView android:id="@+id/t_undo" style="@style/BigButtonText" android:text="Undo" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/amounts" style="@style/BigRow" android:visibility="gone">
+        <TextView android:id="@+id/q0" style="@style/BigAmount" android:text="2 oz" />
+        <TextView android:id="@+id/q1" style="@style/BigAmount" android:text="3 oz" />
+        <TextView android:id="@+id/q2" style="@style/BigAmount" android:text="4 oz" />
+        <TextView android:id="@+id/q_other" style="@style/BigAmount" android:text="Other" />
+        <TextView android:id="@+id/q_back" style="@style/BigAmount" android:background="@null" android:text="✕" android:contentDescription="Cancel" />
+    </LinearLayout>
+</LinearLayout>
