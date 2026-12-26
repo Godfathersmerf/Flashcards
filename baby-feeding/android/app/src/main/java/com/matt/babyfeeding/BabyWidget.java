@@ -95,7 +95,7 @@ public class BabyWidget extends AppWidgetProvider {
         Entry made = Rules.last(log, "made");
         Rules.Food food = Rules.food(made, now);
         boolean fresh = food == Rules.Food.FRESH, none = food == Rules.Food.NONE;
-        boolean middle = heightDp == 0 || heightDp >= 190, tall = heightDp == 0 || heightDp >= 225;
+        boolean middle = heightDp == 0 || heightDp >= 180, count = heightDp == 0 || heightDp >= 200, tall = heightDp == 0 || heightDp >= 240;
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.baby_widget);
         v.setOnClickPendingIntent(R.id.root, Alarms.open(c, null));
 
@@ -105,6 +105,8 @@ public class BabyWidget extends AppWidgetProvider {
         // The small size has one timer. It goes to the sleep when there is no food to watch.
         boolean napOnTop = none && !middle && asleep;
         if (napOnTop) v.setTextViewText(R.id.made, "Asleep since " + Rules.clock(nap.at, zone));
+        Entry fed = Rules.last(log, "fed");
+        if (none && !middle && !asleep && fed != null) v.setTextViewText(R.id.made, Rules.fedLine(fed, now, zone));
         show(v, R.id.count, fresh || napOnTop);
         show(v, R.id.hero, !fresh && !napOnTop);
         if (fresh) {
@@ -124,7 +126,12 @@ public class BabyWidget extends AppWidgetProvider {
         show(v, R.id.lane, middle && !none);
         if (middle && !none) v.setImageViewBitmap(R.id.lane, lane(c, made, now));
         show(v, R.id.day, middle);
+        show(v, R.id.today, count);
         show(v, R.id.strip, tall);
+        v.setTextViewText(R.id.fed, Rules.fedLine(fed, now, zone));
+        boolean sinceFed = fed != null && now - fed.at < 24 * Rules.HOUR;
+        show(v, R.id.fed_timer, sinceFed);
+        v.setChronometer(R.id.fed_timer, sinceFed ? SystemClock.elapsedRealtime() - (now - fed.at) : 0, null, sinceFed);
         v.setTextViewText(R.id.today, Rules.today(log, now, zone));
         Entry undo = db.undoable();
         boolean confirm = undo != null && undo.id.equals(db.state().getString("undo", null)) && now < db.state().getLong("undoUntil", 0);

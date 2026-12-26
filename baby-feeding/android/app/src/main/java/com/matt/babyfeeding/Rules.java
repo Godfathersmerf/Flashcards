@@ -86,11 +86,19 @@ final class Rules {
         return n.toPlainString();
     }
 
+    /** "Fed at 9:20 AM · 3 oz", with the weekday if it was not today. */
+    static String fedLine(Entry fed, long now, ZoneId zone) {
+        return fed == null ? "No feeds logged yet" : "Fed at " + weekday(fed.at, now, zone) + clock(fed.at, zone) + " · " + fed.amount;
+    }
+
+    private static String weekday(long at, long now, ZoneId zone) {
+        return day(at, zone).equals(day(now, zone)) ? "" : DateTimeFormatter.ofPattern("EEE ", Locale.US).format(Instant.ofEpochMilli(at).atZone(zone));
+    }
+
     static String sleepLine(List<Entry> log, long now, ZoneId zone) {
         Entry e = last(log, "slept", "woke");
         if (e == null) return "No sleep logged yet";
-        String day = day(e.at, zone).equals(day(now, zone)) ? "" : DateTimeFormatter.ofPattern("EEE ", Locale.US).format(Instant.ofEpochMilli(e.at).atZone(zone));
-        return (asleep(log) ? "Asleep since " : "Awake since ") + day + clock(e.at, zone);
+        return (asleep(log) ? "Asleep since " : "Awake since ") + weekday(e.at, now, zone) + clock(e.at, zone);
     }
 
     /** A suggested time for the last sleep or wake. */

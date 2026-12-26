@@ -46,6 +46,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 #hero small{font-size:20px;font-weight:600;align-self:flex-end;padding-bottom:5px}
 #exact{color-scheme:dark}
 #timer{white-space:nowrap;font-size:28px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+#fedat{font-size:22px;font-weight:700;line-height:1.3}
 #times{border-top:1px solid var(--track);margin-top:12px;padding-top:12px}
 .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
 .chips button{min-height:48px;border-radius:24px;border:2px solid var(--accent);font-size:14px;font-weight:600;padding:0 6px}
@@ -135,6 +136,8 @@ nav button[aria-current=page]{color:var(--accent)}
       </div>
     </div>
     <div class="box">
+      <div id="fedat"></div>
+      <p id="fedago" class="soft" style="margin:0 0 12px"></p>
       <h2 id="today"></h2>
       <svg id="strip" role="img" aria-label="Feeds and sleep today, midnight to midnight"></svg>
       <div class="ends" aria-hidden="true"><span>12 AM</span><span>Noon</span><span>12 AM</span></div>
@@ -354,6 +357,8 @@ function label(e) {
   return { made: "Food made", fed: "Ate " + e.t, slept: "Fell asleep", woke: "Woke up" }[e.k];
 }
 
+const weekday = (t, now) => sod(t) === sod(now) ? "" : new Date(t).toLocaleDateString("en-US", { weekday: "short" }) + " ";
+const ago = ms => { const m = Math.max(0, Math.floor(ms / MIN)), h = Math.floor(m / 60); return m < 1 ? "just now" : (h ? h + " h " : "") + (m % 60 || !h ? m % 60 + " min " : "") + "ago"; };
 const span = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return `${Math.floor(s / 3600)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`; };
 /* Suggested times for the last sleep or wake. Just after it was logged they count back from now,
    later on they move the logged time. Never before the sleep or wake ahead of it, and never in the future. */
@@ -621,9 +626,13 @@ function renderNow() {
   lastTick = stamp;
   const sl = lastSleep();
   $("today").textContent = todayLine(now);
+  const fed = live.find(e => e.k === "fed");
+  $("fedat").textContent = fed ? `Fed at ${weekday(fed.at, now)}${clock(fed.at)}` : "";
+  $("fedago").textContent = fed ? `${fed.t} · ${ago(now - fed.at)}` : "";
+  $("fedat").hidden = $("fedago").hidden = !fed;
   $("sleepbox").hidden = !sl;
   if (!sl) timing = false;
-  $("state").textContent = sl ? `${asleep() ? "Asleep" : "Awake"} since ${sod(sl.at) === sod(now) ? "" : new Date(sl.at).toLocaleDateString("en-US", { weekday: "short" }) + " "}${clock(sl.at)}` : "";
+  $("state").textContent = sl ? `${asleep() ? "Asleep" : "Awake"} since ${weekday(sl.at, now)}${clock(sl.at)}` : "";
   drawTimes(now);
   $("b-sleep").innerHTML = asleep() ? icon("woke") + "Wake" : icon("slept") + "Sleep";
   $("b-undo").disabled = !undoable();

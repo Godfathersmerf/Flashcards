@@ -84,6 +84,10 @@ public class WidgetTest {
         View v = draw(at(20, 9, 0), 300);
         assertFalse(shown(v, R.id.amounts));
         assertEquals("2 feeds today · 5.5 oz", text(v, R.id.today));
+        assertEquals("Fed at 9:00 AM · 2.5 oz", text(draw(at(20, 10, 30), 300), R.id.fed));
+        assertEquals("1:30:00", text(draw(at(20, 10, 30), 300), R.id.fed_timer));
+        assertEquals("small widget shows it too", "Fed at 9:00 AM · 2.5 oz", text(draw(at(20, 10, 30), 120), R.id.made));
+        assertEquals("Fed at Sun 9:00 AM · 2.5 oz", text(draw(at(21, 1, 0), 300), R.id.fed));
         db.log("fed", "90 ml", at(20, 10, 0));
         assertEquals("3 feeds today", text(draw(at(20, 10, 0), 300), R.id.today));
         assertEquals(Arrays.asList("2.5 oz", "3 oz", "4 oz"), Rules.quickAmounts(db.recent(at(20, 10, 0)), "oz"));
@@ -221,9 +225,11 @@ public class WidgetTest {
         for (int h : new int[] {0, 6, 9, 12}) db.log("fed", h == 9 ? "2.5 oz" : "3 oz", at(20, h, 20));
         db.log("made", null, at(20, 13, 5));
         long now = at(20, 13, 30);
-        save("fresh", now, 340, 225);
-        save("middle", now, 340, 190);
+        save("fresh", now, 340, 240);
+        save("middle", now, 340, 180);
+        save("count", now, 340, 200);
         save("small", now, 260, 120);
+        save("smallfed", at(20, 17, 0), 260, 120);
         save("expired", at(20, 14, 20), 340, 250);
         BabyWidget.act(c, BabyWidget.FED, null, now);
         save("amounts", now, 340, 250);
