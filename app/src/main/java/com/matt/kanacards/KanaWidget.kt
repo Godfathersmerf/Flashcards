@@ -49,7 +49,6 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import java.time.format.TextStyle as DayStyle
 import java.util.Locale
-import kotlin.random.Random
 
 // The same olive and lime look as the Claude Kana widget.
 private val Ground = ColorProvider(Color(0xFF4C5A16))
@@ -72,14 +71,29 @@ private val SpeakParam = ActionParameters.Key<String>("speak")
 private val SpeakDeckParam = ActionParameters.Key<String>("speakDeck")
 private val SpeakFrontParam = ActionParameters.Key<String>("speakFront")
 
-/** The order still to go through in a deck: card numbers, front of the line first. */
-private fun queueOf(p: Preferences, d: Int, size: Int): MutableList<Int> {
-    val saved = p[queueKey(d)] ?: return (0 until size).shuffled(Random(7919 * (d + 1))).toMutableList()
-    if (saved.isEmpty()) return mutableListOf()
-    return saved.split(",").mapNotNull { it.toIntOrNull() }.filter { it in 0 until size }.toMutableList()
+private fun dayKey(d: Int) = stringPreferencesKey("day$d")
+
+private fun parseQueue(saved: String, size: Int) =
+    if (saved.isEmpty()) mutableListOf() else saved.split(",").mapNotNull { it.toIntOrNull() }.filter { it in 0 until size }.toMutableList()
+
+/**
+ * Today's cards still to go in a deck, front of the line first: the reviews due today and up to 10 new
+ * cards (see Srs). A queue saved earlier today is kept, so Again keeps its place.
+ */
+private fun queueOf(context: Context, p: Preferences, d: Int, deck: Deck): MutableList<Int> {
+    val saved = p[queueKey(d)]
+    if (saved != null && p[dayKey(d)] == Stats.today().toString()) return parseQueue(saved, deck.cards.size)
+    // A widget from before reviews existed: the cards it had already taken out count as learned.
+    if (saved != null && p[dayKey(d)] == null) {
+        val left = parseQueue(saved, deck.cards.size).toSet()
+        Srs.seedLearned(context, deck, deck.cards.indices.filter { it !in left })
+    }
+    return Srs.todaysQueue(context, deck, d)
 }
 
-private fun MutablePreferences.setQueue(d: Int, q: List<Int>) { this[queueKey(d)] = q.joinToString(",") }
+private fun MutablePreferences.setQueue(d: Int, q: List<Int>) {
+    this[queueKey(d)] = q.joinToString(","); this[dayKey(d)] = Stats.today().toString()
+}
 
 class KanaWidget : GlanceAppWidget() {
     override val sizeMode = SizeMode.Exact
@@ -93,13 +107,14 @@ class KanaWidget : GlanceAppWidget() {
     @Composable
     private fun Content(decks: List<Deck>) {
         val p = currentState<Preferences>()
+        val context = LocalContext.current
         val size = LocalSize.current
         val d = (p[DeckKey] ?: 0).coerceIn(0, decks.size - 1)
         val deck = decks[d]
-        val q = queueOf(p, d, deck.cards.size)
+        val q = queueOf(context, p, d, deck)
         val card = q.firstOrNull()?.let { deck.cards[it] }
         val shown = (p[ShownKey] ?: false) && card != null
-        val known = deck.cards.size - q.size
+        val learned = Srs.learned(context, deck)
         val small = size.width < 200.dp || size.height < 200.dp
 
         Column(
@@ -118,7 +133,10 @@ class KanaWidget : GlanceAppWidget() {
                     Spacer(GlanceModifier.width(6.dp))
                 }
                 Spacer(GlanceModifier.defaultWeight())
-                Text("$known/${deck.cards.size}", style = TextStyle(fontSize = 14.sp, color = Soft))
+                Text(
+                    (if (q.isNotEmpty() && !small) "${q.size} left · " else "") + "$learned/${deck.cards.size}",
+                    style = TextStyle(fontSize = 14.sp, color = Soft), maxLines = 1,
+                )
             }
             Spacer(GlanceModifier.height(8.dp))
 
@@ -129,9 +147,15 @@ class KanaWidget : GlanceAppWidget() {
                 contentAlignment = Alignment.Center,
             ) {
                 if (card == null) {
+                    val more = learned < deck.cards.size
+                    val next = Srs.nextDue(context, deck)
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("All known!", style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Accent))
-                        Text("Tap for a new round", style = TextStyle(fontSize = 14.sp, color = Soft))
+                        Text(if (more) "Done for today ✓" else "All learned ✓", style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Accent))
+                        if (more) Text("Tap to learn ${Srs.NEW_PER_DAY} more", style = TextStyle(fontSize = 14.sp, color = Soft))
+                        if (next != null) Text(
+                            "Next review " + if (next == Stats.today().plusDays(1)) "tomorrow" else next.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")),
+                            style = TextStyle(fontSize = 14.sp, color = Soft),
+                        )
                     }
                 } else {
                     val cardH = size.height.value - 140
@@ -242,22 +266,21 @@ class FlipAction : ActionCallback {
 /** Got it (right) or Again (wrong): moves the deck on and writes the answer to stats.json. */
 private suspend fun answer(context: Context, id: GlanceId, right: Boolean) {
     var answered: Triple<Deck, Card, Long?>? = null
-    var known = 0
     change(context, id) { p, decks ->
         val d = p.deckIndex(decks)
         val deck = decks[d]
-        val q = queueOf(p, d, deck.cards.size)
+        val q = queueOf(context, p, d, deck)
         if (q.isEmpty()) return@change
         val now = System.currentTimeMillis()
         val since = p[CardSinceKey]
         answered = Triple(deck, deck.cards[q[0]], since?.let { now - it })
         val c = q.removeAt(0)
         if (!right) q.add(minOf(3, q.size), c)
-        known = deck.cards.size - q.size
         p.setQueue(d, q); p[ShownKey] = false; p[CardSinceKey] = now
     }
     val done = answered ?: return
-    Stats.record(context, done.first, done.second, right, done.third, known)
+    Srs.answer(context, done.first, done.second, right)
+    Stats.record(context, done.first, done.second, right, done.third, Srs.learned(context, done.first))
     // Redraw once more so the week tracker shows this answer too.
     change(context, id) { p, _ -> p[StatsRevKey] = (p[StatsRevKey] ?: 0) + 1 }
 }
@@ -283,8 +306,10 @@ class DeckAction : ActionCallback {
 class RestartAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
         change(context, glanceId) { p, decks ->
+            // "Learn more": another batch of new cards today.
             val d = p.deckIndex(decks)
-            p.setQueue(d, (0 until decks[d].cards.size).shuffled()); p[ShownKey] = false
+            Srs.learnMore(context, decks[d])
+            p.setQueue(d, Srs.todaysQueue(context, decks[d], d)); p[ShownKey] = false
             p[CardSinceKey] = System.currentTimeMillis()
         }
 }

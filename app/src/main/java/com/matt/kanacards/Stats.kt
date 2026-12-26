@@ -79,7 +79,7 @@ object Stats {
 
         val decks = root.optJSONObject("decks") ?: JSONObject()
         val ds = decks.optJSONObject(deck.name) ?: JSONObject()
-        ds.put("knownThisRound", known).put("total", deck.cards.size)
+        ds.put("learned", known).put("total", deck.cards.size)
         ds.bump(if (right) "correct" else "incorrect")
         val all = ds.optInt("correct") + ds.optInt("incorrect")
         ds.put("percentCorrect", Math.round(ds.optInt("correct") * 100.0 / all))

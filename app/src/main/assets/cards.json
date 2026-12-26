@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "decks": [
   {
    "name": "Hiragana",
@@ -567,7 +567,7 @@
   },
   {
    "name": "Kanji N5",
-   "key": "漢",
+   "key": "N5",
    "cards": [
     {
      "front": "一",
@@ -1150,6 +1150,894 @@
      "reading": "あう · かい",
      "note": "au, kai: meet",
      "speak": "あう、かい"
+    }
+   ]
+  },
+  {
+   "name": "Kanji N4",
+   "key": "N4",
+   "cards": [
+    {
+     "front": "同",
+     "reading": "おなじ · どう",
+     "note": "onaji, dou: same",
+     "speak": "おなじ、どう"
+    },
+    {
+     "front": "事",
+     "reading": "こと · じ",
+     "note": "koto, ji: action, matter",
+     "speak": "こと、じ"
+    },
+    {
+     "front": "自",
+     "reading": "みずから · じ",
+     "note": "mizukara, ji: self",
+     "speak": "みずから、じ"
+    },
+    {
+     "front": "発",
+     "reading": "たつ · はつ",
+     "note": "tatsu, hatsu: departure",
+     "speak": "たつ、はつ"
+    },
+    {
+     "front": "者",
+     "reading": "もの · しゃ",
+     "note": "mono, sha: someone, somebody",
+     "speak": "もの、しゃ"
+    },
+    {
+     "front": "地",
+     "reading": "ち",
+     "note": "chi: earth, ground",
+     "speak": "ち"
+    },
+    {
+     "front": "業",
+     "reading": "ぎょう",
+     "note": "gyou: business",
+     "speak": "ぎょう"
+    },
+    {
+     "front": "方",
+     "reading": "かた · ほう",
+     "note": "kata, hou: direction, way",
+     "speak": "かた、ほう"
+    },
+    {
+     "front": "場",
+     "reading": "ば · じょう",
+     "note": "ba, jou: location, place",
+     "speak": "ば、じょう"
+    },
+    {
+     "front": "員",
+     "reading": "いん",
+     "note": "in: member",
+     "speak": "いん"
+    },
+    {
+     "front": "開",
+     "reading": "ひらく · かい",
+     "note": "hiraku, kai: open",
+     "speak": "ひらく、かい"
+    },
+    {
+     "front": "力",
+     "reading": "ちから · りょく",
+     "note": "chikara, ryoku: power, strength",
+     "speak": "ちから、りょく"
+    },
+    {
+     "front": "問",
+     "reading": "とい · もん",
+     "note": "toi, mon: problem",
+     "speak": "とい、もん"
+    },
+    {
+     "front": "代",
+     "reading": "かわる · だい",
+     "note": "kawaru, dai: substitute, replace",
+     "speak": "かわる、だい"
+    },
+    {
+     "front": "明",
+     "reading": "あかるい · めい",
+     "note": "akarui, mei: bright",
+     "speak": "あかるい、めい"
+    },
+    {
+     "front": "動",
+     "reading": "うごく · どう",
+     "note": "ugoku, dou: move",
+     "speak": "うごく、どう"
+    },
+    {
+     "front": "京",
+     "reading": "きょう",
+     "note": "kyou: capital",
+     "speak": "きょう"
+    },
+    {
+     "front": "通",
+     "reading": "とおる · つう",
+     "note": "tooru, tsuu: pass through",
+     "speak": "とおる、つう"
+    },
+    {
+     "front": "言",
+     "reading": "いう · げん",
+     "note": "iu, gen: say",
+     "speak": "いう、げん"
+    },
+    {
+     "front": "理",
+     "reading": "り",
+     "note": "ri: reason",
+     "speak": "り"
+    },
+    {
+     "front": "体",
+     "reading": "からだ · たい",
+     "note": "karada, tai: body",
+     "speak": "からだ、たい"
+    },
+    {
+     "front": "田",
+     "reading": "た · でん",
+     "note": "ta, den: rice paddy, rice field",
+     "speak": "た、でん"
+    },
+    {
+     "front": "主",
+     "reading": "ぬし · しゅ",
+     "note": "nushi, shu: master, main",
+     "speak": "ぬし、しゅ"
+    },
+    {
+     "front": "題",
+     "reading": "だい",
+     "note": "dai: topic",
+     "speak": "だい"
+    },
+    {
+     "front": "意",
+     "reading": "い",
+     "note": "i: idea",
+     "speak": "い"
+    },
+    {
+     "front": "不",
+     "reading": "ふ",
+     "note": "fu: not",
+     "speak": "ふ"
+    },
+    {
+     "front": "作",
+     "reading": "つくる · さく",
+     "note": "tsukuru, saku: make",
+     "speak": "つくる、さく"
+    },
+    {
+     "front": "用",
+     "reading": "もちいる · よう",
+     "note": "mochiiru, you: task, use",
+     "speak": "もちいる、よう"
+    },
+    {
+     "front": "度",
+     "reading": "たび · ど",
+     "note": "tabi, do: degrees, occurrence",
+     "speak": "たび、ど"
+    },
+    {
+     "front": "強",
+     "reading": "つよい · きょう",
+     "note": "tsuyoi, kyou: strong, strength",
+     "speak": "つよい、きょう"
+    },
+    {
+     "front": "公",
+     "reading": "おおやけ · こう",
+     "note": "ooyake, kou: public",
+     "speak": "おおやけ、こう"
+    },
+    {
+     "front": "持",
+     "reading": "もつ · じ",
+     "note": "motsu, ji: hold",
+     "speak": "もつ、じ"
+    },
+    {
+     "front": "野",
+     "reading": "の · や",
+     "note": "no, ya: field",
+     "speak": "の、や"
+    },
+    {
+     "front": "以",
+     "reading": "もって · い",
+     "note": "motte, i: from, since",
+     "speak": "もって、い"
+    },
+    {
+     "front": "思",
+     "reading": "おもう · し",
+     "note": "omou, shi: think, thought",
+     "speak": "おもう、し"
+    },
+    {
+     "front": "家",
+     "reading": "いえ · か",
+     "note": "ie, ka: house, home",
+     "speak": "いえ、か"
+    },
+    {
+     "front": "世",
+     "reading": "よ · せい",
+     "note": "yo, sei: world, generation",
+     "speak": "よ、せい"
+    },
+    {
+     "front": "正",
+     "reading": "ただしい · せい",
+     "note": "tadashii, sei: correct",
+     "speak": "ただしい、せい"
+    },
+    {
+     "front": "院",
+     "reading": "いん",
+     "note": "in: institution",
+     "speak": "いん"
+    },
+    {
+     "front": "心",
+     "reading": "こころ · しん",
+     "note": "kokoro, shin: heart",
+     "speak": "こころ、しん"
+    },
+    {
+     "front": "界",
+     "reading": "かい",
+     "note": "kai: world",
+     "speak": "かい"
+    },
+    {
+     "front": "教",
+     "reading": "おしえる · きょう",
+     "note": "oshieru, kyou: teach",
+     "speak": "おしえる、きょう"
+    },
+    {
+     "front": "文",
+     "reading": "ふみ · ぶん",
+     "note": "fumi, bun: writing, sentence",
+     "speak": "ふみ、ぶん"
+    },
+    {
+     "front": "元",
+     "reading": "もと · げん",
+     "note": "moto, gen: origin",
+     "speak": "もと、げん"
+    },
+    {
+     "front": "重",
+     "reading": "おもい · じゅう",
+     "note": "omoi, juu: heavy",
+     "speak": "おもい、じゅう"
+    },
+    {
+     "front": "近",
+     "reading": "ちかい · きん",
+     "note": "chikai, kin: near, close",
+     "speak": "ちかい、きん"
+    },
+    {
+     "front": "考",
+     "reading": "かんがえる · こう",
+     "note": "kangaeru, kou: think, consider",
+     "speak": "かんがえる、こう"
+    },
+    {
+     "front": "画",
+     "reading": "えがく · が",
+     "note": "egaku, ga: drawing, picture",
+     "speak": "えがく、が"
+    },
+    {
+     "front": "海",
+     "reading": "うみ · かい",
+     "note": "umi, kai: sea, ocean",
+     "speak": "うみ、かい"
+    },
+    {
+     "front": "売",
+     "reading": "うる · ばい",
+     "note": "uru, bai: sell",
+     "speak": "うる、ばい"
+    },
+    {
+     "front": "知",
+     "reading": "しる · ち",
+     "note": "shiru, chi: know",
+     "speak": "しる、ち"
+    },
+    {
+     "front": "集",
+     "reading": "あつまる · しゅう",
+     "note": "atsumaru, shuu: collect, gather",
+     "speak": "あつまる、しゅう"
+    },
+    {
+     "front": "別",
+     "reading": "わかれる · べつ",
+     "note": "wakareru, betsu: separate",
+     "speak": "わかれる、べつ"
+    },
+    {
+     "front": "物",
+     "reading": "もの · ぶつ",
+     "note": "mono, butsu: thing",
+     "speak": "もの、ぶつ"
+    },
+    {
+     "front": "使",
+     "reading": "つかう · し",
+     "note": "tsukau, shi: use",
+     "speak": "つかう、し"
+    },
+    {
+     "front": "品",
+     "reading": "しな · ひん",
+     "note": "shina, hin: product, article",
+     "speak": "しな、ひん"
+    },
+    {
+     "front": "計",
+     "reading": "はかる · けい",
+     "note": "hakaru, kei: measure, measurement",
+     "speak": "はかる、けい"
+    },
+    {
+     "front": "死",
+     "reading": "しぬ · し",
+     "note": "shinu, shi: death",
+     "speak": "しぬ、し"
+    },
+    {
+     "front": "特",
+     "reading": "とく",
+     "note": "toku: special",
+     "speak": "とく"
+    },
+    {
+     "front": "私",
+     "reading": "わたくし · し",
+     "note": "watakushi, shi: i, private",
+     "speak": "わたくし、し"
+    },
+    {
+     "front": "始",
+     "reading": "はじめる · し",
+     "note": "hajimeru, shi: begin, start",
+     "speak": "はじめる、し"
+    },
+    {
+     "front": "朝",
+     "reading": "あさ · ちょう",
+     "note": "asa, chou: morning",
+     "speak": "あさ、ちょう"
+    },
+    {
+     "front": "運",
+     "reading": "はこぶ · うん",
+     "note": "hakobu, un: carry, luck",
+     "speak": "はこぶ、うん"
+    },
+    {
+     "front": "終",
+     "reading": "おわる · しゅう",
+     "note": "owaru, shuu: end, finish",
+     "speak": "おわる、しゅう"
+    },
+    {
+     "front": "台",
+     "reading": "だい",
+     "note": "dai: machine",
+     "speak": "だい"
+    },
+    {
+     "front": "広",
+     "reading": "ひろい · こう",
+     "note": "hiroi, kou: wide",
+     "speak": "ひろい、こう"
+    },
+    {
+     "front": "住",
+     "reading": "すむ · じゅう",
+     "note": "sumu, juu: dwelling, reside",
+     "speak": "すむ、じゅう"
+    },
+    {
+     "front": "真",
+     "reading": "ま · しん",
+     "note": "ma, shin: reality",
+     "speak": "ま、しん"
+    },
+    {
+     "front": "有",
+     "reading": "ある · ゆう",
+     "note": "aru, yuu: have",
+     "speak": "ある、ゆう"
+    },
+    {
+     "front": "町",
+     "reading": "まち · ちょう",
+     "note": "machi, chou: town",
+     "speak": "まち、ちょう"
+    },
+    {
+     "front": "料",
+     "reading": "りょう",
+     "note": "ryou: fee, material",
+     "speak": "りょう"
+    },
+    {
+     "front": "工",
+     "reading": "こう",
+     "note": "kou: construction, industry",
+     "speak": "こう"
+    },
+    {
+     "front": "建",
+     "reading": "たてる · けん",
+     "note": "tateru, ken: build, construct",
+     "speak": "たてる、けん"
+    },
+    {
+     "front": "空",
+     "reading": "そら · くう",
+     "note": "sora, kuu: sky",
+     "speak": "そら、くう"
+    },
+    {
+     "front": "急",
+     "reading": "いそぐ · きゅう",
+     "note": "isogu, kyuu: hurry",
+     "speak": "いそぐ、きゅう"
+    },
+    {
+     "front": "止",
+     "reading": "とまる · し",
+     "note": "tomaru, shi: stop",
+     "speak": "とまる、し"
+    },
+    {
+     "front": "送",
+     "reading": "おくる · そう",
+     "note": "okuru, sou: send",
+     "speak": "おくる、そう"
+    },
+    {
+     "front": "切",
+     "reading": "きる · せつ",
+     "note": "kiru, setsu: cut",
+     "speak": "きる、せつ"
+    },
+    {
+     "front": "転",
+     "reading": "ころがる · てん",
+     "note": "korogaru, ten: revolve",
+     "speak": "ころがる、てん"
+    },
+    {
+     "front": "研",
+     "reading": "けん",
+     "note": "ken: sharpen",
+     "speak": "けん"
+    },
+    {
+     "front": "究",
+     "reading": "きわめる · きゅう",
+     "note": "kiwameru, kyuu: research",
+     "speak": "きわめる、きゅう"
+    },
+    {
+     "front": "楽",
+     "reading": "たのしい · がく",
+     "note": "tanoshii, gaku: comfort, ease",
+     "speak": "たのしい、がく"
+    },
+    {
+     "front": "起",
+     "reading": "おきる · き",
+     "note": "okiru, ki: wake up",
+     "speak": "おきる、き"
+    },
+    {
+     "front": "着",
+     "reading": "きる · ちゃく",
+     "note": "kiru, chaku: wear, arrive",
+     "speak": "きる、ちゃく"
+    },
+    {
+     "front": "病",
+     "reading": "やむ · びょう",
+     "note": "yamu, byou: sick, sickness",
+     "speak": "やむ、びょう"
+    },
+    {
+     "front": "質",
+     "reading": "しつ",
+     "note": "shitsu: quality",
+     "speak": "しつ"
+    },
+    {
+     "front": "待",
+     "reading": "まつ · たい",
+     "note": "matsu, tai: wait",
+     "speak": "まつ、たい"
+    },
+    {
+     "front": "試",
+     "reading": "こころみる · し",
+     "note": "kokoromiru, shi: try, attempt",
+     "speak": "こころみる、し"
+    },
+    {
+     "front": "族",
+     "reading": "ぞく",
+     "note": "zoku: tribe, family",
+     "speak": "ぞく"
+    },
+    {
+     "front": "銀",
+     "reading": "ぎん",
+     "note": "gin: silver",
+     "speak": "ぎん"
+    },
+    {
+     "front": "早",
+     "reading": "はやい · そう",
+     "note": "hayai, sou: early, fast",
+     "speak": "はやい、そう"
+    },
+    {
+     "front": "映",
+     "reading": "うつる · えい",
+     "note": "utsuru, ei: reflect, reflection",
+     "speak": "うつる、えい"
+    },
+    {
+     "front": "親",
+     "reading": "おや · しん",
+     "note": "oya, shin: parent",
+     "speak": "おや、しん"
+    },
+    {
+     "front": "験",
+     "reading": "けん",
+     "note": "ken: test",
+     "speak": "けん"
+    },
+    {
+     "front": "英",
+     "reading": "えい",
+     "note": "ei: england, english",
+     "speak": "えい"
+    },
+    {
+     "front": "医",
+     "reading": "い",
+     "note": "i: medicine",
+     "speak": "い"
+    },
+    {
+     "front": "仕",
+     "reading": "つかえる · し",
+     "note": "tsukaeru, shi: doing, do",
+     "speak": "つかえる、し"
+    },
+    {
+     "front": "去",
+     "reading": "さる · きょ",
+     "note": "saru, kyo: past",
+     "speak": "さる、きょ"
+    },
+    {
+     "front": "味",
+     "reading": "あじ · み",
+     "note": "aji, mi: flavor, taste",
+     "speak": "あじ、み"
+    },
+    {
+     "front": "写",
+     "reading": "うつす · しゃ",
+     "note": "utsusu, sha: copy",
+     "speak": "うつす、しゃ"
+    },
+    {
+     "front": "字",
+     "reading": "じ",
+     "note": "ji: letter, character",
+     "speak": "じ"
+    },
+    {
+     "front": "答",
+     "reading": "こたえる · とう",
+     "note": "kotaeru, tou: answer, response",
+     "speak": "こたえる、とう"
+    },
+    {
+     "front": "夜",
+     "reading": "よ · や",
+     "note": "yo, ya: night, evening",
+     "speak": "よ、や"
+    },
+    {
+     "front": "音",
+     "reading": "おと · おん",
+     "note": "oto, on: sound",
+     "speak": "おと、おん"
+    },
+    {
+     "front": "注",
+     "reading": "そそぐ · ちゅう",
+     "note": "sosogu, chuu: pour",
+     "speak": "そそぐ、ちゅう"
+    },
+    {
+     "front": "帰",
+     "reading": "かえる · き",
+     "note": "kaeru, ki: return, return home",
+     "speak": "かえる、き"
+    },
+    {
+     "front": "歌",
+     "reading": "うた · か",
+     "note": "uta, ka: song, sing",
+     "speak": "うた、か"
+    },
+    {
+     "front": "悪",
+     "reading": "わるい · あく",
+     "note": "warui, aku: bad, evil",
+     "speak": "わるい、あく"
+    },
+    {
+     "front": "図",
+     "reading": "ず",
+     "note": "zu: diagram",
+     "speak": "ず"
+    },
+    {
+     "front": "週",
+     "reading": "しゅう",
+     "note": "shuu: week",
+     "speak": "しゅう"
+    },
+    {
+     "front": "室",
+     "reading": "むろ · しつ",
+     "note": "muro, shitsu: room",
+     "speak": "むろ、しつ"
+    },
+    {
+     "front": "歩",
+     "reading": "あるく · ほ",
+     "note": "aruku, ho: walk",
+     "speak": "あるく、ほ"
+    },
+    {
+     "front": "風",
+     "reading": "かぜ · ふう",
+     "note": "kaze, fuu: wind, style",
+     "speak": "かぜ、ふう"
+    },
+    {
+     "front": "紙",
+     "reading": "かみ · し",
+     "note": "kami, shi: paper",
+     "speak": "かみ、し"
+    },
+    {
+     "front": "黒",
+     "reading": "くろ · こく",
+     "note": "kuro, koku: black",
+     "speak": "くろ、こく"
+    },
+    {
+     "front": "春",
+     "reading": "はる · しゅん",
+     "note": "haru, shun: spring",
+     "speak": "はる、しゅん"
+    },
+    {
+     "front": "赤",
+     "reading": "あか · せき",
+     "note": "aka, seki: red",
+     "speak": "あか、せき"
+    },
+    {
+     "front": "青",
+     "reading": "あお · せい",
+     "note": "ao, sei: blue",
+     "speak": "あお、せい"
+    },
+    {
+     "front": "館",
+     "reading": "かん",
+     "note": "kan: public building",
+     "speak": "かん"
+    },
+    {
+     "front": "屋",
+     "reading": "や · おく",
+     "note": "ya, oku: roof, shop",
+     "speak": "や、おく"
+    },
+    {
+     "front": "色",
+     "reading": "いろ · しょく",
+     "note": "iro, shoku: color",
+     "speak": "いろ、しょく"
+    },
+    {
+     "front": "走",
+     "reading": "はしる · そう",
+     "note": "hashiru, sou: run",
+     "speak": "はしる、そう"
+    },
+    {
+     "front": "秋",
+     "reading": "あき · しゅう",
+     "note": "aki, shuu: autumn, fall",
+     "speak": "あき、しゅう"
+    },
+    {
+     "front": "夏",
+     "reading": "なつ · か",
+     "note": "natsu, ka: summer",
+     "speak": "なつ、か"
+    },
+    {
+     "front": "習",
+     "reading": "ならう · しゅう",
+     "note": "narau, shuu: learn",
+     "speak": "ならう、しゅう"
+    },
+    {
+     "front": "洋",
+     "reading": "よう",
+     "note": "you: western style, ocean",
+     "speak": "よう"
+    },
+    {
+     "front": "旅",
+     "reading": "たび · りょ",
+     "note": "tabi, ryo: trip, travel",
+     "speak": "たび、りょ"
+    },
+    {
+     "front": "服",
+     "reading": "ふく",
+     "note": "fuku: clothes, clothing",
+     "speak": "ふく"
+    },
+    {
+     "front": "夕",
+     "reading": "ゆう · せき",
+     "note": "yuu, seki: evening",
+     "speak": "ゆう、せき"
+    },
+    {
+     "front": "借",
+     "reading": "かりる · しゃく",
+     "note": "kariru, shaku: borrow",
+     "speak": "かりる、しゃく"
+    },
+    {
+     "front": "肉",
+     "reading": "にく",
+     "note": "niku: meat",
+     "speak": "にく"
+    },
+    {
+     "front": "貸",
+     "reading": "かす · たい",
+     "note": "kasu, tai: lend",
+     "speak": "かす、たい"
+    },
+    {
+     "front": "堂",
+     "reading": "どう",
+     "note": "dou: hall, public chamber",
+     "speak": "どう"
+    },
+    {
+     "front": "鳥",
+     "reading": "とり · ちょう",
+     "note": "tori, chou: bird",
+     "speak": "とり、ちょう"
+    },
+    {
+     "front": "飯",
+     "reading": "めし · はん",
+     "note": "meshi, han: meal, food",
+     "speak": "めし、はん"
+    },
+    {
+     "front": "勉",
+     "reading": "つとめる · べん",
+     "note": "tsutomeru, ben: exertion",
+     "speak": "つとめる、べん"
+    },
+    {
+     "front": "冬",
+     "reading": "ふゆ · とう",
+     "note": "fuyu, tou: winter",
+     "speak": "ふゆ、とう"
+    },
+    {
+     "front": "昼",
+     "reading": "ひる · ちゅう",
+     "note": "hiru, chuu: noon",
+     "speak": "ひる、ちゅう"
+    },
+    {
+     "front": "茶",
+     "reading": "ちゃ",
+     "note": "cha: tea",
+     "speak": "ちゃ"
+    },
+    {
+     "front": "弟",
+     "reading": "おとうと · てい",
+     "note": "otouto, tei: younger brother, little brother",
+     "speak": "おとうと、てい"
+    },
+    {
+     "front": "牛",
+     "reading": "うし · ぎゅう",
+     "note": "ushi, gyuu: cow",
+     "speak": "うし、ぎゅう"
+    },
+    {
+     "front": "魚",
+     "reading": "さかな · ぎょ",
+     "note": "sakana, gyo: fish",
+     "speak": "さかな、ぎょ"
+    },
+    {
+     "front": "兄",
+     "reading": "あに · けい",
+     "note": "ani, kei: older brother, big brother",
+     "speak": "あに、けい"
+    },
+    {
+     "front": "犬",
+     "reading": "いぬ · けん",
+     "note": "inu, ken: dog",
+     "speak": "いぬ、けん"
+    },
+    {
+     "front": "妹",
+     "reading": "いもうと · まい",
+     "note": "imouto, mai: younger sister, little sister",
+     "speak": "いもうと、まい"
+    },
+    {
+     "front": "姉",
+     "reading": "あね · し",
+     "note": "ane, shi: older sister, big sister",
+     "speak": "あね、し"
+    },
+    {
+     "front": "漢",
+     "reading": "かん",
+     "note": "kan: chinese, china",
+     "speak": "かん"
     }
    ]
   }

@@ -188,6 +188,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         statsText.text = Stats.summary(this)
+        cardStatus.text = countText()
         showClipStatus()
         if (Speaker.usesGoogle(this)) downloadClips()
         Updater.listener = Updater.Listener { problem -> runOnUiThread { if (problem.isNotEmpty()) updateStatus.text = problem } }
@@ -204,7 +205,8 @@ class MainActivity : Activity() {
 
     private fun countText(): String {
         val decks = CardStore.decks(this)
-        return decks.joinToString(" · ") { "${it.name} ${it.cards.size}" }
+        return decks.joinToString("\n") { "${it.name}: ${Srs.learned(this, it)} of ${it.cards.size} learned" } +
+            "\nUp to ${Srs.NEW_PER_DAY} new cards a day per deck. Cards you know come back after 1 day, then about 3, 8, 20 days and so on."
     }
 
     private fun refresh() {

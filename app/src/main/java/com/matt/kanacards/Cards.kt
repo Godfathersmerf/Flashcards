@@ -23,11 +23,18 @@ object CardStore {
         cached ?: load(context).also { cached = it }
     }
 
+    /** The newer of the built-in list and a downloaded one, by their "version" number. */
     private fun load(context: Context): List<Deck> {
+        val builtIn = context.assets.open("cards.json").bufferedReader().use { it.readText() }
         val file = downloaded(context)
-        if (file.exists()) runCatching { return parse(file.readText()) }
-        return parse(context.assets.open("cards.json").bufferedReader().use { it.readText() })
+        if (file.exists()) runCatching {
+            val text = file.readText()
+            if (version(text) >= version(builtIn)) return parse(text)
+        }
+        return parse(builtIn)
     }
+
+    private fun version(text: String) = runCatching { JSONObject(text).optInt("version", 0) }.getOrDefault(0)
 
     fun parse(text: String): List<Deck> {
         val decks = JSONObject(text).getJSONArray("decks")
