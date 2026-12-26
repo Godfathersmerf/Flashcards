@@ -10,6 +10,8 @@ An Android app that tracks when baby food was made (good for 1 hour), feeds and 
 
 The page can't run while the app is closed, so the widget, the reminder and background sync are native Java in `android/app/src/main/java`. They keep their own copy of the log (`Db`). The page hands over its changes and fetches theirs through `BabyPlugin`. `Rules` and `SyncClient` repeat the rules and the sync format of `index.html`, so change both together.
 
+From 370dp high the widget uses `baby_widget_big.xml`: the last feed and sleep as big timers, past feeds or the whole log (two weeks at most), and the last 7 days as charts. The list scrolls from Android 12.
+
 Background sync runs right after a widget tap and otherwise about every 15 minutes, which is the shortest Android allows for a regular job. It can take longer while the phone sleeps.
 
 ## How sharing works

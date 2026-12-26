@@ -291,6 +291,7 @@ async function openWanted() {
   const what = (await tellPhone("launch"))?.open;
   if (what === "fed") { go("now"); fedForm(true); }
   if (what === "sleep") { go("now"); openTimes(true); }
+  if (what === "log" || what === "trends") go(what);
   if (what === "update") { go("more"); await checkUpdate(true); $("updatebox").scrollIntoView(); }
 }
 

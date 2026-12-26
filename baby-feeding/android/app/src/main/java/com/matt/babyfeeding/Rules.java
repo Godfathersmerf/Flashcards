@@ -7,16 +7,19 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** The same rules as index.html, for the widget and the reminder. Lists are newest first, without undone entries. */
 final class Rules {
     static final long MIN = 60_000, HOUR = 60 * MIN, FRESH = HOUR, STALE = 3 * HOUR;
+    private static final double OZ = 29.5735;
 
     enum Food { FRESH, EXPIRED, NONE }
 
@@ -88,7 +91,77 @@ final class Rules {
 
     /** "Fed at 9:20 AM · 3 oz", with the weekday if it was not today. */
     static String fedLine(Entry fed, long now, ZoneId zone) {
-        return fed == null ? "No feeds logged yet" : "Fed at " + weekday(fed.at, now, zone) + clock(fed.at, zone) + " · " + fed.amount;
+        return fed == null ? "No feeds logged yet" : fedAt(fed, now, zone) + " · " + fed.amount;
+    }
+
+    static String fedAt(Entry fed, long now, ZoneId zone) { return "Fed at " + weekday(fed.at, now, zone) + clock(fed.at, zone); }
+
+    /** One day's totals. As in the app's Trends, a sleep counts once it has ended and is split at midnight. */
+    static final class Day {
+        final LocalDate date;
+        int feeds;
+        double ml;
+        long slept;
+        Day(LocalDate date) { this.date = date; }
+
+        /** "7 feeds · 21.5 oz · 12.6 h sleep" */
+        String line(String unit) {
+            String s = feeds + (feeds == 1 ? " feed" : " feeds");
+            if (ml > 0) s += " · " + amount(ml, unit) + " " + unit;
+            return slept > 0 ? s + " · " + hours(slept) + " h sleep" : s;
+        }
+    }
+
+    static String amount(double ml, String unit) { return round(unit.equals("oz") ? ml / OZ : ml, unit.equals("oz") ? 1 : 0); }
+
+    static String hours(double ms) { return round(ms / HOUR, 1); }
+
+    static String round(double n, int places) {
+        return BigDecimal.valueOf(n).setScale(places, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+    }
+
+    /** Every day with something logged, newest first. */
+    static List<Day> days(List<Entry> log, long now, ZoneId zone) {
+        TreeMap<LocalDate, Day> out = new TreeMap<>(Collections.reverseOrder());
+        for (Entry e : log) {
+            Day d = out.computeIfAbsent(day(e.at, zone), Day::new);
+            if (!e.kind.equals("fed")) continue;
+            d.feeds++;
+            Matcher m = AMOUNT.matcher(e.amount);
+            if (m.find()) d.ml += Double.parseDouble(m.group(1).replace(',', '.')) * (m.group(2).toLowerCase(Locale.ROOT).startsWith("o") ? OZ : 1);
+        }
+        List<long[]> sleeps = sleeps(log, now);
+        if (asleep(log) && !sleeps.isEmpty()) sleeps.remove(sleeps.size() - 1);
+        for (long[] s : sleeps) {
+            for (long from = s[0]; from < s[1]; ) {
+                LocalDate date = day(from, zone);
+                long to = Math.min(s[1], midnight(date.plusDays(1), zone));
+                out.computeIfAbsent(date, Day::new).slept += to - from;
+                from = to;
+            }
+        }
+        return new ArrayList<>(out.values());
+    }
+
+    static String dayName(LocalDate date, long now, ZoneId zone) {
+        LocalDate today = day(now, zone);
+        return date.equals(today) ? "Today" : date.equals(today.minusDays(1)) ? "Yesterday" : DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US).format(date);
+    }
+
+    /** "after 3 h 10 min": since the feed before, or how long the baby was asleep or awake. "" when it says nothing useful. */
+    static String gap(List<Entry> log, int i) {
+        Entry e = log.get(i);
+        if (e.kind.equals("made")) return "";
+        boolean fed = e.kind.equals("fed");
+        for (int n = i + 1; n < log.size(); n++) {
+            Entry b = log.get(n);
+            if (b.kind.equals("made") || b.kind.equals("fed") != fed) continue;
+            long min = Math.round((e.at - b.at) / (double) MIN);
+            if (min >= 24 * 60 || (!fed && b.kind.equals(e.kind))) return "";
+            String t = min < 60 ? min + " min" : min / 60 + " h" + (min % 60 == 0 ? "" : " " + min % 60 + " min");
+            return "after " + t + (e.kind.equals("slept") ? " awake" : "");
+        }
+        return "";
     }
 
     private static String weekday(long at, long now, ZoneId zone) {

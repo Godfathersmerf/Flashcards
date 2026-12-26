@@ -10,17 +10,24 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.RemoteViews;
+import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.format.TextStyle;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** The home screen widget: food countdown, today, and one-tap logging. */
 public class BabyWidget extends AppWidgetProvider {
-    static final String MADE = "MADE", FED = "FED", AMOUNT = "AMOUNT", BACK = "BACK", SLEEP = "SLEEP", UNDO = "UNDO", SYNC = "SYNC", RETIME = "RETIME", TIME = "TIME";
+    static final String MADE = "MADE", FED = "FED", AMOUNT = "AMOUNT", BACK = "BACK", SLEEP = "SLEEP", UNDO = "UNDO", SYNC = "SYNC", RETIME = "RETIME", TIME = "TIME", VIEW = "VIEW";
     private static final long PICKER = Rules.MIN, CONFIRM = 10_000;
+    private static final int BIG = 370, MOST_ROWS = 120;
 
     static int[] ids(Context c) {
         return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, BabyWidget.class));
@@ -37,7 +44,7 @@ public class BabyWidget extends AppWidgetProvider {
 
     private static void draw(Context c, AppWidgetManager m, int id) {
         Bundle o = m.getAppWidgetOptions(id);
-        m.updateAppWidget(id, build(c, System.currentTimeMillis(), o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)));
+        m.updateAppWidget(id, build(c, System.currentTimeMillis(), o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0), o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0)));
     }
 
     @Override
@@ -80,6 +87,7 @@ public class BabyWidget extends AppWidgetProvider {
                 if (theirs && !asked) { s.putString("undo", e.id).putLong("undoUntil", now + CONFIRM); logged = false; }
                 else db.put(java.util.Collections.singletonList(e.undone()));
                 break;
+            case VIEW: s.putString("view", amount); logged = false; break;
             case FED: s.putLong("picker", now + PICKER); logged = false; break;
             default: logged = false;
         }
@@ -88,15 +96,15 @@ public class BabyWidget extends AppWidgetProvider {
         if (logged || action.equals(SYNC)) SyncJob.now(c);
     }
 
-    static RemoteViews build(Context c, long now, int heightDp) {
+    static RemoteViews build(Context c, long now, int widthDp, int heightDp) {
         Db db = Db.get(c);
         ZoneId zone = ZoneId.systemDefault();
         List<Entry> log = db.recent(now);
         Entry made = Rules.last(log, "made");
         Rules.Food food = Rules.food(made, now);
         boolean fresh = food == Rules.Food.FRESH, none = food == Rules.Food.NONE;
-        boolean middle = heightDp == 0 || heightDp >= 180, count = heightDp == 0 || heightDp >= 200, tall = heightDp == 0 || heightDp >= 240;
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.baby_widget);
+        boolean middle = heightDp == 0 || heightDp >= 180, count = heightDp == 0 || heightDp >= 200, tall = heightDp == 0 || heightDp >= 240, big = heightDp / large(c) >= BIG;
+        RemoteViews v = new RemoteViews(c.getPackageName(), big ? R.layout.baby_widget_big : R.layout.baby_widget);
         v.setOnClickPendingIntent(R.id.root, Alarms.open(c, null));
 
         v.setTextViewText(R.id.made, none ? "Baby food" : "Made " + Rules.clock(made.at, zone) + (fresh ? " · Bad " + Rules.clock(made.at + Rules.FRESH, zone) : ""));
@@ -128,7 +136,7 @@ public class BabyWidget extends AppWidgetProvider {
         show(v, R.id.day, middle);
         show(v, R.id.today, count);
         show(v, R.id.strip, tall);
-        v.setTextViewText(R.id.fed, Rules.fedLine(fed, now, zone));
+        v.setTextViewText(R.id.fed, big && fed != null ? Rules.fedAt(fed, now, zone) : Rules.fedLine(fed, now, zone));
         boolean sinceFed = fed != null && now - fed.at < 24 * Rules.HOUR;
         show(v, R.id.fed_timer, sinceFed);
         v.setChronometer(R.id.fed_timer, sinceFed ? SystemClock.elapsedRealtime() - (now - fed.at) : 0, null, sinceFed);
@@ -142,6 +150,7 @@ public class BabyWidget extends AppWidgetProvider {
         if (timer) v.setChronometer(R.id.timer, SystemClock.elapsedRealtime() - (now - nap.at), null, true);
         else v.setChronometer(R.id.timer, 0, null, false);
         v.setOnClickPendingIntent(R.id.day, nap == null ? Alarms.open(c, null) : tap(c, RETIME, null));
+        if (big) big(c, v, log, now, zone, widthDp, heightDp, timer, fed);
         if (tall) v.setImageViewBitmap(R.id.strip, strip(c, log, now, zone));
 
         boolean picking = pickerEnds(c) > now;
@@ -177,6 +186,141 @@ public class BabyWidget extends AppWidgetProvider {
         }
         v.setOnClickPendingIntent(R.id.q_back, tap(c, BACK, null));
         return v;
+    }
+
+    /** How much bigger the phone's text setting makes everything. */
+    private static float large(Context c) { return Math.max(1, c.getResources().getConfiguration().fontScale); }
+
+    /** What only the large size has: past feeds, the whole log, or the last 7 days as charts. */
+    private static void big(Context c, RemoteViews v, List<Entry> log, long now, ZoneId zone, int widthDp, int heightDp, boolean timer, Entry fed) {
+        Db db = Db.get(c);
+        String view = db.state().getString("view", "feeds"), unit = db.unit();
+        boolean trends = view.equals("trends");
+        show(v, R.id.fed_amount, fed != null);
+        if (fed != null) v.setTextViewText(R.id.fed_amount, fed.amount);
+        show(v, R.id.fix, timer);
+        // The charts take more room than a list, which can shrink. Leave out other parts before the buttons get cut off.
+        float room = heightDp / large(c) - (trends ? 90 : 0);
+        show(v, R.id.line, room >= 450);
+        show(v, R.id.tiles, !trends || room >= 380);
+        tab(c, v, R.id.v_feeds, "feeds", view);
+        tab(c, v, R.id.v_all, "all", view);
+        tab(c, v, R.id.v_trends, "trends", view);
+
+        List<Rules.Day> days = Rules.days(log, now, zone);
+        show(v, R.id.trends, trends);
+        if (trends) charts(c, v, days, Rules.day(now, zone), widthDp == 0 ? 340 : widthDp, unit);
+
+        List<RemoteViews> rows = new ArrayList<>();
+        if (trends) for (Rules.Day d : days) rows.add(dayRow(c, d, now, zone, unit));
+        else {
+            LocalDate last = null;
+            for (int i = 0; i < log.size() && rows.size() < MOST_ROWS; i++) {
+                Entry e = log.get(i);
+                if (e.at <= db.cleared()) break;
+                if (view.equals("feeds") && !e.kind.equals("fed")) continue;
+                LocalDate date = Rules.day(e.at, zone);
+                if (!date.equals(last)) for (Rules.Day d : days) if (d.date.equals(date)) rows.add(dayRow(c, d, now, zone, unit));
+                last = date;
+                rows.add(entryRow(c, e, Rules.gap(log, i), db, zone));
+            }
+        }
+        show(v, R.id.empty, rows.isEmpty());
+        v.setTextViewText(R.id.empty, db.cleared() > 0 ? "Nothing since you cleared the list" : trends || !view.equals("feeds") ? "Nothing logged yet" : "No feeds logged yet");
+        boolean scrolls = Build.VERSION.SDK_INT >= 31;
+        show(v, R.id.list, scrolls && !rows.isEmpty());
+        show(v, R.id.rows, !scrolls && !rows.isEmpty());
+        if (scrolls) {
+            RemoteViews.RemoteCollectionItems.Builder items = new RemoteViews.RemoteCollectionItems.Builder().setViewTypeCount(2);
+            for (int i = 0; i < rows.size(); i++) items.addItem(i, rows.get(i));
+            v.setRemoteAdapter(R.id.list, items.build());
+            v.setPendingIntentTemplate(R.id.list, Alarms.open(c, trends ? "trends" : "log"));
+        } else {
+            v.removeAllViews(R.id.rows);
+            for (int i = 0; i < Math.min(rows.size(), 20); i++) v.addView(R.id.rows, rows.get(i));
+            v.setOnClickPendingIntent(R.id.rows, Alarms.open(c, trends ? "trends" : "log"));
+        }
+    }
+
+    private static void tab(Context c, RemoteViews v, int id, String name, String view) {
+        v.setInt(id, "setBackgroundResource", name.equals(view) ? R.drawable.w_tab_on : 0);
+        v.setTextColor(id, c.getColor(name.equals(view) ? R.color.text : R.color.soft));
+        v.setOnClickPendingIntent(id, tap(c, VIEW, name));
+    }
+
+    private static RemoteViews dayRow(Context c, Rules.Day d, long now, ZoneId zone, String unit) {
+        RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.w_day);
+        r.setTextViewText(R.id.d_name, Rules.dayName(d.date, now, zone));
+        r.setTextViewText(R.id.d_total, d.line(unit));
+        r.setOnClickFillInIntent(R.id.row, new Intent());
+        return r;
+    }
+
+    private static RemoteViews entryRow(Context c, Entry e, String gap, Db db, ZoneId zone) {
+        RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.w_entry);
+        boolean food = e.kind.equals("fed") || e.kind.equals("made"), theirs = db.shared() && e.by != null && !e.by.equals(db.name());
+        r.setImageViewResource(R.id.e_icon, e.kind.equals("fed") ? R.drawable.w_fed : e.kind.equals("made") ? R.drawable.w_made : e.kind.equals("slept") ? R.drawable.w_moon : R.drawable.w_sun);
+        r.setInt(R.id.e_icon, "setColorFilter", c.getColor(food ? R.color.accent : R.color.soft));
+        r.setTextViewText(R.id.e_what, Rules.label(e));
+        r.setTextViewText(R.id.e_more, theirs ? gap.isEmpty() ? e.by : gap + " · " + e.by : gap);
+        r.setTextViewText(R.id.e_time, Rules.clock(e.at, zone));
+        r.setOnClickFillInIntent(R.id.row, new Intent());
+        return r;
+    }
+
+    private static void charts(Context c, RemoteViews v, List<Rules.Day> days, LocalDate today, int widthDp, String unit) {
+        double[] eaten = new double[7], slept = new double[7];
+        double ml = 0, feeds = 0, ms = 0;
+        int logged = 0;
+        for (Rules.Day d : days) {
+            int i = 6 - (int) ChronoUnit.DAYS.between(d.date, today);
+            if (i < 0 || i > 6) continue;
+            logged++;
+            ml += eaten[i] = d.ml;
+            feeds += d.feeds;
+            ms += slept[i] = d.slept;
+        }
+        boolean amounts = ml > 0;
+        String[] top = new String[7], bottom = new String[7];
+        if (!amounts) for (Rules.Day d : days) {
+            int i = 6 - (int) ChronoUnit.DAYS.between(d.date, today);
+            if (i >= 0 && i <= 6) eaten[i] = d.feeds;
+        }
+        for (int i = 0; i < 7; i++) {
+            top[i] = eaten[i] == 0 ? "" : amounts ? Rules.amount(eaten[i], unit) : Rules.round(eaten[i], 0);
+            bottom[i] = slept[i] == 0 ? "" : Rules.hours(slept[i]);
+        }
+        int n = Math.max(1, logged);
+        v.setTextViewText(R.id.eaten_title, amounts ? "Eaten · avg " + Rules.amount(ml / n, unit) + " " + unit : "Feeds · avg " + Rules.round(feeds / n, 1));
+        v.setTextViewText(R.id.slept_title, ms > 0 ? "Sleep · avg " + Rules.hours(ms / n) + " h" : "Sleep");
+        v.setImageViewBitmap(R.id.eaten, bars(c, eaten, top, today, widthDp, R.color.accent));
+        v.setImageViewBitmap(R.id.slept, bars(c, slept, bottom, today, widthDp, R.color.soft));
+    }
+
+    /** Seven bars with their values and weekdays. Today's bar is faded, because the day is not over. */
+    private static Bitmap bars(Context c, double[] values, String[] labels, LocalDate today, int widthDp, int color) {
+        float dp = c.getResources().getDisplayMetrics().density, w = Math.max(80, (widthDp - 40) / 2f) * dp, h = 84 * dp, step = w / 7;
+        Bitmap b = Bitmap.createBitmap((int) w, (int) h, Bitmap.Config.ARGB_8888);
+        Canvas g = new Canvas(b);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        p.setTextAlign(Paint.Align.CENTER);
+        double most = 0;
+        for (double x : values) most = Math.max(most, x);
+        float base = h - 17 * dp, room = base - 16 * dp;
+        for (int i = 0; i < 7; i++) {
+            float x = step * (i + 0.5f), bar = most == 0 ? 0 : (float) (values[i] / most) * room;
+            p.setColor(c.getColor(bar > 0 ? color : R.color.track));
+            if (i == 6 && bar > 0) p.setAlpha(150);
+            g.drawRoundRect(x - step * 0.34f, base - Math.max(bar, 2 * dp), x + step * 0.34f, base, 3 * dp, 3 * dp, p);
+            p.setColor(c.getColor(R.color.text));
+            p.setTextSize(11 * dp);
+            p.setTextSize(Math.min(11 * dp, 11 * dp * (step - dp) / Math.max(1, p.measureText(labels[i]))));
+            g.drawText(labels[i], x, base - bar - 4 * dp, p);
+            p.setTextSize(12 * dp);
+            p.setColor(c.getColor(i == 6 ? R.color.text : R.color.soft));
+            g.drawText(today.minusDays(6 - i).getDayOfWeek().getDisplayName(TextStyle.NARROW, Locale.US), x, h - 4 * dp, p);
+        }
+        return b;
     }
 
     private static void show(RemoteViews v, int id, boolean on) { v.setViewVisibility(id, on ? View.VISIBLE : View.GONE); }
