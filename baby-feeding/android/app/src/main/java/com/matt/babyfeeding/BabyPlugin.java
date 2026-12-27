@@ -139,9 +139,19 @@ public class BabyPlugin extends Plugin {
         }, "install").start();
     }
 
-    /** Opens the barcode scanner. Answers with an empty code if it was closed. */
+    /** Opens the scanner, for barcodes or (qr) for an invite. Answers with an empty code if it was closed. */
     @PluginMethod
     public void scan(PluginCall call) { getActivity().runOnUiThread(() -> Scanner.scan(getActivity(), call)); }
+
+    /** The copied text. The page asks only when "Paste invite" is tapped, because a web view may not read it. */
+    @PluginMethod
+    public void paste(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            android.content.ClipData d = ((android.content.ClipboardManager) getContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE)).getPrimaryClip();
+            CharSequence t = d == null || d.getItemCount() == 0 ? "" : d.getItemAt(0).coerceToText(getContext());
+            call.resolve(new JSObject().put("text", t == null ? "" : t.toString()));
+        });
+    }
 
     /** Reads the text in a photo: data is a JPEG in base64, the answer is lines with their place. */
     @PluginMethod
