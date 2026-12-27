@@ -147,9 +147,8 @@ if key:
         tap(hint)
         time.sleep(1)
         subprocess.run([ADB, "shell", "input", "text", value], check=True, timeout=60)
-        adb("shell", "input", "keyevent", "111", check=False)  # Hides the keyboard, and not the window.
         time.sleep(1)
-        wait("^Add an app from GitHub$")
+    shot("6b-filled")
     tap("^Add$")
     wait("^From Godfathersmerf/Flashcards$")
     wait(r"^Version 1\.0\.\d+ · up to date", after="^From Godfathersmerf/Flashcards$")

@@ -219,6 +219,7 @@ class MainActivity : Activity() {
                 else add(name, t, keyField.text.toString().trim().ifEmpty { null })
             }
             .setNegativeButton("Cancel", null).show()
+            .setCanceledOnTouchOutside(false) // A stray tap would lose a pasted key.
     }
 
     private fun add(repo: String, tag: String, key: String?) {
