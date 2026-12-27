@@ -139,6 +139,23 @@ public class BabyPlugin extends Plugin {
         }, "install").start();
     }
 
+    /** Opens the barcode scanner. Answers with an empty code if it was closed. */
+    @PluginMethod
+    public void scan(PluginCall call) { getActivity().runOnUiThread(() -> Scanner.scan(getActivity(), call)); }
+
+    /** Reads the text in a photo: data is a JPEG in base64, the answer is lines with their place. */
+    @PluginMethod
+    public void readLabel(PluginCall call) { Scanner.read(call.getString("data", ""), call); }
+
+    /** Asks one of the two food databases. Not from the page, because they don't all allow web pages to ask. */
+    @PluginMethod
+    public void lookup(PluginCall call) {
+        new Thread(() -> {
+            try { call.resolve(Scanner.lookup(call.getString("url", ""))); }
+            catch (Exception e) { call.reject("No answer. " + e.getMessage()); }
+        }, "lookup").start();
+    }
+
     @PluginMethod
     public void noteState(PluginCall call) {
         boolean on = getContext().getSystemService(NotificationManager.class).areNotificationsEnabled();

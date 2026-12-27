@@ -73,6 +73,7 @@ final class Rules {
         for (Entry e : log) {
             if (!e.kind.equals("fed") || !day(e.at, zone).equals(today)) continue;
             feeds++;
+            if (e.food != null) continue; // solid food is no milk
             Matcher m = AMOUNT.matcher(e.amount);
             if (!m.find()) { same = false; continue; }
             String u = m.group(2).toLowerCase(Locale.ROOT).startsWith("o") ? "oz" : "ml";
