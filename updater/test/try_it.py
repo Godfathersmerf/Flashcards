@@ -1,12 +1,12 @@
 """Uses App Updater on a running emulator like a person would, with the real releases on GitHub.
 
-try_it.py <AppUpdater.apk> <an older KanaCards.apk> <folder for screenshots>
+try_it.py <AppUpdater.apk> <an older KanaCards.apk> <folder for screenshots> <Trial.apk>
 """
 import os, re, subprocess, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 
 ADB = os.environ["ANDROID_HOME"] + "/platform-tools/adb"
-updater, old_kana, shots = sys.argv[1:]
+updater, old_kana, shots, trial = sys.argv[1:]
 os.makedirs(shots, exist_ok=True)
 ME, KANA, BABY = "com.matt.appupdater", "com.matt.kanacards", "com.matt.babyfeeding"
 
@@ -134,30 +134,73 @@ shot("4-done")
 adb("shell", "cmd", "uimode", "night", "yes")
 time.sleep(4)
 shot("5-dark")
-adb("shell", "input", "swipe", "500", "1800", "500", "300")
-time.sleep(1)
+
+
+def scroll():
+    adb("shell", "input", "swipe", "500", "1900", "500", "300", "300")
+    time.sleep(1)
+
+
+def type_in(hint, value):
+    tap(hint)
+    time.sleep(1)
+    # In pieces, because Android drops letters when a long text is typed at once.
+    for i in range(0, len(value), 20):
+        subprocess.run([ADB, "shell", "input", "text", value[i:i + 20]], check=True, timeout=60)
+
+
+# One app by name, from a public repository.
+scroll()
+shot("6-bottom")
 tap("Add an app from GitHub")
 wait("Repository, such as")
-shot("6-add")
+type_in("^Repository, such as", "Godfathersmerf/Flashcards")
+type_in("^Release tag or branch", "latest")
+tap("^Add$")
+time.sleep(5)
+adb("shell", "input", "swipe", "500", "600", "500", "1900", "300")
+wait("^From Godfathersmerf/Flashcards$")
+print("Added an app by its repository")
 
-# Adds Kana Cards again as if its repository were private. The run's own GitHub key stands for the owner's.
-key = os.environ.get("GH_TOKEN")
-if key:
-    ask = urllib.request.Request("https://api.github.com/repos/Godfathersmerf/Flashcards/releases/tags/latest", headers={"Authorization": f"Bearer {key}"})
-    print("GitHub's answer to this key without the app:", urllib.request.urlopen(ask, timeout=30).status)
-    for hint, value in (("^Repository, such as", "Godfathersmerf/Flashcards"), ("^Release tag or branch", "latest"), ("^Key ", key)):
-        tap(hint)
-        time.sleep(1)
-        # In pieces, because Android drops letters when a long text is typed at once.
-        for i in range(0, len(value), 20):
-            subprocess.run([ADB, "shell", "input", "text", value[i:i + 20]], check=True, timeout=60)
-        time.sleep(1)
-    shot("6b-filled")
-    typed = [len(n.get("text")) for n in nodes() if n.get("password") == "true"]
-    print("Key length", len(key), "typed", typed)
-    tap("^Add$")
-    wait("^From Godfathersmerf/Flashcards$")
-    wait(r"^Version 1\.0\.\d+ · up to date", after="^From Godfathersmerf/Flashcards$")
-    shot("7-added")
-    print("Added an app from a repository with a key")
+# Updates by themselves. "-i" makes App Updater the one that installed the app, as after a first update.
+if have_old:
+    adb("uninstall", KANA)
+    adb("install", "-i", ME, old_kana)
+    scroll()
+    tap("^Update apps by themselves$")
+    time.sleep(2)
+    shot("7-by-themselves")
+    adb("shell", "input", "keyevent", "HOME")
+    before = build(KANA)
+    adb("shell", "cmd", "jobscheduler", "run", "-f", ME, "1")
+    if wait_build(KANA, before):
+        raise SystemExit("Android asked, so it didn't update by itself")
+    print("With no tap, Kana Cards went from build", before, "to", build(KANA))
+
+# Private apps, against a pretend GitHub: one repository whose release is unsigned and whose signed APK is in a branch,
+# and one with no app at all.
+adb("uninstall", BABY)
+adb("install", trial)
+TRIAL = ME + ".trial"
+adb("shell", "pm", "grant", TRIAL, "android.permission.POST_NOTIFICATIONS")
+adb("shell", "appops", "set", TRIAL, "REQUEST_INSTALL_PACKAGES", "allow")
+time.sleep(2)
+adb("shell", "am", "start", "-n", f"{TRIAL}/{ME}.MainActivity")
+wait(r"update is ready|up to date|couldn't be checked")
+tap("^Set up private apps$")
+wait("^Paste the key$")
+shot("8-key")
+type_in("^Paste the key$", "wrong-key")
+tap("^Save$")
+wait("didn't accept the key")
+type_in("^Paste the key$", "good-key")
+tap("^Save$")
+wait("^From me/alpha$")
+wait("^Your key is saved on this phone")
+shot("9-private")
+tap("^Install$", after="^From me/alpha$")
+wait_build(BABY, None)
+wait("up to date", after="^From me/alpha$")
+shot("10-private-installed")
+print("One key found the private app, passed over the unsigned APK and installed build", build(BABY))
 print("All good")

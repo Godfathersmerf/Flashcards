@@ -19,6 +19,7 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
 import java.util.concurrent.Executors
 
@@ -100,11 +101,45 @@ class MainActivity : Activity() {
         if (checked > 0) list.addView(text("Checked " + DateUtils.formatDateTime(this, checked, DateUtils.FORMAT_SHOW_TIME or if (DateUtils.isToday(checked)) 0 else DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_SHOW_DATE), 14f, soft))
         if (ready.size > 1) list.addView(button("Update all ${ready.size} apps", filled = true) { install(ready) }, wide(12))
 
-        for (item in items) list.addView(row(item), wide(12))
+        for (item in items.filter { !it.private }) list.addView(row(item), wide(12))
 
-        list.addView(button("Check for updates", filled = false) { check() }, wide(20))
+        privateApps(items.filter { it.private })
+        list.addView(text("Updates", 20f, Color.WHITE, bold = true), wide(24))
+        if (Build.VERSION.SDK_INT >= 31) autoSwitch()
+
+        list.addView(button("Check for updates", filled = false) { check() }, wide(12))
         list.addView(button("Add an app from GitHub", filled = false) { addDialog() }, wide(8))
-        list.addView(text("Updates keep each app's data. Nothing installs until you tap.", 14f, soft), wide(12))
+        list.addView(text("Updates keep each app's data. " + if (Shelf.auto(this)) "" else "Nothing installs until you tap.", 14f, soft), wide(12))
+    }
+
+    private fun privateApps(items: List<Item>) {
+        list.addView(text("Private apps", 20f, Color.WHITE, bold = true), wide(24))
+        for (item in items) list.addView(row(item), wide(8))
+        if (Shelf.key(this) == null) {
+            list.addView(text("Enter one GitHub key once. App Updater then finds the apps in your private repositories by itself.", 14f, soft))
+            list.addView(button("Set up private apps", filled = true) { keyDialog() }, wide(8))
+            return
+        }
+        Shelf.privateNote?.let { list.addView(text(it, 14f, warning), wide(8)) }
+        val ends = Shelf.keyExpires(this)
+        val soon = ends != null && ends - System.currentTimeMillis() < 14 * DateUtils.DAY_IN_MILLIS
+        val date = ends?.let { " It works until " + DateUtils.formatDateTime(this, it, DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_YEAR) + "." } ?: ""
+        list.addView(text("Your key is saved on this phone.$date New apps in the repositories it can read show up here by themselves.", 14f, if (soon) warning else soft), wide(8))
+        list.addView(button("Change or remove the key", filled = false) { keyDialog() }, wide(8))
+    }
+
+    private fun autoSwitch() {
+        val s = Switch(this).apply {
+            text = "Update apps by themselves"; textSize = 16f; setTextColor(Color.WHITE); minHeight = dp(48)
+            isChecked = Shelf.auto(this@MainActivity)
+            isEnabled = !Work.busy
+            setOnCheckedChangeListener { _, on ->
+                val set = { Shelf.setAuto(this@MainActivity, on); Daily.watch(this@MainActivity); draw() }
+                if (on && !Installer.allowed(this@MainActivity)) { isChecked = false; askToAllow { set() } } else set()
+            }
+        }
+        list.addView(s, wide(4))
+        list.addView(text("Once a day, while the phone isn't in use. Android may ask you to confirm the first update of each app, and you get a notification when it does.", 14f, soft))
     }
 
     private fun row(item: Item): View {
@@ -165,10 +200,7 @@ class MainActivity : Activity() {
 
     private fun install(items: List<Item>) {
         if (!Installer.allowed(this)) {
-            AlertDialog.Builder(this).setTitle("Allow installs first")
-                .setMessage("Android asks for this once. Turn on \"Allow from this source\" for App Updater, then come back. The install carries on by itself.")
-                .setPositiveButton("Open the setting") { _, _ -> afterAllowed = { install(items) }; startActivity(Installer.allowScreen(this)) }
-                .setNegativeButton("Not now", null).show()
+            askToAllow { install(items) }
             return
         }
         val c = applicationContext
@@ -188,45 +220,83 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun askToAllow(then: () -> Unit) {
+        AlertDialog.Builder(this).setTitle("Allow installs first")
+            .setMessage("Android asks for this once. Turn on \"Allow from this source\" for App Updater, then come back. It carries on by itself.")
+            .setPositiveButton("Open the setting") { _, _ -> afterAllowed = then; startActivity(Installer.allowScreen(this)) }
+            .setNegativeButton("Not now", null).show()
+    }
+
     private fun removeDialog(item: Item) {
         AlertDialog.Builder(this).setTitle("Remove ${item.name} from the list?")
-            .setMessage("The app and its data stay on your phone. Its saved GitHub key is deleted.")
+            .setMessage("The app and its data stay on your phone.")
             .setPositiveButton("Remove") { _, _ -> val c = applicationContext; Work.run("Removing…") { Shelf.remove(c, item); Work.notes.remove(item.pkg) } }
             .setNegativeButton("Keep", null).show()
     }
 
-    private fun addDialog(repo: String = "", tag: String = "", problem: String? = null) {
-        val form = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(8), dp(24), 0) }
-        fun field(hint: String, value: String, secret: Boolean = false) = EditText(this).apply {
-            this.hint = hint; setText(value); isSingleLine = true
-            inputType = InputType.TYPE_CLASS_TEXT or (if (secret) InputType.TYPE_TEXT_VARIATION_PASSWORD else InputType.TYPE_TEXT_VARIATION_URI)
-            importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
-        }.also { form.addView(it, wide(4)) }
+    private fun form() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(24), dp(8), dp(24), 0) }
+
+    private fun LinearLayout.field(hint: String, value: String, secret: Boolean = false) = EditText(this@MainActivity).apply {
+        this.hint = hint; setText(value); isSingleLine = true
+        inputType = InputType.TYPE_CLASS_TEXT or (if (secret) InputType.TYPE_TEXT_VARIATION_PASSWORD else InputType.TYPE_TEXT_VARIATION_URI)
+        importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO
+    }.also { addView(it, wide(4)) }
+
+    private fun open(url: String) = startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+
+    private fun keyDialog(problem: String? = null) {
+        val c = applicationContext
+        val form = form()
         if (problem != null) form.addView(text(problem, 15f, warning))
-        val repoField = field("Repository, such as owner/name", repo)
-        val tagField = field("Release tag or branch (empty = newest)", tag)
-        val keyField = field("Key (only if it's private)", "", secret = true)
-        form.addView(text("A private repository needs a read-only key from GitHub. Choose \"Only select repositories\" and pick the app's repository. The key stays on this phone.", 14f, soft))
+        form.addView(text("1. Make a key. On GitHub, choose \"Only select repositories\" and pick every private repository that holds an app.", 15f, Color.WHITE))
         form.addView(button("Make a key on GitHub", filled = false) {
-            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/settings/personal-access-tokens/new?name=App+Updater&expires_in=366&contents=read")))
-        }, wide(8))
+            open("https://github.com/settings/personal-access-tokens/new?name=App+Updater&expires_in=366&contents=read")
+        }, wide(4))
+        form.addView(text("2. Copy it, come back and paste it here.", 15f, Color.WHITE), wide(8))
+        val field = form.field("Paste the key", "", secret = true)
+        form.addView(text("The key can only read. It stays on this phone and goes only to GitHub. To add an app later, edit the key on GitHub and pick its repository too.", 14f, soft))
+        val d = AlertDialog.Builder(this).setTitle("Private apps").setView(ScrollView(this).apply { addView(form) })
+            .setPositiveButton("Save") { _, _ ->
+                val key = field.text.toString().trim()
+                if (key.isEmpty()) keyDialog("Paste the key first.")
+                else Work.run("Looking for your private apps…") {
+                    try {
+                        Shelf.setKey(c, key)
+                        Shelf.refresh(c)
+                    } catch (e: Exception) { runOnUiThread { if (visible) keyDialog(Shelf.explain(e)) } }
+                }
+            }
+            .setNegativeButton("Cancel", null)
+        if (Shelf.key(this) != null) d.setNeutralButton("Remove key") { _, _ ->
+            AlertDialog.Builder(this).setTitle("Remove the key?")
+                .setMessage("Your private apps leave this list and stop getting updates. The apps and their data stay on your phone.")
+                .setPositiveButton("Remove") { _, _ -> Work.run("Removing…") { Shelf.forgetKey(c) } }.setNegativeButton("Keep", null).show()
+        }
+        d.show().setCanceledOnTouchOutside(false) // A stray tap would lose a pasted key.
+    }
+
+    private fun addDialog(repo: String = "", tag: String = "", problem: String? = null) {
+        val form = form()
+        if (problem != null) form.addView(text(problem, 15f, warning))
+        val repoField = form.field("Repository, such as owner/name", repo)
+        val tagField = form.field("Release tag or branch (empty = newest)", tag)
+        form.addView(text("For one app that isn't on the list. Private ones are found by themselves once you set up private apps.", 14f, soft))
         AlertDialog.Builder(this).setTitle("Add an app from GitHub").setView(ScrollView(this).apply { addView(form) })
             .setPositiveButton("Add") { _, _ ->
                 val typed = repoField.text.toString()
                 val t = tagField.text.toString().trim()
                 val name = GitHub.repoName(typed)
                 if (name == null) addDialog(typed, t, "Write the repository as owner/name, or paste its GitHub link.")
-                else add(name, t, keyField.text.toString().trim().ifEmpty { null })
+                else add(name, t)
             }
-            .setNegativeButton("Cancel", null).show()
-            .setCanceledOnTouchOutside(false) // A stray tap would lose a pasted key.
+            .setNegativeButton("Cancel", null).show().setCanceledOnTouchOutside(false)
     }
 
-    private fun add(repo: String, tag: String, key: String?) {
+    private fun add(repo: String, tag: String) {
         val c = applicationContext
         Work.run("Looking for an app in $repo…") {
             try {
-                Shelf.add(c, repo, tag, key)
+                Shelf.add(c, repo, tag)
                 Shelf.refresh(c)
             } catch (e: Exception) {
                 runOnUiThread { if (visible) addDialog(repo, tag, Shelf.explain(e)) }

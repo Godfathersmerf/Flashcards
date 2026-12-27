@@ -15,8 +15,28 @@ android {
         versionName = "1.0." + (System.getenv("BUILD_NUMBER") ?: "0")
     }
 
-    // No signingConfig: the workflow signs the release with the private key.
-    buildTypes { release { isMinifyEnabled = false } }
+    buildFeatures { buildConfig = true }
+    buildTypes {
+        // No signingConfig: the workflow signs the release with the private key.
+        release {
+            isMinifyEnabled = false
+            buildConfigField("String", "API", "\"https://api.github.com\"")
+            manifestPlaceholders["cleartext"] = "false"
+        }
+        // Only for the phone test: the same app, but asking a pretend GitHub on the computer that runs the test.
+        create("trial") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".trial"
+            signingConfig = signingConfigs.getByName("debug")
+            buildConfigField("String", "API", "\"http://10.0.2.2:8765\"")
+            manifestPlaceholders["cleartext"] = "true"
+        }
+    }
+    // Android Studio's debug build talks to the real GitHub too.
+    buildTypes.getByName("debug") {
+        buildConfigField("String", "API", "\"https://api.github.com\"")
+        manifestPlaceholders["cleartext"] = "false"
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

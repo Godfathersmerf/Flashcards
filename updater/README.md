@@ -3,7 +3,7 @@
 One Android app that lists the owner's homemade apps, shows which build is installed and which is newest, and installs or updates each one with a tap. "Update all" does every update that is ready.
 
 - **Install:** open the [app-updater release](https://github.com/Godfathersmerf/Flashcards/releases/tag/app-updater) on the phone and tap `AppUpdater.apk`. After that it updates itself, from its own list.
-- **It never installs without a tap.** Once a day it looks for updates and shows one notification.
+- **It installs only on a tap,** unless the owner turns on "Update apps by themselves". Once a day it looks for updates and shows one notification.
 - **No widget:** there is nothing to do with it many times a day, and the notification covers the rest.
 
 ## Putting an app on the list
@@ -16,7 +16,18 @@ One Android app that lists the owner's homemade apps, shows which build is insta
 
 `package` must be the application id of the APK, or the install is refused. This file is public, so leave private apps out of it.
 
-**From a private repository:** in the app, tap "Add an app from GitHub", write `owner/name` and paste a read-only key. This needs only a signed APK, no `version.json`: the app reads the name and version from the APK. The APK can be in a release, or a file at the top of a branch. Write the release tag or the branch name, or leave it empty to follow the newest release that isn't marked as a test. Unsigned APKs are refused. The key stays in the app's own storage, is sent only to `api.github.com`, and isn't backed up.
+**From a private repository:** nothing to list. In the app, the owner taps "Set up private apps" once and pastes a read-only key that covers those repositories. App Updater looks through them for APKs and adds what it finds, also later ones. To add a repository, edit the key on GitHub.
+
+- It needs a signed APK, in a release or as a file at the top of a branch. No `version.json`: the app reads the name and version from the APK. Raise the version code with every build.
+- It takes the newest release that isn't marked as a test, then other releases, then branches. Unsigned APKs are passed over.
+- One app per repository.
+- The key stays in the app's own storage, is sent only to `api.github.com`, and isn't backed up. The app says when it ends.
+
+**One app by name:** "Add an app from GitHub" takes `owner/name` and, if needed, a release tag or a branch.
+
+## Updating without taps
+
+"Update apps by themselves" is off until the owner turns it on. It needs Android 12, and runs once a day while the phone isn't in use. Android allows this only for apps that App Updater installed or updated before, so it asks once for each app. An app that updates itself in between is asked for again.
 
 ## How it stays safe
 
@@ -25,4 +36,4 @@ One Android app that lists the owner's homemade apps, shows which build is insta
 
 ## Building
 
-`.github/workflows/updater.yml` runs the tests, signs the APK with Kana Cards' private key from `SIGNING_KEYS`, and then uses the app on an Android emulator: it updates an older Kana Cards, checks that its data is still there, and installs Baby Feeding ([`test/try_it.py`](test/try_it.py)). Main publishes to the release `app-updater`. Other branches publish to `app-updater-preview`, with screenshots, and no phone looks there.
+`.github/workflows/updater.yml` runs the tests, signs the APK with Kana Cards' private key from `SIGNING_KEYS`, and then uses the app on an Android emulator: it updates an older Kana Cards, checks that its data is still there, installs Baby Feeding, updates without a tap, and finds a private app with a key ([`test/try_it.py`](test/try_it.py)). The last part asks a pretend GitHub ([`test/pretend_github.py`](test/pretend_github.py)). Main publishes to the release `app-updater`. Other branches publish to `app-updater-preview`, with screenshots, and no phone looks there.

@@ -31,7 +31,7 @@ jobs:
           cache-read-only: false
       - name: Test and build
         working-directory: updater
-        run: gradle testReleaseUnitTest assembleRelease --no-daemon
+        run: gradle testReleaseUnitTest assembleRelease assembleTrial --no-daemon
       # Uses Kana Cards' private key, which is already in the secret. Android allows one key for several apps.
       # Don't change it later: phones refuse an update signed with another key.
       - name: Sign with the private key
@@ -64,6 +64,17 @@ jobs:
             ${{ env.APK }}
             version.json
 
+      # The phone test's own version of the app, and an APK that Android can't install.
+      - run: |
+          cp updater/app/build/outputs/apk/trial/app-trial.apk Trial.apk
+          cp updater/app/build/outputs/apk/release/app-release-unsigned.apk Unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ForTheTest
+          path: |
+            Trial.apk
+            Unsigned.apk
+
   # Installs real releases with the app on a real Android system, the way a person would.
   try-it:
     needs: build
@@ -78,6 +89,10 @@ jobs:
         with:
           name: AppUpdater
           path: apks
+      - uses: actions/download-artifact@v4
+        with:
+          name: ForTheTest
+          path: test-apks
       - name: Get an older Kana Cards to update
         env:
           GH_TOKEN: ${{ github.token }}
@@ -108,7 +123,10 @@ jobs:
       - name: Use the app
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 updater/test/try_it.py apks/AppUpdater.apk old/KanaCards.apk shots
+        run: |
+          gh release download baby-feeding -R "$GITHUB_REPOSITORY" -p '*.apk' -D test-apks
+          python3 updater/test/pretend_github.py test-apks/Unsigned.apk test-apks/BabyFeeding.apk > pretend.log 2>&1 &
+          python3 updater/test/try_it.py apks/AppUpdater.apk old/KanaCards.apk shots test-apks/Trial.apk || { cat pretend.log; exit 1; }
       - name: Keep the pictures on this branch's test release
         if: always() && github.ref != 'refs/heads/main'
         env:

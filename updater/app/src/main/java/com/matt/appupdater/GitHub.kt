@@ -24,6 +24,9 @@ class Asset(val stamp: String, val apk: Download)
 /** Reads releases. Plain Java networking, so the tests can run it against a pretend GitHub. */
 object GitHub {
     var api = "https://api.github.com"
+    /** When the last key that was used stops working, as GitHub writes it. */
+    @Volatile var keyExpires: String? = null
+        private set
     private const val MAX_APK = 300L * 1024 * 1024
 
     fun feed(url: String): Feed = parseFeed(url, text(url, null))
@@ -50,12 +53,37 @@ object GitHub {
             val release = try { text("$api/repos/$repo/releases/tags/${encode(place)}", key) } catch (e: Refused) { if (e.code == 404) null else throw e }
             if (release != null) apkIn(JSONObject(release), key) else apkInBranch(repo, place, key)
         } else {
-            val all = JSONArray(text("$api/repos/$repo/releases?per_page=30", key))
-            val releases = (0 until all.length()).map { all.getJSONObject(it) }.filter { !it.optBoolean("draft") }
-            // Finished releases first. A test release counts only when there is nothing else.
-            releases.sortedBy { it.optBoolean("prerelease") }.firstNotNullOfOrNull { apkIn(it, key) }
+            releases(repo, key).firstNotNullOfOrNull { apkIn(it, key) }
         }
         return found ?: throw IOException("There is no APK there")
+    }
+
+    /** Finished releases first, newest first. A test release counts only when there is nothing else. */
+    private fun releases(repo: String, key: String?): List<JSONObject> {
+        val all = JSONArray(text("$api/repos/$repo/releases?per_page=30", key))
+        return (0 until all.length()).map { all.getJSONObject(it) }.filter { !it.optBoolean("draft") }.sortedBy { it.optBoolean("prerelease") }
+    }
+
+    /** The private repositories that this key can read. */
+    fun privateRepos(key: String): List<String> {
+        val all = JSONArray(text("$api/user/repos?visibility=private&per_page=100", key))
+        return (0 until all.length()).map { all.getJSONObject(it) }.filter { it.optBoolean("private") }.map { it.getString("full_name") }
+    }
+
+    /** Every place in a repository that holds an APK, best first, with the name to find it by next time. */
+    fun candidates(repo: String, key: String?): Sequence<Pair<String, Asset>> = sequence {
+        val releases = releases(repo, key)
+        var first = true
+        for (r in releases) apkIn(r, key)?.let {
+            yield((if (first) "" else r.getString("tag_name")) to it)
+            first = false
+        }
+        val tags = releases.map { it.getString("tag_name") }
+        val branches = JSONArray(text("$api/repos/$repo/branches?per_page=20", key))
+        for (i in 0 until branches.length()) {
+            val name = branches.getJSONObject(i).getString("name")
+            if (name !in tags) apkInBranch(repo, name, key)?.let { yield(name to it) }
+        }
     }
 
     private fun encode(s: String) = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
@@ -133,6 +161,7 @@ object GitHub {
             h.setRequestProperty("User-Agent", "app-updater")
             if (key != null && url.startsWith("$api/")) h.setRequestProperty("Authorization", "Bearer $key")
             val code = h.responseCode
+            if (key != null && url.startsWith("$api/")) keyExpires = h.getHeaderField("github-authentication-token-expiration")
             if (code == 200) return h
             val next = h.getHeaderField("Location")
             h.disconnect()

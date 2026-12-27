@@ -42,13 +42,16 @@ class GitHubTest {
             path.endsWith("/releases/tags/v1") -> 200 to release("v1", 1, false).toByteArray()
             path.contains("/assets/") -> 200 to apk
             path == "/api/repos/me/private/contents" && "ref=app " in lines[0] -> 200 to """[{"type":"dir","name":"old.apk","sha":"d","size":0},
-                {"type":"file","name":"app-unsigned.apk","sha":"u","size":5},{"type":"file","name":"goals.apk","sha":"abc","size":${apk.size}}]""".toByteArray()
+                {"type":"file","name":"app-unsigned.apk","sha":"u","size":5},{"type":"file","name":"signed.apk","sha":"abc","size":${apk.size}}]""".toByteArray()
+            path == "/api/user/repos" -> 200 to """[{"full_name":"me/private","private":true},{"full_name":"me/open","private":false}]""".toByteArray()
+            path == "/api/repos/me/private/branches" -> 200 to """[{"name":"main"},{"name":"app"}]""".toByteArray()
+            path == "/api/repos/me/private/contents" && "ref=main" in lines[0] -> 200 to "[]".toByteArray()
             path == "/api/repos/me/private/git/blobs/abc" && lines.any { it.equals("Accept: application/vnd.github.raw+json", true) } -> 200 to apk
             path == "/api/away" -> 302 to ByteArray(0)
             else -> 404 to ByteArray(0)
         }
         s.getOutputStream().apply {
-            write("HTTP/1.1 $code X\r\nContent-Length: ${body.size}\r\nConnection: close\r\nLocation: http://127.0.0.1:${server.localPort}/files\r\n\r\n".toByteArray())
+            write("HTTP/1.1 $code X\r\nContent-Length: ${body.size}\r\nConnection: close\r\ngithub-authentication-token-expiration: 2027-12-27 02:46:35 UTC\r\nLocation: http://127.0.0.1:${server.localPort}/files\r\n\r\n".toByteArray())
             write(body)
             flush()
         }
@@ -103,11 +106,19 @@ class GitHubTest {
     fun branchOfAPrivateRepository() {
         val a = GitHub.asset("me/private", "app", "good")
         assertEquals("abc", a.stamp)
-        val f = File(dir, "goals.apk")
+        val f = File(dir, "signed.apk")
         GitHub.download(a.apk, f)
         assertArrayEquals(apk, f.readBytes())
         assertEquals(404, assertThrows(Refused::class.java) { GitHub.asset("me/private", "app", null) }.code)
         assertEquals(404, assertThrows(Refused::class.java) { GitHub.asset("me/private", "nothing", "good") }.code)
+    }
+
+    @Test
+    fun everyPlaceIsTriedInOrder() {
+        assertEquals(listOf("me/private"), GitHub.privateRepos("good"))
+        listing = listOf(release("beta", 9, true), release("v7", 7, false), release("v6", 6, false)).joinToString()
+        assertEquals(listOf("" to "7@t", "v6" to "6@t", "beta" to "9@t", "app" to "abc"), GitHub.candidates("me/private", "good").map { it.first to it.second.stamp }.toList())
+        assertEquals("2027-12-27 02:46:35 UTC", GitHub.keyExpires)
     }
 
     @Test
