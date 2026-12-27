@@ -14,6 +14,8 @@ From 370dp high the widget uses `baby_widget_big.xml`: the last feed and sleep a
 
 Any log entry can be edited, removed or added later. Entries never change once logged: an edit is the old one undone plus a new one, so phones with an older version stay in step.
 
+Solid food is a feed with details in `f` (name, barcode, serving, nutrients), so older versions still show it as a feed. The barcode scanner and label reader are Google Play services running on the phone, so the app has no camera permission. A barcode is looked up in [Open Food Facts](https://world.openfoodfacts.org) (open data, ODbL) and then in [USDA FoodData Central](https://fdc.nal.usda.gov); only the barcode number is sent. Milk is counted with typical values per 100 ml or the numbers on its own label. The kind of milk and the birth date are per phone.
+
 Background sync runs right after a widget tap and otherwise about every 15 minutes, which is the shortest Android allows for a regular job. It can take longer while the phone sleeps.
 
 ## How sharing works

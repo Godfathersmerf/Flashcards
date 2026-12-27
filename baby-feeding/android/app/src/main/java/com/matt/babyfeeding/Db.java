@@ -25,19 +25,22 @@ final class Db extends SQLiteOpenHelper implements SyncClient.Store {
     }
 
     private Db(Context c) {
-        super(c, "log.db", null, 1);
+        super(c, "log.db", null, 2);
         prefs = c.getSharedPreferences("baby", Context.MODE_PRIVATE);
     }
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        db.execSQL("CREATE TABLE entries(id TEXT PRIMARY KEY, at INTEGER NOT NULL, k TEXT NOT NULL, t TEXT, by TEXT, del INTEGER NOT NULL, p INTEGER NOT NULL, seq INTEGER NOT NULL)");
+        db.execSQL("CREATE TABLE entries(id TEXT PRIMARY KEY, at INTEGER NOT NULL, k TEXT NOT NULL, t TEXT, by TEXT, del INTEGER NOT NULL, p INTEGER NOT NULL, seq INTEGER NOT NULL, f TEXT)");
         db.execSQL("CREATE INDEX by_time ON entries(at)");
         db.execSQL("CREATE INDEX by_seq ON entries(seq)");
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase db, int from, int to) {}
+    public void onUpgrade(SQLiteDatabase db, int from, int to) {
+        db.execSQL("ALTER TABLE entries ADD COLUMN f TEXT");
+        prefs.edit().remove("cursor").commit(); // the version before dropped food details, so fetch everything once more
+    }
 
     /* ---------- Settings the page passes on ---------- */
     String url() { return prefs.getString("url", null); }
@@ -60,12 +63,12 @@ final class Db extends SQLiteOpenHelper implements SyncClient.Store {
     SharedPreferences state() { return prefs; }
 
     /* ---------- Entries ---------- */
-    private static final String COLS = "SELECT id, at, k, t, by, del, p FROM entries ";
+    private static final String COLS = "SELECT id, at, k, t, by, del, p, f FROM entries ";
 
     private List<Entry> read(String rest, String... args) {
         List<Entry> out = new ArrayList<>();
         try (Cursor c = getReadableDatabase().rawQuery(COLS + rest, args)) {
-            while (c.moveToNext()) out.add(new Entry(c.getString(0), c.getLong(1), c.getString(2), c.getString(3), c.getString(4), c.getInt(5) == 1, c.getInt(6) == 1));
+            while (c.moveToNext()) out.add(new Entry(c.getString(0), c.getLong(1), c.getString(2), c.getString(3), c.getString(4), c.getInt(5) == 1, c.getInt(6) == 1, c.getString(7)));
         }
         return out;
     }
@@ -99,6 +102,7 @@ final class Db extends SQLiteOpenHelper implements SyncClient.Store {
         v.put("del", e.deleted ? 1 : 0);
         v.put("p", e.pending ? 1 : 0);
         v.put("seq", seq);
+        v.put("f", e.food);
         getWritableDatabase().insertWithOnConflict("entries", null, v, SQLiteDatabase.CONFLICT_REPLACE);
     }
 
@@ -122,7 +126,7 @@ final class Db extends SQLiteOpenHelper implements SyncClient.Store {
     boolean put(List<Entry> entries) {
         return each(entries, (e, mine, seq) -> {
             if (mine != null && mine.deleted && !e.deleted) return false;
-            if (mine != null && mine.deleted == e.deleted && mine.pending == e.pending && java.util.Objects.equals(mine.by, e.by)) return false;
+            if (mine != null && mine.deleted == e.deleted && mine.pending == e.pending && (e.food == null || mine.food != null) && java.util.Objects.equals(mine.by, e.by)) return false;
             write(e, seq);
             return true;
         });
@@ -132,6 +136,7 @@ final class Db extends SQLiteOpenHelper implements SyncClient.Store {
     public boolean receive(List<Entry> entries) {
         return each(entries, (e, mine, seq) -> {
             if (mine == null || (e.deleted && !mine.deleted)) { write(e, seq); return true; }
+            if (!e.deleted && !mine.deleted && e.food != null && mine.food == null) { write(new Entry(mine.id, mine.at, mine.kind, mine.amount, mine.by, false, mine.pending, e.food), seq); return true; }
             if (mine.deleted && !e.deleted && !mine.pending) { write(mine.undone(), seq); return true; } // tell the others again
             return false;
         });
@@ -173,7 +178,7 @@ final class Db extends SQLiteOpenHelper implements SyncClient.Store {
     public void sent(List<Entry> entries) {
         each(entries, (e, mine, seq) -> {
             if (mine == null || mine.deleted != e.deleted) return false;
-            write(new Entry(mine.id, mine.at, mine.kind, mine.amount, mine.by, mine.deleted, false), seq);
+            write(new Entry(mine.id, mine.at, mine.kind, mine.amount, mine.by, mine.deleted, false, mine.food), seq);
             return true;
         });
     }

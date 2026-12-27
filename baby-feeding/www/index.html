@@ -113,6 +113,32 @@ nav button[aria-current=page]{color:var(--accent)}
 #sheet .warnline{border-color:var(--warn);color:var(--warn)}
 #sheet .field input{padding:0 14px}
 #entrymore{border-top:1px solid var(--track);margin-top:16px;padding-top:16px}
+#food{margin:auto auto 0;width:100%;max-width:520px;max-height:92vh;overflow-y:auto;border:0;border-radius:24px 24px 0 0;background:var(--box);color:var(--text);padding:20px 16px calc(env(safe-area-inset-bottom,0px) + 20px)}
+#food::backdrop{background:rgba(0,0,0,.55)}
+#food h1{outline:0}
+#food input{color-scheme:dark}
+#food .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#food .field input{padding:0 14px}
+#food .chips{grid-template-columns:repeat(4,1fr)}
+#food .chips button[aria-pressed=true],#milk button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+#food .warnline{border-color:var(--warn);color:var(--warn)}
+#foodpick>*+*{margin-top:12px}
+#foodpick .pill{width:100%}
+#foodpick .two .pill{padding:0 8px}
+#foodlist li{padding:0}
+#foodlist li button{flex:1;min-width:0;min-height:52px;padding:6px 0;text-align:left;font-weight:600}
+summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+summary::before{content:"+";width:24px;font-size:20px;color:var(--accent)}
+details[open] summary::before{content:"−"}
+.nut{margin-top:14px}
+.nut div:first-child{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.nut div:first-child span+span{font-weight:400;color:var(--soft);font-variant-numeric:tabular-nums}
+.bar{display:flex;height:12px;border-radius:6px;background:var(--track);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%}
+.milk{background:#fff}.solid{background:var(--accent)}
+.key{display:flex;gap:16px;font-size:13px;color:var(--soft);margin-top:12px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px}
+#milk{grid-template-columns:repeat(2,1fr)}
 #toast button{float:right;margin:-12px -10px -12px 8px;min-height:44px;padding:0 10px;font-weight:700;text-decoration:underline}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 76px);margin:auto;max-width:488px;background:var(--accent);color:var(--on-accent);border-radius:16px;padding:14px 18px;font-weight:600}
 </style>
@@ -128,6 +154,8 @@ nav button[aria-current=page]{color:var(--accent)}
   <symbol id="i-now" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-log" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6v.01M4 12v.01M4 18v.01"/></symbol>
   <symbol id="i-trends" viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></symbol>
+  <symbol id="i-food" viewBox="0 0 24 24"><path d="M12 8c-2-2-8-2-8 4 0 5 3 9 5.500 9 1 0 1.500-.5 2.500-.5s1.500.5 2.500.5c2.500 0 5.500-4 5.500-9 0-6-6-6-8-4zM12 8c0-3 1-5 4-6"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4M7 8v8M11 8v8M14 8v8M17 8v8"/></symbol>
   <symbol id="i-more" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M19 15a7 7 0 0 1 3 6"/></symbol>
 </svg>
 
@@ -173,6 +201,7 @@ nav button[aria-current=page]{color:var(--accent)}
       <button class="pill" id="b-fed"><svg class="i"><use href="#i-fed"/></svg>Fed</button>
       <button class="pill" id="b-sleep"></button>
       <button class="pill" id="b-undo"><svg class="i"><use href="#i-undo"/></svg><span></span></button>
+      <button class="pill" id="b-food" style="grid-column:1/-1"><svg class="i"><use href="#i-scan"/></svg>Scan or add solid food</button>
     </div>
     <button class="link warn" id="updateline" hidden>A new version is ready. Tap to install it.</button>
     <button class="link" id="syncline"></button>
@@ -192,6 +221,27 @@ nav button[aria-current=page]{color:var(--accent)}
     <p id="clearnote" class="soft" hidden>This empties the list on this phone only. Totals and trends stay.</p>
     <div class="tabs" id="filter"><button data-f="all">Everything</button><button data-f="fed">Feeds</button><button data-f="sleep">Sleep</button></div>
     <div id="log"></div>
+  </section>
+
+  <section id="s-food" hidden>
+    <div class="top"><h1>Food</h1><button class="pill small main" id="b-food2"><svg class="i"><use href="#i-scan"/></svg>Add food</button></div>
+    <div class="tabs" id="foodspan"><button data-f="day">One day</button><button data-f="week">7-day average</button></div>
+    <div class="box">
+      <div class="row" id="foodday" style="justify-content:space-between;flex-wrap:nowrap;margin:-8px">
+        <button class="icon" id="day-back" aria-label="Day before" style="margin:0">‹</button><h2 id="dayname"></h2><button class="icon" id="day-on" aria-label="Day after" style="margin:0">›</button>
+      </div>
+      <div id="nutrition"></div>
+    </div>
+    <div class="box" id="foodsbox"><h2>Solid food</h2><ul id="foods" style="margin-top:4px"></ul></div>
+    <div class="box">
+      <h2>What kind of milk?</h2>
+      <p class="soft" id="milknote" style="margin-top:4px"></p>
+      <div class="chips" id="milk"></div>
+    </div>
+    <div class="box">
+      <label class="field"><span>Baby's birth date</span><input type="date" id="born" style="color-scheme:dark"></label>
+      <p class="soft" id="guidenote" style="font-size:13px"></p>
+    </div>
   </section>
 
   <section id="s-trends" hidden>
@@ -239,6 +289,7 @@ nav button[aria-current=page]{color:var(--accent)}
 <nav id="nav">
   <button data-tab="now"><svg class="i"><use href="#i-now"/></svg>Now</button>
   <button data-tab="log"><svg class="i"><use href="#i-log"/></svg>Log</button>
+  <button data-tab="food"><svg class="i"><use href="#i-food"/></svg>Food</button>
   <button data-tab="trends"><svg class="i"><use href="#i-trends"/></svg>Trends</button>
   <button data-tab="more"><svg class="i"><use href="#i-more"/></svg>Family</button>
 </nav>
@@ -269,6 +320,51 @@ nav button[aria-current=page]{color:var(--accent)}
     </div>
   </div>
 </dialog>
+<dialog id="food" aria-labelledby="foodtitle">
+  <h1 id="foodtitle" tabindex="-1" autofocus></h1>
+  <p id="foodhint" class="soft" style="margin-bottom:12px"></p>
+  <div id="foodpick" style="margin-top:12px">
+    <button class="pill main" id="fd-scan"><svg class="i"><use href="#i-scan"/></svg>Scan the barcode</button>
+    <div class="two">
+      <button class="pill" id="fd-photo">Photo of label</button>
+      <button class="pill" id="fd-type">Type it in</button>
+    </div>
+    <form class="row" id="f-code" autocomplete="off">
+      <input id="fd-code" inputmode="numeric" maxlength="24" aria-label="Number under the barcode" placeholder="Number under the barcode" style="padding:0 14px">
+      <button class="pill">Look up</button>
+    </form>
+    <div id="foodlistbox"><h2>Foods you've logged</h2><ul id="foodlist"></ul></div>
+    <button class="pill" id="fd-close">Cancel</button>
+  </div>
+  <form id="f-food" autocomplete="off">
+    <label class="field"><span id="fd-namelabel">Food</span><input id="fd-name" maxlength="60" required></label>
+    <div id="fd-ate">
+      <h2 id="fd-howmuch"></h2>
+      <div class="chips" id="fd-parts"></div>
+      <div class="two" style="margin-top:12px">
+        <label class="field"><span>Servings</span><input id="fd-q" inputmode="decimal"></label>
+        <label class="field"><span id="fd-gl">Grams</span><input id="fd-g" inputmode="decimal"></label>
+      </div>
+      <div class="two" style="margin-top:12px">
+        <label class="field"><span>Day</span><input type="date" id="fd-day"></label>
+        <label class="field"><span>Time</span><input type="time" id="fd-time"></label>
+      </div>
+    </div>
+    <p id="fd-sum" class="soft"></p>
+    <p id="fd-warn" class="warn" hidden></p>
+    <details id="fd-more"><summary>Nutrition in one serving</summary>
+      <button class="pill small" type="button" id="fd-photo2">Fill in from a photo of the label</button>
+      <label class="field" style="margin-top:12px"><span id="fd-sl">Serving size in grams</span><input id="fd-s" inputmode="decimal"></label>
+      <div class="two" id="fd-v" style="margin-top:12px"></div>
+    </details>
+    <p class="warn" id="fd-err" role="alert" hidden></p>
+    <div class="two"><button class="pill" type="button" id="fd-cancel">Cancel</button><button class="pill main">Save</button></div>
+  </form>
+  <div class="chips" id="fd-edit" style="grid-template-columns:repeat(3,1fr);border-top:1px solid var(--track);padding-top:16px;margin-top:16px">
+    <button id="fd-above">Add above</button><button id="fd-below">Add below</button><button class="warnline" id="fd-del">Remove</button>
+  </div>
+  <input type="file" id="fd-file" accept="image/*" capture="environment" hidden>
+</dialog>
 <div id="toast" role="status" hidden></div>
 
 <script>
@@ -286,7 +382,7 @@ const plugin = name => window.Capacitor?.isNativePlatform?.() ? window.Capacitor
    Every entry is kept in IndexedDB. An undone entry stays as a marker (del: 1),
    so a phone that was offline cannot bring it back. p: 1 means "not sent yet". */
 let idb, all = new Map(), live = [];
-let set = { cleared: 0, unit: "oz", chartSpan: 0 };
+let set = { cleared: 0, unit: "oz", chartSpan: 0, milk: "formula", born: "" };
 let share = null;              // { url, secret, name, cursor }
 
 function openDb() {
@@ -331,6 +427,7 @@ const fromPhone = () => fetching = fetching.then(async () => {
     const mine = all.get(e.id);
     if (!mine || (e.del && !mine.del)) save.push(e);
     else if (mine.del && !e.del) back.push(mine);
+    else if (e.f && !mine.f && !mine.del) save.push({ ...mine, f: e.f });
     else if (mine.p && !raw.p) { const sent = { ...mine }; delete sent.p; save.push(sent); }   // already sent in the background
   }
   if (save.length) { await keep(save); for (const e of save) all.set(e.id, e); changed(); }
@@ -401,12 +498,12 @@ function summarize() {
 function todayLine(now) {
   const feeds = live.filter(e => e.k === "fed" && sod(e.at) === sod(now));
   let s = feeds.length + (feeds.length === 1 ? " feed today" : " feeds today");
-  const a = feeds.map(e => parseAmt(e.t));
+  const a = feeds.filter(e => !e.f).map(e => parseAmt(e.t));
   if (a.length && a.every(x => x && x.unit === a[0].unit)) s += " · " + num(a.reduce((n, x) => n + x.n, 0), 2) + " " + a[0].unit;
   return s;
 }
 function label(e) {
-  return { made: "Food made", fed: "Ate " + e.t, slept: "Fell asleep", woke: "Woke up" }[e.k];
+  return { made: "Food made", fed: "Ate " + (e.f?.n || e.t), slept: "Fell asleep", woke: "Woke up" }[e.k];
 }
 
 const weekday = (t, now) => sod(t) === sod(now) ? "" : new Date(t).toLocaleDateString("en-US", { weekday: "short" }) + " ";
@@ -508,11 +605,12 @@ function odd(e) {
   return s[i + 1]?.k === "woke" ? "No “fell asleep” logged before this" : "";
 }
 
-const KINDNAME = { fed: "Feed", nap: "Nap", made: "Food made", slept: "Fell asleep", woke: "Woke up" };
+const KINDNAME = { fed: "Feed", nap: "Nap", made: "Food made", slept: "Fell asleep", woke: "Woke up", solid: "Solid food" };
 let ed = null;               // the open sheet: { e: entry being edited or null, k: chosen kind, at, until }
 function openEntry(id) {
   const i = live.findIndex(e => e.id === id), e = live[i];
   if (!e) return toast("That entry was changed or removed");
+  if (e.f) return editFood(e);
   ed = { e, k: e.k, at: e.at };
   const more = [gap(i), share && e.by ? "logged by " + e.by : ""].filter(Boolean).join(" · ");
   sheet(label(e), `${weekday(e.at, Date.now())}${clock(e.at)}${more ? " · " + more : ""}`);
@@ -544,7 +642,7 @@ function sheet(title, hint) {
   $("entrytitle").textContent = title; $("entryhint").textContent = hint;
   $("e-err").hidden = true;
   $("e-amt").value = ed.e?.t || ""; $("e-amt").placeholder = "3 " + set.unit;
-  chipRow("kinds", Object.entries(KINDNAME).filter(([k]) => !ed.e || k !== "nap").map(([k, n]) => [k, icon(k === "nap" ? "slept" : k) + n]), pickKind);
+  chipRow("kinds", Object.entries(KINDNAME).filter(([k]) => !ed.e || (k !== "nap" && k !== "solid")).map(([k, n]) => [k, icon({ nap: "slept", solid: "food" }[k] || k) + n]), pickKind);
   chipRow("e-quick", quickAmounts().map(t => [t, t]), t => { $("e-amt").value = t; });
   chipRow("nudge", [-15, -5, 5, 15].map(m => [m, (m < 0 ? "−" : "+") + Math.abs(m) + " min"]), m => {
     const t = readTime(); if (t) fillTime(Math.min(Date.now(), t + m * MIN));
@@ -555,8 +653,7 @@ function sheet(title, hint) {
     $("e-delnap").hidden = !partner(ed.e);
   }
   pickKind(ed.k);
-  if (!$("sheet").open) { $("sheet").showModal(); history.pushState({ sheet: 1 }, ""); }
-  $("sheet").scrollTop = 0;
+  showSheet("sheet");
 }
 /* Fields only hold minutes. ed.shown remembers what was filled in, so an untouched time keeps its seconds. */
 function fillTime(at) { ed.at = at; $("e-day").value = ymd(at); $("e-time").value = hm(at); ed.shown = ymd(at) + hm(at); }
@@ -566,6 +663,7 @@ function readTime() {
   return d + t === ed.shown ? ed.at : new Date(d + "T" + t).getTime();
 }
 function pickKind(k) {
+  if (k === "solid") { const at = readTime(); return pickFood(at && at <= Date.now() ? at : Date.now()); }
   const nap = k === "nap", was = ed.k === "nap";
   ed.k = k; $("e-err").hidden = true;
   for (const b of $("kinds").children) b.setAttribute("aria-pressed", b.dataset.v === k);
@@ -575,7 +673,17 @@ function pickKind(k) {
   if (nap !== was || !ed.shown) fillTime(nap ? ed.from : ed.at0 ??= ed.at);
   if (nap && !was) { $("e-until").value = hm(ed.until); ed.untilShown = hm(ed.until); }
 }
-function closeSheet() { if ($("sheet").open) { $("sheet").close(); ed = null; if (history.state?.sheet) history.back(); } }
+/* One sheet at a time. The history entry makes Android's back button close it. */
+const SHEETS = ["sheet", "food"], sheetOpen = () => SHEETS.some(s => $(s).open);
+function showSheet(id) {
+  const had = sheetOpen();
+  for (const s of SHEETS) if (s !== id && $(s).open) $(s).close();
+  if (!$(id).open) $(id).showModal();
+  if (!had) history.pushState({ sheet: 1 }, "");
+  $(id).scrollTop = 0;
+}
+function hideSheets() { for (const s of SHEETS) if ($(s).open) $(s).close(); ed = fd = null; }
+function closeSheet() { if (sheetOpen()) { hideSheets(); if (history.state?.sheet) history.back(); } }
 const oops = text => { $("e-err").textContent = text; $("e-err").hidden = false; $("e-err").scrollIntoView({ block: "nearest" }); };
 /* False if the other phone changed the entry while the sheet was open. */
 const still = e => live.some(x => x.id === e.id) || (closeSheet(), toast("That entry was already changed or removed"), false);
@@ -614,6 +722,325 @@ async function removeEntry(both) {
   await swap(list, [], both ? "Removed the nap" : "Removed: " + label(e));
 }
 
+/* ---------- Solid food and nutrition ----------
+   A solid food is a "fed" entry with details in f, so an older version of the app still shows it as a feed.
+   f: n name, b barcode, s grams in a serving (0 if unknown), q servings eaten, v nutrients in one serving, al allergens, h contains honey. */
+const NUT = [["kcal", "Calories", "", 0], ["pro", "Protein", "g", 1], ["fat", "Fat", "g", 1], ["carb", "Carbs", "g", 1], ["fib", "Fiber", "g", 1], ["sug", "Sugar", "g", 1],
+  ["add", "Added sugar", "g", 1], ["na", "Sodium", "mg", 0], ["fe", "Iron", "mg", 1], ["ca", "Calcium", "mg", 0], ["vd", "Vitamin D", "mcg", 1]].map(([id, name, unit, d]) => ({ id, name, unit, d }));
+/* Typical values in 100 ml. Formula: a standard US formula (Infant Formula, National Academies 2004, table B-1).
+   Breast milk varies; this is an average of mature milk. Cow's milk: whole, with added vitamin D. */
+const MILK = {
+  formula: { name: "Formula", v: { kcal: 67, pro: 1.4, fat: 3.6, carb: 7.3, sug: 7.3, na: 18, fe: 1.2, ca: 53, vd: 1 } },
+  breast: { name: "Breast milk", v: { kcal: 70, pro: 1.3, fat: 4.2, carb: 7.3, sug: 7.3, na: 15, fe: .07, ca: 35, vd: 0 } },
+  cow: { name: "Whole cow's milk", v: { kcal: 63, pro: 3.3, fat: 3.4, carb: 4.9, sug: 4.9, na: 44, fe: 0, ca: 116, vd: 1.3 } },
+  own: { name: "From its label" }
+};
+/* Daily amounts for healthy children: the US and Canadian Dietary Reference Intakes. */
+const GUIDES = [
+  { to: 6, name: "0 to 6 months", v: { pro: 9.1, fat: 31, carb: 60, fe: .27, ca: 200, vd: 10 } },
+  { to: 12, name: "6 to 12 months", v: { pro: 11, fat: 30, carb: 95, fe: 11, ca: 260, vd: 10 } },
+  { to: 48, name: "1 to 3 years", v: { pro: 13, carb: 130, fib: 19, fe: 7, ca: 700, vd: 15 } }
+];
+const low = name => name.toLowerCase().replace(/ d$/, " D");
+function cleanFood(f) {
+  if (!f || typeof f !== "object" || !String(f.n ?? "").trim()) return null;
+  const n = (x, max) => Number.isFinite(+x) && +x >= 0 ? Math.min(max, Math.round(+x * 1000) / 1000) : 0;
+  const o = { n: String(f.n).trim().slice(0, 60), s: n(f.s, 5000), q: n(f.q, 100), v: {} };
+  for (const { id } of NUT) if (f.v && f.v[id] !== undefined && f.v[id] !== null && f.v[id] !== "" && Number.isFinite(+f.v[id])) o.v[id] = n(f.v[id], 20000);
+  if (/^\d{6,14}$/.test(f.b)) o.b = String(f.b);
+  if (f.al) o.al = String(f.al).slice(0, 80);
+  if (f.h) o.h = 1;
+  return o;
+}
+const foodLine = f => [f.s ? num(f.q * f.s, 0) + " g" : num(f.q, 2) + (f.q === 1 ? " serving" : " servings"), f.v.kcal === undefined ? "" : num(f.v.kcal * f.q, 0) + " calories"].filter(Boolean).join(" · ");
+const milkValues = () => set.milk === "own" && set.ownMilk?.s ? Object.fromEntries(Object.entries(set.ownMilk.v).map(([k, x]) => [k, x / set.ownMilk.s * 100])) : (MILK[set.milk]?.v || MILK.formula.v);
+/* The nutrients in one feed. Null if they can't be known. */
+function eaten(e, milk = milkValues()) {
+  if (e.k !== "fed") return null;
+  const a = e.f ? null : parseAmt(e.t), by = e.f ? e.f.q : a ? a.ml / 100 : null;
+  return by === null ? null : Object.fromEntries(Object.entries(e.f ? e.f.v : milk).map(([k, x]) => [k, x * by]));
+}
+/* Months old on a day, or null without a birth date. */
+function months(day = Date.now()) {
+  if (!set.born) return null;
+  const [y, m, d] = set.born.split("-").map(Number), t = new Date(day);
+  return Math.max(0, (t.getFullYear() - y) * 12 + t.getMonth() + 1 - m - (t.getDate() < d ? 1 : 0));
+}
+
+/* ----- Looking food up ----- */
+const same = (a, b) => a.replace(/^0+/, "") === b.replace(/^0+/, "");
+/* The short barcode on small packages holds a longer one. */
+function longCode(c, format) {
+  if (format !== "upc_e" || !/^[01]\d{7}$/.test(c)) return c;
+  const [s, a, b, d, e, f, x, k] = c;
+  return s + (x < 3 ? a + b + x + "0000" + d + e + f : x === "3" ? a + b + d + "00000" + e + f : x === "4" ? a + b + d + e + "00000" + f : a + b + d + e + f + "0000" + x) + k;
+}
+async function getJson(url) {
+  const N = plugin("BabyNative");
+  if (N) { const r = await N.lookup({ url }); return { status: r.status, data: r.body ? JSON.parse(r.body) : null }; }
+  const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  return { status: r.status, data: await r.json().catch(() => null) };
+}
+/* Open Food Facts gives every nutrient in grams per 100 g, vitamins and minerals too. */
+function fromOff(p, code) {
+  const x = p.nutriments || {}, n = v => v === undefined || v === null || v === "" || !Number.isFinite(+v) ? undefined : +v;
+  const size = n(p.serving_quantity), pack = n(p.product_quantity), s = size > 0 ? size : pack > 0 && pack <= 200 ? pack : 100;
+  const v = {}, keys = { pro: ["proteins", 1], fat: ["fat", 1], carb: ["carbohydrates", 1], fib: ["fiber", 1], sug: ["sugars", 1], add: ["added-sugars", 1], na: ["sodium", 1e3], fe: ["iron", 1e3], ca: ["calcium", 1e3], vd: ["vitamin-d", 1e6] };
+  const get = k => n(x[k + "_100g"]) !== undefined ? n(x[k + "_100g"]) * s / 100 : size > 0 ? n(x[k + "_serving"]) : undefined;
+  const kcal = get("energy-kcal") ?? (get("energy") === undefined ? undefined : get("energy") / 4.184);
+  if (kcal !== undefined) v.kcal = kcal;
+  for (const [id, [k, by]] of Object.entries(keys)) { const y = get(k); if (y !== undefined) v[id] = y * by; }
+  const name = String(p.product_name_en || p.product_name || "").trim(), brand = String(p.brands || "").split(",")[0].trim();
+  return cleanFood({ n: (brand && !name.toLowerCase().includes(brand.toLowerCase()) ? brand + " " : "") + (name || "Unnamed food"), b: code, s, q: 1, v,
+    al: (p.allergens_tags || []).map(a => a.replace(/^\w+:/, "").replace(/-/g, " ")).join(", "), h: /\bhoney\b/i.test([p.ingredients_text_en, p.ingredients_text, name].join(" ")) });
+}
+/* The US food database gives branded foods per 100 g or 100 ml, each nutrient in its own unit. */
+function fromUsda(d, code) {
+  const p = (d?.foods || []).find(f => f.gtinUpc && same(String(f.gtinUpc), code)); if (!p) return null;
+  const s = /^(g|grm|ml|mlt)$/i.test(p.servingSizeUnit || "") && p.servingSize > 0 ? +p.servingSize : 100, v = {};
+  const ids = { 1008: "kcal", 1003: "pro", 1004: "fat", 1005: "carb", 1079: "fib", 2000: "sug", 1235: "add", 1093: "na", 1089: "fe", 1087: "ca", 1114: "vd", 1110: "vd" };
+  for (const x of p.foodNutrients || []) {
+    const id = ids[x.nutrientId ?? x.nutrient?.id], y = x.value ?? x.amount; if (!id || !Number.isFinite(y)) continue;
+    v[id] = y * s / 100 * (/^iu$/i.test(x.unitName ?? x.nutrient?.unitName ?? "") ? .025 : 1);
+  }
+  const brand = p.brandName || p.brandOwner || "", tidy = t => t === t.toUpperCase() ? t.toLowerCase().replace(/(^|[\s,(-])\w/g, c => c.toUpperCase()) : t, name = tidy(p.description || "Unnamed food");
+  return cleanFood({ n: (brand && !name.toLowerCase().includes(brand.toLowerCase()) ? tidy(brand) + " " : "") + name, b: code, s, q: 1, v, h: /\bhoney\b/i.test(p.ingredients + " " + name) });
+}
+/* Every different solid food in the log, the latest first. */
+function foodsLogged() {
+  const out = new Map();
+  for (const e of live) if (e.f) { const k = e.f.b?.replace(/^0+/, "") || e.f.n.toLowerCase(); if (!out.has(k)) out.set(k, e.f); }
+  return [...out.values()];
+}
+async function findFood(code) {
+  const known = foodsLogged().find(f => f.b && same(f.b, code));
+  if (known) return { food: { ...known, q: 1 }, from: "You've logged this one before." };
+  let failed = 0;
+  try {
+    const fields = "code,product_name,product_name_en,brands,product_quantity,serving_quantity,nutriments,allergens_tags,ingredients_text,ingredients_text_en";
+    const { status, data } = await getJson(`https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${fields}`);
+    if (data?.product && data.status !== 0) {
+      const food = fromOff(data.product, code);
+      if (food && Object.keys(food.v).length > 1) return { food, from: "From Open Food Facts, which volunteers fill in. Check it against the package." };
+    } else if (status !== 404 && !(data && data.status === 0)) failed++;
+  } catch { failed++; }
+  try {
+    const { status, data } = await getJson(`https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&dataType=Branded&pageSize=5&query=${code}`);
+    const food = fromUsda(data, code);
+    if (food) return { food, from: "From the US food database (USDA). Check it against the package." };
+    if (status !== 200) failed++;
+  } catch { failed++; }
+  return { failed };
+}
+
+/* ----- Reading a label -----
+   lines: [{ t: text, x, y, w, h }]. Text in the same height belongs to one row, like "Protein" and "2g". */
+function readLabelLines(lines) {
+  const rows = [];
+  for (const l of [...lines].sort((a, b) => a.y + a.h / 2 - b.y - b.h / 2)) {
+    const mid = l.y + l.h / 2, row = rows.find(r => Math.abs(r.mid - mid) < Math.min(r.h, l.h) * .5);
+    if (row) row.parts.push(l); else rows.push({ mid, h: l.h, parts: [l] });
+  }
+  const text = rows.map(r => r.parts.sort((a, b) => a.x - b.x).map(p => p.t).join(" ")
+    .replace(/\b[Oo]\s?(m?c?g)\b/g, "0$1").replace(/\b[lI](\d*)\s?(m?c?g)\b/g, "1$1$2").replace(/(\d),(\d)/g, "$1.$2"));
+  const v = {}, want = {
+    fat: /^\W*(?:total\s+)?fat\b\D{0,12}?([\d.]+)\s*g/i, carb: /(?:total\s+)?carb[a-z]*\.?\D{0,12}?([\d.]+)\s*g/i, fib: /fib(?:er|re)\D{0,12}?([\d.]+)\s*g/i,
+    add: /(?:includes?\s+([\d.]+)\s*g\s+(?:of\s+)?added|added\s+sugars?\D{0,6}([\d.]+)\s*g)/i, sug: /^\W*(?:total\s+|of which\s+)?sugars?\D{0,12}?([\d.]+)\s*g/i, pro: /protein\D{0,12}?([\d.]+)\s*g/i,
+    na: /sodium\D{0,12}?([\d.]+)\s*mg/i, fe: /\biron\D{0,12}?([\d.]+)\s*mg/i, ca: /calcium\D{0,12}?([\d.]+)\s*mg/i, vd: /vit(?:amin|\.)?\s*D\b\D{0,12}?([\d.]+)\s*(mcg|µg|ug|iu)/i
+  };
+  let s = 0;
+  text.forEach((t, i) => {
+    for (const [id, re] of Object.entries(want)) {
+      const m = v[id] === undefined && re.exec(t); if (!m) continue;
+      const x = parseFloat(m[1] ?? m[2]); if (Number.isFinite(x)) v[id] = id === "vd" && /iu/i.test(m[2]) ? x * .025 : x;
+    }
+    if (v.kcal === undefined && /calories|\bkcal\b|energy/i.test(t) && !/from fat/i.test(t)) {
+      const m = /calories\D{0,6}?(\d+)/i.exec(t) || /([\d.]+)\s*kcal/i.exec(t);
+      // The big number can sit a little above or below its word.
+      const near = m || (/calories/i.test(t) && [text[i + 1], text[i - 1]].map(x => /^\W*(\d{1,3})\W*$/.exec(x || "")).find(Boolean));
+      if (near) v.kcal = parseFloat(near[1]);
+    }
+    if (!s && /serving|size/i.test(t)) { const m = /([\d.]+)\s*(?:g|ml)\b/i.exec(t) || /^\W*\(?([\d.]+)\s*(?:g|ml)\)?/i.exec(text[i + 1] || ""); if (m) s = parseFloat(m[1]); }
+  });
+  return { v, s };
+}
+async function labelPhoto(file) {
+  const mine = fd; if (!mine) return;
+  foodMsg("Reading the label…");
+  try {
+    const pic = await createImageBitmap(file, { imageOrientation: "from-image" }), k = Math.min(1, 2000 / Math.max(pic.width, pic.height)), c = document.createElement("canvas");
+    c.width = Math.round(pic.width * k); c.height = Math.round(pic.height * k);
+    c.getContext("2d").drawImage(pic, 0, 0, c.width, c.height);
+    const { lines } = await plugin("BabyNative").readLabel({ data: c.toDataURL("image/jpeg", .9).split(",")[1] });
+    if (fd !== mine) return;
+    const got = readLabelLines(lines), found = NUT.filter(n => got.v[n.id] !== undefined).map(n => low(n.name));
+    if (!found.length) return foodMsg("I couldn't read a nutrition label in that photo. Try again closer and with more light, or type it in.");
+    const now = mine.food ? { ...readFood(), v: { ...readFood().v, ...got.v } } : { n: "", b: mine.code, q: 1, v: got.v };
+    now.s = got.s || now.s || 0;
+    foodForm(now, `I read ${found.join(", ")}. Check the numbers against the label.`, true);
+  } catch (e) { if (fd === mine) foodMsg(e?.message || "Could not read that photo. Try again, or type it in."); }
+}
+
+/* ----- The sheet ----- */
+let fd = null;               // the open sheet: { e: entry being edited, at, food, code, milk: editing the milk's label }
+const dec = id => { const t = $(id).value.trim().replace(",", "."); return /^(\d+\.?\d*|\.\d+)$/.test(t) ? parseFloat(t) : null; };
+function foodMsg(text) { if ($("f-food").hidden) $("foodhint").textContent = text; else { $("fd-err").textContent = text; $("fd-err").hidden = false; $("fd-err").scrollIntoView({ block: "nearest" }); } }
+function pickFood(at) {
+  closeForms(); fd = { at: at || Date.now(), late: !at };
+  $("foodtitle").textContent = "Add solid food";
+  $("foodhint").textContent = months() !== null && months() < 4 ? "Most babies start solid food at around 6 months. Ask your doctor before starting earlier." : "Scan a package, or pick something you've logged before.";
+  $("f-food").hidden = $("fd-edit").hidden = true; $("foodpick").hidden = false; $("fd-code").value = "";
+  const list = foodsLogged().slice(0, 40);
+  $("foodlistbox").hidden = !list.length;
+  $("foodlist").textContent = "";
+  for (const f of list) {
+    const li = document.createElement("li"), b = document.createElement("button"); b.textContent = f.n;
+    b.onclick = () => foodForm({ ...f, q: 1 }, ""); li.append(b); $("foodlist").append(li);
+  }
+  showSheet("food");
+}
+const closeForms = () => { ed = null; };
+async function scanCode() {
+  const mine = fd, N = plugin("BabyNative");
+  if (!N) return foodMsg("Scanning works in the Android app only. Type the number under the barcode instead.");
+  let r; try { r = await N.scan(); } catch (e) { return fd === mine && foodMsg(e.message); }
+  if (fd === mine && r.code) { $("fd-code").value = r.code; await lookUp(longCode(r.code, r.format)); }
+}
+async function lookUp(code) {
+  const mine = fd;
+  if (![8, 12, 13, 14].includes(code.length)) return foodMsg("Type all the digits under the barcode, the small ones at the ends too. There are usually 12.");
+  foodMsg("Looking it up…"); mine.code = code;
+  const r = await findFood(code);
+  if (fd !== mine || mine.code !== code) return;
+  if (r.food) return foodForm(r.food, r.from);
+  foodMsg(r.failed ? "Couldn't reach the food databases. Check the internet, or take a photo of the label." : "That food isn't in the databases. Take a photo of its label or type it in, and the app will know it next time.");
+}
+/* food: the details to show. open: show the nutrition fields right away. */
+function foodForm(food, hint, open) {
+  const milk = fd.milk;
+  fd.food = food; if (fd.code && !food.b && !milk) food.b = fd.code;
+  $("foodtitle").textContent = milk ? "Your milk's label" : fd.e ? "Change this food" : "How much did the baby eat?";
+  $("foodhint").textContent = hint;
+  $("foodpick").hidden = true; $("f-food").hidden = false; $("fd-edit").hidden = !fd.e; $("fd-ate").hidden = $("fd-sum").hidden = milk;
+  $("fd-namelabel").textContent = milk ? "Milk" : "Food"; $("fd-sl").textContent = milk ? "Serving in ml (5 fl oz is 148)" : "Serving size in grams";
+  $("fd-del").textContent = "Remove"; $("fd-err").hidden = true;
+  $("fd-name").value = food.n; $("fd-s").value = food.s ? num(food.s) : "";
+  $("fd-v").innerHTML = NUT.map(n => `<label class="field"><span>${n.name}${n.unit ? ", " + n.unit : ""}</span><input inputmode="decimal" id="fd-${n.id}" value="${food.v[n.id] === undefined ? "" : num(food.v[n.id], 2)}"></label>`).join("");
+  $("fd-parts").textContent = "";
+  for (const [q, t] of [[.25, "¼"], [.5, "½"], [.75, "¾"], [1, "1"]]) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.dataset.q = q;
+    b.onclick = () => { $("fd-q").value = num(q, 2); $("fd-q").oninput(); }; $("fd-parts").append(b);
+  }
+  $("fd-q").value = num(food.q, 3);
+  if (!fd.day) { fd.day = ymd(fd.at); fd.time = hm(fd.at); $("fd-day").value = fd.day; $("fd-time").value = fd.time; }
+  $("fd-more").open = !!open;
+  $("fd-q").oninput(); $("fd-err").hidden = true;
+  showSheet("food");
+}
+function readFood() {
+  const v = {}; for (const { id } of NUT) { const x = dec("fd-" + id); if (x !== null) v[id] = x; }
+  return { ...fd.food, n: $("fd-name").value.trim(), s: dec("fd-s") || 0, q: dec("fd-q") ?? 0, v };
+}
+function drawFoodSum() {
+  if (!fd?.food || fd.milk) return;
+  const f = readFood(), warn = [], age = months(fd.at), key = x => x.b?.replace(/^0+/, "") || x.n.toLowerCase();
+  $("fd-g").disabled = !f.s; $("fd-howmuch").textContent = f.s ? `One serving is ${num(f.s)} g` : "How much of one serving?";
+  for (const b of $("fd-parts").children) b.setAttribute("aria-pressed", +b.dataset.q === f.q);
+  const has = NUT.filter(n => f.v[n.id] !== undefined);
+  $("fd-sum").textContent = has.length ? "In this amount: " + has.map(n => `${num(f.v[n.id] * f.q, n.id === "fe" ? 2 : n.d)} ${n.unit ? n.unit + " " : ""}${low(n.name)}`).join(", ") + "." : "No nutrition yet. Open the section below to add it.";
+  if (f.h && (age === null || age < 12)) warn.push("This lists honey, which isn't safe before 12 months.");
+  if (f.al) warn.push(`Listed allergens: ${f.al}.`);
+  if (f.v.add > 0 && (age === null || age < 24)) warn.push("It has added sugar. The CDC advises none before age 2.");
+  if (!fd.e && f.n && !foodsLogged().some(x => key(x) === key(f))) {
+    const recent = firsts().filter(e => e.at > fd.at - 3 * 24 * HOUR && e.at <= fd.at).map(e => e.f.n);
+    if (recent.length) warn.push(`This is a new food, and ${recent[0]} was new less than 3 days ago. Pediatricians suggest waiting 3 to 5 days between new foods, so you can spot a reaction.`);
+  }
+  $("fd-warn").textContent = warn.join(" "); $("fd-warn").hidden = !warn.length;
+}
+/* The first time each food was eaten. */
+function firsts() {
+  const seen = new Set(), out = [];
+  for (let i = live.length - 1; i >= 0; i--) { const f = live[i].f; if (!f) continue; const k = f.b?.replace(/^0+/, "") || f.n.toLowerCase(); if (!seen.has(k)) { seen.add(k); out.push(live[i]); } }
+  return out;
+}
+function editFood(e) {
+  closeForms(); fd = { e, at: e.at };
+  foodForm({ ...e.f }, `${weekday(e.at, Date.now())}${clock(e.at)}${share && e.by ? " · logged by " + e.by : ""}`);
+}
+async function saveFood() {
+  for (const id of ["fd-s", ...(fd.milk ? [] : ["fd-q"]), ...NUT.map(n => "fd-" + n.id)]) if ($(id).value.trim() && dec(id) === null) { $("fd-more").open = true; return foodMsg(`“${$(id).value}” isn't a number.`); }
+  const f = cleanFood(readFood()), e = fd.e, now = Date.now();
+  if (!f) return foodMsg("Type a name.");
+  if (fd.milk) {
+    if (!f.s || f.v.kcal === undefined) { $("fd-more").open = true; return foodMsg("Fill in the serving in ml and the calories in it, at least."); }
+    set.ownMilk = f; set.milk = "own"; closeSheet(); await saveSet(); renderFood(); return toast("Milk is now counted from its label");
+  }
+  if (!(f.q > 0)) return foodMsg("How much did the baby eat?");
+  if (!$("fd-day").value || !$("fd-time").value) return foodMsg("Pick a day and a time.");
+  const at = $("fd-day").value === fd.day && $("fd-time").value === fd.time ? (fd.late ? now : fd.at) : new Date($("fd-day").value + "T" + $("fd-time").value).getTime();
+  if (at > now) return foodMsg("That time hasn't happened yet.");
+  if (e && !still(e)) return;
+  // The name can't start like "4 oz", or an older version would count it as milk.
+  const t = (parseAmt(f.n) ? "Food: " : "") + f.n, added = fresh("fed", at, t.slice(0, 40), e ? e.by : undefined);
+  added.f = f;
+  closeSheet();
+  await swap(e ? [e] : [], [added], `${e ? "Saved" : "Added"}: ${f.n}, ${foodLine(f)}`);
+}
+async function removeFood() {
+  const e = fd.e; if (!still(e)) return;
+  if (share && !fd.sure && e.by && e.by !== share.name) { fd.sure = true; $("fd-del").textContent = "Remove for everyone?"; return; }
+  closeSheet(); await swap([e], [], "Removed: " + e.f.n);
+}
+
+/* ----- The Food screen ----- */
+let foodDay = 0, foodWeek = false;       // 0 is today, -1 yesterday
+function renderFood() {
+  const now = Date.now(), today = sod(now), day = addDays(today, foodDay), from = foodWeek ? addDays(today, -6) : day, to = addDays(foodWeek ? today : day, 1), milk = milkValues();
+  const feeds = live.filter(e => e.k === "fed" && e.at >= from && e.at < to), logged = new Set(feeds.map(e => sod(e.at))).size || 1;
+  const sum = { milk: {}, solid: {} }; let ml = 0, unknown = 0;
+  for (const e of feeds) {
+    const v = eaten(e, milk); if (!v) { unknown++; continue; }
+    if (!e.f) ml += parseAmt(e.t).ml;
+    const into = e.f ? sum.solid : sum.milk; for (const [k, x] of Object.entries(v)) into[k] = (into[k] || 0) + x / logged;
+  }
+  for (const b of $("foodspan").children) b.setAttribute("aria-pressed", (b.dataset.f === "week") === foodWeek);
+  $("day-back").style.visibility = $("day-on").style.visibility = foodWeek ? "hidden" : ""; $("day-on").disabled = !foodDay; $("day-on").style.opacity = foodDay ? 1 : .3;
+  $("dayname").textContent = foodWeek ? "Average per day" : foodDay === 0 ? "Today so far" : foodDay === -1 ? "Yesterday" : new Date(day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const age = months(foodWeek ? now : day), guide = age === null ? null : GUIDES.find(g => age < g.to);
+  const of = k => (sum.milk[k] || 0) + (sum.solid[k] || 0), show = (n, x) => num(x, x < 1 && n.d ? 2 : n.d);
+  const all = of("kcal"), part = all ? Math.round((sum.milk.kcal || 0) / all * 100) : 0;
+  let s = !feeds.length ? `<p class="empty">Nothing eaten ${foodWeek ? "in the last 7 days" : "yet on this day"}</p>` :
+    `<p style="font-size:28px;font-weight:800;margin-top:8px">${num(all, 0)} <span style="font-size:15px;font-weight:600">calories</span></p>
+     <p class="soft">${fmtMl(ml / logged)} of milk${sum.solid.kcal ? `, which gave ${part}% of the calories` : ""}</p>`;
+  if (feeds.length) {
+    if (age === null) s += `<p class="warn" style="margin-top:12px">Add the birth date below to compare this with a daily guide.</p>`;
+    const bars = guide ? NUT.filter(n => guide.v[n.id]) : [];
+    s += bars.map(n => {
+      const g = guide.v[n.id], a = Math.min(100, (sum.milk[n.id] || 0) / g * 100), b = Math.min(100 - a, (sum.solid[n.id] || 0) / g * 100);
+      return `<div class="nut"><div><span>${n.name}</span><span>${show(n, of(n.id))} of ${num(g, 2)} ${n.unit}</span></div><div class="bar"><i class="milk" style="width:${a}%"></i><i class="solid" style="width:${b}%"></i></div></div>`;
+    }).join("");
+    if (bars.length) s += `<div class="key"><span><i class="milk"></i>From milk</span><span><i class="solid"></i>From solid food</span></div>`;
+    s += `<p class="soft" style="margin-top:12px">${NUT.filter(n => n.id !== "kcal" && !bars.includes(n)).map(n => `${n.name} ${show(n, of(n.id))} ${n.unit}`).join(" · ")}</p>`;
+    if (unknown) s += `<p class="warn" style="margin-top:12px">${unknown === 1 ? "1 feed has" : unknown + " feeds have"} no amount in oz or ml, so ${unknown === 1 ? "it isn't" : "they aren't"} counted.</p>`;
+    const gaps = NUT.filter(n => guide?.v[n.id] && feeds.some(e => { const v = eaten(e, milk); return v && v[n.id] === undefined; })).map(n => low(n.name));
+    if (gaps.length) s += `<p class="soft" style="margin-top:12px;font-size:13px">Not every label logged here lists ${gaps.join(", ")}, so the real amount may be higher.</p>`;
+  }
+  $("nutrition").innerHTML = s;
+  const first = new Set(firsts().map(e => e.id)), solids = feeds.filter(e => e.f);
+  $("foods").innerHTML = solids.map(e => `<li><button data-id="${esc(e.id)}" style="flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0;text-align:left;font-weight:600"><div>${esc(e.f.n)}<small>${foodLine(e.f)}${first.has(e.id) ? " · first time" : ""}</small></div><time>${foodWeek ? weekday(e.at, now) : ""}${clock(e.at)}</time></button></li>`).join("")
+    || `<li class="soft" style="font-weight:400">None ${foodWeek ? "in the last 7 days" : "on this day"}. Tap Add food to scan some.</li>`;
+  chipRow("milk", Object.entries(MILK).map(([k, m]) => [k, m.name]), guard2(async k => {
+    if (k === "own") { closeForms(); fd = { at: now, milk: true }; return foodForm(set.ownMilk ? { ...set.ownMilk } : { n: "Formula", s: 0, q: 1, v: {} }, "Copy one serving from the can, such as 5 fl oz (148 ml) of prepared formula.", true); }
+    set.milk = k; await saveSet(); renderFood();
+  }));
+  for (const b of $("milk").children) b.setAttribute("aria-pressed", b.dataset.v === (MILK[set.milk] ? set.milk : "formula"));
+  $("milknote").textContent = set.milk === "own" && set.ownMilk ? `Counted as ${set.ownMilk.n}, from its label.` : "All milk is counted with typical values for the kind you pick.";
+  if (document.activeElement !== $("born")) $("born").value = set.born || "";
+  $("guidenote").textContent = (age === null ? "Add it to see daily amounts for the baby's age. " : guide ? `Compared with the US and Canadian daily guide for ${guide.name}. ` : "The daily guide here stops at 3 years. ")
+    + "The birth date and kind of milk are set on each phone. Vitamin drops aren't counted. This is a general guide for healthy babies, not medical advice, so talk to your pediatrician before changing what the baby eats.";
+}
+const guard2 = fn => { let busy = false; return async x => { if (busy) return; busy = true; try { await fn(x); } finally { busy = false; } }; };
+
 /* ---------- Sync ----------
    Entries are encrypted on the phone, then stored in the family's own Firebase
    Realtime Database through its plain web API. The database only sees scrambled text. */
@@ -629,7 +1056,7 @@ async function deriveKeys(secret) {
 }
 async function seal(e) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const body = { at: e.at, k: e.k, t: e.t, by: e.by, del: e.del };
+  const body = { at: e.at, k: e.k, t: e.t, by: e.by, del: e.del, f: e.f };
   const c = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: utf(e.id) }, key, utf(JSON.stringify(body))));
   const out = new Uint8Array(12 + c.length); out.set(iv); out.set(c, 12);
   return b64(out);
@@ -646,6 +1073,7 @@ function clean(e) {
   if (!id) return null;
   const o = { id, at: Math.round(e.at), k: e.k };
   if (e.k === "fed") o.t = String(e.t ?? "").slice(0, 40) || "some";
+  if (e.k === "fed" && cleanFood(e.f)) o.f = cleanFood(e.f);
   if (e.by) o.by = String(e.by).slice(0, 20);
   if (e.del) o.del = 1;
   return o;
@@ -694,6 +1122,7 @@ async function receive(map) {
     const mine = all.get(e.id);
     if (!mine) save.push(e);
     else if (e.del && !mine.del) save.push({ ...mine, del: 1, p: undefined });
+    else if (e.f && !mine.f && !mine.del) save.push({ ...mine, f: e.f });      // an older version of the app dropped the food details
     else if (mine.del && !e.del) { save.push({ ...mine, p: 1 }); again = true; }   // an undo always wins
   }
   if (!share) return;
@@ -789,6 +1218,7 @@ function render() {
   lastTick = "";
   renderNow();
   if (tab === "log") renderLog();
+  if (tab === "food") renderFood();
   if (tab === "trends") renderTrends();
   renderSync();
 }
@@ -852,9 +1282,9 @@ function renderLog() {
     const e = live[i], day = sod(e.at);
     if (filter === "fed" ? e.k !== "fed" : filter === "sleep" && !isSleep(e)) continue;
     if (n++ >= logShown) { more = true; break; }
-    const soft = [gap(i), share && e.by].filter(Boolean).join(" · "), bad = odd(e);
+    const soft = [e.f && foodLine(e.f), gap(i), share && e.by].filter(Boolean).join(" · "), bad = odd(e);
     if (!groups.has(day)) groups.set(day, []);
-    groups.get(day).push(`<li><button data-id="${esc(e.id)}">${icon(e.k)}<div>${esc(label(e))}${soft ? `<small>${esc(soft)}</small>` : ""}${bad ? `<small class="warn">${bad}</small>` : ""}</div><time>${clock(e.at)}</time></button></li>`);
+    groups.get(day).push(`<li><button data-id="${esc(e.id)}">${icon(e.f ? "food" : e.k)}<div>${esc(label(e))}${soft ? `<small>${esc(soft)}</small>` : ""}${bad ? `<small class="warn">${bad}</small>` : ""}</div><time>${clock(e.at)}</time></button></li>`);
   }
   const name = d => d === sod(now) ? "Today" : d === addDays(sod(now), -1) ? "Yesterday" : new Date(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   $("log").innerHTML = [...groups].map(([d, rows]) => `<div class="box"><div class="top"><h2>${name(d)}</h2><span>${daySummary(days.get(d))}${asleepLong(days.get(d)) ? " sleep" : ""}</span></div><ul>${rows.join("")}</ul></div>`).join("")
@@ -1070,7 +1500,8 @@ const ymd = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.get
 const hm = t => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const cell = v => /[",\n]/.test(v ?? "") ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
 const csv = rows => rows.map(r => r.map(cell).join(",")).join("\r\n") + "\r\n";
-const entriesCsv = () => csv([["date", "time", "kind", "amount", "logged by"], ...live.map(e => [ymd(e.at), hm(e.at), e.k, e.t, e.by])]);
+const entriesCsv = () => csv([["date", "time", "kind", "amount", "logged by", "servings", ...NUT.map(n => n.name + (n.unit ? " " + n.unit : ""))],
+  ...live.map(e => { const v = eaten(e); return [ymd(e.at), hm(e.at), e.k, e.t, e.by, e.f?.q, ...NUT.map(n => v?.[n.id] === undefined ? "" : num(v[n.id], 2))]; })]);
 const daysCsv = () => csv([["date", "feeds", "total " + set.unit, "hours asleep", "times food made"],
   ...[...summarize()].sort((a, b) => b[0] - a[0]).map(([k, d]) => [ymd(k), d.feeds, d.amounts ? num(set.unit === "oz" ? d.ml / OZ : d.ml) : "", num(d.sleep / 60, 2), d.made])]);
 function todayText() {
@@ -1086,6 +1517,9 @@ async function restore(text) {
   for (const raw of list) { const e = clean(raw); if (e && !e.del && !all.has(e.id)) add.set(e.id, { ...e, p: 1 }); }
   if (d.settings) {
     if (["oz", "ml"].includes(d.settings.unit)) set.unit = d.settings.unit;
+    if (MILK[d.settings.milk]) set.milk = d.settings.milk;
+    if (/^\d{4}-\d\d-\d\d$/.test(d.settings.born)) set.born = d.settings.born;
+    if (cleanFood(d.settings.ownMilk)) set.ownMilk = cleanFood(d.settings.ownMilk);
     if (SPANS[d.settings.chartSpan]) set.chartSpan = +d.settings.chartSpan;
     if (d.settings.cleared <= Date.now()) set.cleared = Math.max(set.cleared, +d.settings.cleared || 0);
     await saveSet();
@@ -1098,9 +1532,9 @@ async function restore(text) {
 function go(t) {
   closeSheet();
   tab = t;
-  for (const s of ["now", "log", "trends", "more"]) $("s-" + s).hidden = s !== t;
+  for (const s of ["now", "log", "food", "trends", "more"]) $("s-" + s).hidden = s !== t;
   for (const b of $("nav").children) b.dataset.tab === t ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
-  confirmClear(false); $("main").scrollTop = 0; logShown = 200;
+  foodDay = 0; confirmClear(false); $("main").scrollTop = 0; logShown = 200;
   if (t === "more") { shareView = ""; renderShare(); renderUnit(); checkNote(); }
   render();
 }
@@ -1127,15 +1561,37 @@ $("f-time").onsubmit = async ev => {
 $("b-undo").onclick = guard(undo);
 $("log").onclick = ev => { const b = ev.target.closest("button[data-id]"); if (b) openEntry(b.dataset.id); };
 $("filter").onclick = ev => { if (ev.target.dataset.f) { filter = ev.target.dataset.f; renderLog(); } };
+$("b-food").onclick = $("b-food2").onclick = () => pickFood(tab === "food" && foodDay ? Math.min(Date.now(), addDays(sod(Date.now()), foodDay) + 12 * HOUR) : 0);
+$("fd-close").onclick = $("fd-cancel").onclick = closeSheet;
+$("fd-scan").onclick = guard(scanCode);
+$("fd-photo").onclick = $("fd-photo2").onclick = () => { if (plugin("BabyNative")) $("fd-file").click(); else foodMsg("Reading a photo works in the Android app only. Type it in instead."); };
+$("fd-file").onchange = ev => { const f = ev.target.files[0]; ev.target.value = ""; if (f) labelPhoto(f); };
+$("fd-type").onclick = () => foodForm({ n: "", s: 0, q: 1, v: {} }, "Type what the label says. Leave out what it doesn't list.", true);
+$("f-code").onsubmit = ev => { ev.preventDefault(); lookUp(longCode($("fd-code").value.replace(/\D/g, ""), "upc_e")); };
+$("fd-q").oninput = () => { const q = dec("fd-q"), s = dec("fd-s"); $("fd-g").value = q !== null && s ? num(q * s) : ""; drawFoodSum(); };
+$("fd-g").oninput = () => { const g = dec("fd-g"), s = dec("fd-s"); if (g !== null && s) $("fd-q").value = num(g / s, 3); drawFoodSum(); };
+$("fd-s").oninput = () => { $("fd-q").oninput(); };
+$("fd-v").oninput = drawFoodSum;
+{ const save = guard(saveFood); $("f-food").onsubmit = ev => { ev.preventDefault(); save(); }; }
+$("fd-del").onclick = guard(removeFood);
+$("fd-above").onclick = () => { const e = fd.e, i = live.findIndex(x => x.id === e.id); if (still(e)) openAdd(live[i - 1], live[i]); };
+$("fd-below").onclick = () => { const e = fd.e, i = live.findIndex(x => x.id === e.id); if (still(e)) openAdd(live[i], live[i + 1]); };
+$("foodspan").onclick = ev => { if (ev.target.dataset.f) { foodWeek = ev.target.dataset.f === "week"; renderFood(); } };
+$("day-back").onclick = () => { foodDay--; renderFood(); };
+$("day-on").onclick = () => { foodDay = Math.min(0, foodDay + 1); renderFood(); };
+$("foods").onclick = ev => { const b = ev.target.closest("button[data-id]"); if (b) openEntry(b.dataset.id); };
+$("born").onchange = async () => { const v = $("born").value; if (v && v > ymd(Date.now())) { toast("That date is in the future"); $("born").value = set.born; return; } set.born = v; await saveSet(); renderFood(); };
 $("b-add").onclick = () => openAdd(null, null);
 $("e-above").onclick = () => { const i = live.findIndex(e => e.id === ed.e.id); if (still(ed.e)) openAdd(live[i - 1], live[i]); };
 $("e-below").onclick = () => { const i = live.findIndex(e => e.id === ed.e.id); if (still(ed.e)) openAdd(live[i], live[i + 1]); };
 { const save = guard(saveEntry), del = guard(() => removeEntry(false)), delNap = guard(() => removeEntry(true));
   $("f-entry").onsubmit = ev => { ev.preventDefault(); save(); }; $("e-del").onclick = del; $("e-delnap").onclick = delNap; }
 $("e-cancel").onclick = closeSheet;
-$("sheet").oncancel = ev => { ev.preventDefault(); closeSheet(); };
-$("sheet").onclick = ev => { if (ev.target === $("sheet") && ev.offsetY < 0) closeSheet(); };   // the dimmed part above
-addEventListener("popstate", () => { if ($("sheet").open) { $("sheet").close(); ed = null; } });   // Android's back button
+for (const s of SHEETS) {
+  $(s).oncancel = ev => { if (ev.target === $(s)) { ev.preventDefault(); closeSheet(); } };
+  $(s).onclick = ev => { if (ev.target === $(s) && ev.offsetY < 0) closeSheet(); };   // the dimmed part above
+}
+addEventListener("popstate", hideSheets);   // Android's back button
 $("b-update").onclick = $("updateline").onclick = guard(updateTap);
 $("syncline").onclick = () => go("more");
 $("b-clear").onclick = () => confirmClear(true);
@@ -1163,6 +1619,10 @@ addEventListener("offline", () => { if (share) setState("offline"); });
   for (const e of await tx("entries", s => s.getAll())) all.set(e.id, e);
   set = { ...set, ...await tx("kv", s => s.get("set")) };
   share = await tx("kv", s => s.get("share")) || null;
+  if (!set.foods) {                          // first start with food details: fetch the shared log again, in case an older version dropped some
+    set.foods = 1; await putKv("set", set);
+    if (share) { share.cursor = 0; await saveCursor(); }
+  }
   reindex(); renderUnit(); go("now");
   await fromPhone();
   await phoneConfig();

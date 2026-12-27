@@ -220,6 +220,42 @@ public class WidgetTest {
         assertThrows(org.json.JSONException.class, () -> Updater.newer(feed, json.replace("BabyFeeding.apk", "../x.apk"), 6));
     }
 
+    @Test
+    public void solidFoodIsAFeedButNoMilk() throws Exception {
+        String f = "{\"n\":\"4 oz Peas\",\"s\":113,\"q\":0.5,\"v\":{\"kcal\":60}}";
+        Entry e = Entry.fromJson("p1", new org.json.JSONObject().put("at", at(20, 9, 0)).put("k", "fed").put("t", "Food: 4 oz Peas").put("f", new org.json.JSONObject(f)));
+        Entry bare = new Entry("p1", e.at, "fed", e.amount, null, false, false);
+        db.receive(Collections.singletonList(bare)); // as an older version kept it
+        assertTrue("details are added later", db.receive(Collections.singletonList(e)));
+        assertFalse("once", db.receive(Collections.singletonList(e)));
+        assertFalse("and stay", db.receive(Collections.singletonList(bare)));
+        db.log("fed", "3 oz", at(20, 10, 0));
+        Entry kept = db.recent(at(20, 11, 0)).get(1);
+        assertEquals(60, new org.json.JSONObject(kept.food).getJSONObject("v").getInt("kcal"));
+        assertEquals("4 oz Peas", new SyncClient("https://x", "s").unseal("p1", new SyncClient("https://x", "s").seal(kept)).toJson().getJSONObject("f").getString("n"));
+        assertEquals("2 feeds today · 3 oz", text(draw(at(20, 11, 0), 300), R.id.today));
+    }
+
+    @Test
+    public void oldLogsGetTheFoodColumn() {
+        db.close();
+        android.database.sqlite.SQLiteDatabase old = c.openOrCreateDatabase("log.db", 0, null);
+        old.execSQL("DROP TABLE IF EXISTS entries");
+        old.execSQL("CREATE TABLE entries(id TEXT PRIMARY KEY, at INTEGER NOT NULL, k TEXT NOT NULL, t TEXT, by TEXT, del INTEGER NOT NULL, p INTEGER NOT NULL, seq INTEGER NOT NULL)");
+        old.execSQL("INSERT INTO entries VALUES('a', " + at(20, 9, 0) + ", 'fed', '3 oz', NULL, 0, 0, 1)");
+        old.setVersion(1);
+        old.close();
+        db.setCursor(99);
+        assertEquals("3 oz", db.recent(at(20, 10, 0)).get(0).amount);
+        assertEquals("fetches the shared log again", 0, db.cursor());
+    }
+
+    @Test
+    public void onlyTheFoodDatabasesAreAsked() {
+        assertTrue(Scanner.allowed("https://world.openfoodfacts.org/api/v2/product/1.json"));
+        assertFalse(Scanner.allowed("https://world.openfoodfacts.org.evil.example/api/"));
+    }
+
     /** The rows of the large widget as text, top to bottom. */
     private List<String> rows(View v) {
         android.widget.ListAdapter a = ((android.widget.ListView) v.findViewById(R.id.list)).getAdapter();
