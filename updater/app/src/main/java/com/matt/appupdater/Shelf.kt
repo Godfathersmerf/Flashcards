@@ -148,7 +148,9 @@ object Shelf {
                 }
                 Newest(seen.code, seen.version, asset.apk, null)
             }
-        } catch (e: Exception) { Newest(0, "", null, explain(e)) }
+        } catch (e: Exception) {
+            Newest(0, "", null, explain(e) + if (e is Refused && e.code == 401) " Remove this app from the list and add it again with a new key." else "")
+        }
         prefs(c).edit().putLong("checked", System.currentTimeMillis()).apply()
     }
 

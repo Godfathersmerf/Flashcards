@@ -143,7 +143,7 @@ object GitHub {
     }
 
     private fun explain(code: Int, withKey: Boolean) = when (code) {
-        401 -> "The GitHub key has expired or is wrong. Remove this app from the list and add it again with a new key."
+        401 -> "GitHub didn't accept the key. It has expired, or wasn't copied in full."
         403, 429 -> "GitHub is limiting requests. Try again in an hour."
         404 -> if (withKey) "GitHub found no release or branch there, or the key can't see that repository" else "GitHub has no download there yet"
         else -> "GitHub answered $code. Try again later."

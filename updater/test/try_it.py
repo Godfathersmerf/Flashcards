@@ -2,7 +2,7 @@
 
 try_it.py <AppUpdater.apk> <an older KanaCards.apk> <folder for screenshots>
 """
-import os, re, subprocess, sys, time
+import os, re, subprocess, sys, time, urllib.request
 import xml.etree.ElementTree as ET
 
 ADB = os.environ["ANDROID_HOME"] + "/platform-tools/adb"
@@ -143,12 +143,18 @@ shot("6-add")
 # Adds Kana Cards again as if its repository were private. The run's own GitHub key stands for the owner's.
 key = os.environ.get("GH_TOKEN")
 if key:
+    ask = urllib.request.Request("https://api.github.com/repos/Godfathersmerf/Flashcards/releases/tags/latest", headers={"Authorization": f"Bearer {key}"})
+    print("GitHub's answer to this key without the app:", urllib.request.urlopen(ask, timeout=30).status)
     for hint, value in (("^Repository, such as", "Godfathersmerf/Flashcards"), ("^Release tag or branch", "latest"), ("^Key ", key)):
         tap(hint)
         time.sleep(1)
-        subprocess.run([ADB, "shell", "input", "text", value], check=True, timeout=60)
+        # In pieces, because Android drops letters when a long text is typed at once.
+        for i in range(0, len(value), 20):
+            subprocess.run([ADB, "shell", "input", "text", value[i:i + 20]], check=True, timeout=60)
         time.sleep(1)
     shot("6b-filled")
+    typed = [len(n.get("text")) for n in nodes() if n.get("password") == "true"]
+    print("Key length", len(key), "typed", typed)
     tap("^Add$")
     wait("^From Godfathersmerf/Flashcards$")
     wait(r"^Version 1\.0\.\d+ · up to date", after="^From Godfathersmerf/Flashcards$")
