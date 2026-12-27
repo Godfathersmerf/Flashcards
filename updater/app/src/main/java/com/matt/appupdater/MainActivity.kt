@@ -204,7 +204,7 @@ class MainActivity : Activity() {
         }.also { form.addView(it, wide(4)) }
         if (problem != null) form.addView(text(problem, 15f, warning))
         val repoField = field("Repository, such as owner/name", repo)
-        val tagField = field("Release tag (empty = newest)", tag)
+        val tagField = field("Release tag or branch (empty = newest)", tag)
         val keyField = field("Key (only if it's private)", "", secret = true)
         form.addView(text("A private repository needs a read-only key from GitHub. Choose \"Only select repositories\" and pick the app's repository. The key stays on this phone.", 14f, soft))
         form.addView(button("Make a key on GitHub", filled = false) {

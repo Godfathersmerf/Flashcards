@@ -139,4 +139,20 @@ time.sleep(1)
 tap("Add an app from GitHub")
 wait("Repository, such as")
 shot("6-add")
+
+# Adds Kana Cards again as if its repository were private. The run's own GitHub key stands for the owner's.
+key = os.environ.get("GH_TOKEN")
+if key:
+    for hint, value in (("^Repository, such as", "Godfathersmerf/Flashcards"), ("^Release tag or branch", "latest"), ("^Key ", key)):
+        tap(hint)
+        time.sleep(1)
+        subprocess.run([ADB, "shell", "input", "text", value], check=True, timeout=60)
+        adb("shell", "input", "keyevent", "111", check=False)  # Hides the keyboard, and not the window.
+        time.sleep(1)
+        wait("^Add an app from GitHub$")
+    tap("^Add$")
+    wait("^From Godfathersmerf/Flashcards$")
+    wait(r"^Version 1\.0\.\d+ · up to date", after="^From Godfathersmerf/Flashcards$")
+    shot("7-added")
+    print("Added an app from a repository with a key")
 print("All good")

@@ -41,6 +41,9 @@ class GitHubTest {
             path.endsWith("/releases") -> 200 to "[$listing]".toByteArray()
             path.endsWith("/releases/tags/v1") -> 200 to release("v1", 1, false).toByteArray()
             path.contains("/assets/") -> 200 to apk
+            path == "/api/repos/me/private/contents" && "ref=app " in lines[0] -> 200 to """[{"type":"dir","name":"old.apk","sha":"d","size":0},
+                {"type":"file","name":"app-unsigned.apk","sha":"u","size":5},{"type":"file","name":"goals.apk","sha":"abc","size":${apk.size}}]""".toByteArray()
+            path == "/api/repos/me/private/git/blobs/abc" && lines.any { it.equals("Accept: application/vnd.github.raw+json", true) } -> 200 to apk
             path == "/api/away" -> 302 to ByteArray(0)
             else -> 404 to ByteArray(0)
         }
@@ -94,6 +97,23 @@ class GitHubTest {
         val expired = assertThrows(Refused::class.java) { GitHub.asset("me/private", "v1", "old") }
         assertEquals(401, expired.code)
         assertTrue(expired.message!!.contains("expired"))
+    }
+
+    @Test
+    fun branchOfAPrivateRepository() {
+        val a = GitHub.asset("me/private", "app", "good")
+        assertEquals("abc", a.stamp)
+        val f = File(dir, "goals.apk")
+        GitHub.download(a.apk, f)
+        assertArrayEquals(apk, f.readBytes())
+        assertEquals(404, assertThrows(Refused::class.java) { GitHub.asset("me/private", "app", null) }.code)
+        assertEquals(404, assertThrows(Refused::class.java) { GitHub.asset("me/private", "nothing", "good") }.code)
+    }
+
+    @Test
+    fun unsignedApkIsPassedOver() {
+        listing = listOf(release("build", 9, false, "app-release-unsigned.apk"), release("v7", 7, false)).joinToString()
+        assertEquals("7@t", GitHub.asset("me/app", "", null).stamp)
     }
 
     @Test

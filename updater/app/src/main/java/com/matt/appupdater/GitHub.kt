@@ -13,12 +13,12 @@ import org.json.JSONObject
 class Refused(val code: Int, message: String) : IOException(message)
 
 /** A newer or first APK: where it is, and what it must match. */
-class Download(val url: String, val sha256: String?, val size: Long?, val key: String?)
+class Download(val url: String, val sha256: String?, val size: Long?, val key: String?, val accept: String = "application/octet-stream")
 
 /** What version.json says. */
 class Feed(val code: Long, val apk: Download)
 
-/** The APK in a repository's release. [stamp] changes whenever the file is replaced. */
+/** The APK in a repository. [stamp] changes whenever the file is replaced. */
 class Asset(val stamp: String, val apk: Download)
 
 /** Reads releases. Plain Java networking, so the tests can run it against a pretend GitHub. */
@@ -44,24 +44,37 @@ object GitHub {
         return if (name.isEmpty() || name == "." || name == "..") null else m.groupValues[1] + "/" + name
     }
 
-    /** The APK in the release with this tag, or in the newest release that has one when [tag] is empty. */
-    fun asset(repo: String, tag: String, key: String?): Asset {
-        val found = if (tag.isNotEmpty()) {
-            apkIn(JSONObject(text("$api/repos/$repo/releases/tags/${java.net.URLEncoder.encode(tag, "UTF-8")}", key)), key)
+    /** The APK in the release or branch with this name, or in the newest release that has one when [place] is empty. */
+    fun asset(repo: String, place: String, key: String?): Asset {
+        val found = if (place.isNotEmpty()) {
+            val release = try { text("$api/repos/$repo/releases/tags/${encode(place)}", key) } catch (e: Refused) { if (e.code == 404) null else throw e }
+            if (release != null) apkIn(JSONObject(release), key) else apkInBranch(repo, place, key)
         } else {
             val all = JSONArray(text("$api/repos/$repo/releases?per_page=30", key))
             val releases = (0 until all.length()).map { all.getJSONObject(it) }.filter { !it.optBoolean("draft") }
             // Finished releases first. A test release counts only when there is nothing else.
             releases.sortedBy { it.optBoolean("prerelease") }.firstNotNullOfOrNull { apkIn(it, key) }
         }
-        return found ?: throw IOException("There is no APK in that release")
+        return found ?: throw IOException("There is no APK there")
+    }
+
+    private fun encode(s: String) = java.net.URLEncoder.encode(s, "UTF-8").replace("+", "%20")
+
+    private fun isApk(name: String) = name.endsWith(".apk", ignoreCase = true) && !name.contains("unsigned", ignoreCase = true)
+
+    /** An APK kept as a file at the top of a branch. It is fetched by its content id, so it can't change halfway. */
+    private fun apkInBranch(repo: String, branch: String, key: String?): Asset? {
+        val files = JSONArray(text("$api/repos/$repo/contents?ref=${encode(branch)}", key))
+        val f = (0 until files.length()).map { files.getJSONObject(it) }.firstOrNull { it.getString("type") == "file" && isApk(it.getString("name")) } ?: return null
+        val id = f.getString("sha")
+        return Asset(id, Download("$api/repos/$repo/git/blobs/$id", null, f.getLong("size"), key, "application/vnd.github.raw+json"))
     }
 
     private fun apkIn(release: JSONObject, key: String?): Asset? {
         val assets = release.getJSONArray("assets")
         for (i in 0 until assets.length()) {
             val a = assets.getJSONObject(i)
-            if (!a.getString("name").endsWith(".apk", ignoreCase = true)) continue
+            if (!isApk(a.getString("name"))) continue
             val sha = a.optString("digest").removePrefix("sha256:").takeIf { it.matches(Regex("[0-9a-f]{64}")) }
             return Asset("${a.getLong("id")}@${a.getString("updated_at")}", Download(a.getString("url"), sha, a.getLong("size"), key))
         }
@@ -73,7 +86,7 @@ object GitHub {
         val sha = MessageDigest.getInstance("SHA-256")
         var done = 0L
         try {
-            val h = open(d.url, d.key, "application/octet-stream")
+            val h = open(d.url, d.key, d.accept)
             try {
                 val total = d.size ?: h.contentLengthLong
                 h.inputStream.use { input ->
@@ -132,7 +145,7 @@ object GitHub {
     private fun explain(code: Int, withKey: Boolean) = when (code) {
         401 -> "The GitHub key has expired or is wrong. Remove this app from the list and add it again with a new key."
         403, 429 -> "GitHub is limiting requests. Try again in an hour."
-        404 -> if (withKey) "GitHub found no release there, or the key can't see that repository" else "GitHub has no download there yet"
+        404 -> if (withKey) "GitHub found no release or branch there, or the key can't see that repository" else "GitHub has no download there yet"
         else -> "GitHub answered $code. Try again later."
     }
 }

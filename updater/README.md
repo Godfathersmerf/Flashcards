@@ -16,7 +16,7 @@ One Android app that lists the owner's homemade apps, shows which build is insta
 
 `package` must be the application id of the APK, or the install is refused. This file is public, so leave private apps out of it.
 
-**From a private repository:** in the app, tap "Add an app from GitHub", write `owner/name` and paste a read-only key. This needs only an APK in a release, no `version.json`: the app reads the name and version from the APK. With no release tag it follows the newest release that isn't marked as a test. The key stays in the app's own storage, is sent only to `api.github.com`, and isn't backed up.
+**From a private repository:** in the app, tap "Add an app from GitHub", write `owner/name` and paste a read-only key. This needs only a signed APK, no `version.json`: the app reads the name and version from the APK. The APK can be in a release, or a file at the top of a branch. Write the release tag or the branch name, or leave it empty to follow the newest release that isn't marked as a test. Unsigned APKs are refused. The key stays in the app's own storage, is sent only to `api.github.com`, and isn't backed up.
 
 ## How it stays safe
 

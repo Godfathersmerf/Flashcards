@@ -107,7 +107,8 @@ object Shelf {
         try {
             GitHub.download(asset.apk, tmp)
             val p = read(c, tmp)
-            if (item.pkg.isNotEmpty() && p.packageName != item.pkg) throw IOException("The release now holds a different app (${p.packageName})")
+            if (!signed(c, tmp)) throw IOException("That APK isn't signed, so Android can't install it. If the signed one is in another release or branch, write its name.")
+            if (item.pkg.isNotEmpty() && p.packageName != item.pkg) throw IOException("It now holds a different app (${p.packageName})")
             val info = p.applicationInfo!!.apply { sourceDir = tmp.path; publicSourceDir = tmp.path }
             val name = info.loadLabel(c.packageManager).toString()
             tmp.renameTo(file(c, p.packageName))
@@ -173,6 +174,9 @@ object Shelf {
 
     private fun read(c: Context, f: File): PackageInfo =
         c.packageManager.getPackageArchiveInfo(f.path, 0) ?: throw IOException("Android can't read that APK")
+
+    @Suppress("DEPRECATION")
+    private fun signed(c: Context, f: File) = !c.packageManager.getPackageArchiveInfo(f.path, PackageManager.GET_SIGNATURES)?.signatures.isNullOrEmpty()
 
     private fun code(p: PackageInfo): Long = if (Build.VERSION.SDK_INT >= 28) p.longVersionCode else @Suppress("DEPRECATION") p.versionCode.toLong()
 
