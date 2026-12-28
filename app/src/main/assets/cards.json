@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "decks": [
   {
    "name": "Hiragana",
@@ -573,583 +573,2624 @@
      "front": "一",
      "reading": "いち",
      "note": "ichi: one",
-     "speak": "いち"
+     "speak": "いち",
+     "uses": [
+      {
+       "r": "いち",
+       "when": "numbers",
+       "ex": "一月",
+       "gloss": "January"
+      }
+     ],
+     "parts": [],
+     "hint": "One line: one"
     },
     {
      "front": "二",
      "reading": "に",
      "note": "ni: two",
-     "speak": "に"
+     "speak": "に",
+     "uses": [
+      {
+       "r": "に",
+       "when": "numbers",
+       "ex": "二月",
+       "gloss": "February"
+      }
+     ],
+     "parts": [],
+     "hint": "Two lines: two"
     },
     {
      "front": "三",
      "reading": "さん",
      "note": "san: three",
-     "speak": "さん"
+     "speak": "さん",
+     "uses": [
+      {
+       "r": "さん",
+       "when": "numbers",
+       "ex": "三月",
+       "gloss": "March"
+      }
+     ],
+     "parts": [],
+     "hint": "Three lines: three"
     },
     {
      "front": "四",
      "reading": "よん · し",
      "note": "yon, shi: four",
-     "speak": "よん、し"
+     "speak": "よん、し",
+     "uses": [
+      {
+       "r": "よん",
+       "when": "counting",
+       "ex": "四人",
+       "gloss": "four people"
+      },
+      {
+       "r": "し",
+       "when": "in words",
+       "ex": "四月",
+       "gloss": "April"
+      }
+     ],
+     "parts": [
+      {
+       "c": "囗",
+       "n": "box"
+      },
+      {
+       "c": "儿",
+       "n": "legs"
+      }
+     ],
+     "hint": "Legs inside a box with four corners"
     },
     {
      "front": "五",
      "reading": "ご",
      "note": "go: five",
-     "speak": "ご"
+     "speak": "ご",
+     "uses": [
+      {
+       "r": "ご",
+       "when": "numbers",
+       "ex": "五月",
+       "gloss": "May"
+      }
+     ],
+     "parts": [],
+     "hint": "A shape that counts five strokes"
     },
     {
      "front": "六",
      "reading": "ろく",
      "note": "roku: six",
-     "speak": "ろく"
+     "speak": "ろく",
+     "uses": [
+      {
+       "r": "ろく",
+       "when": "numbers",
+       "ex": "六月",
+       "gloss": "June"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亠",
+       "n": "lid"
+      },
+      {
+       "c": "八",
+       "n": "eight"
+      }
+     ],
+     "hint": "A lid on top of eight: six"
     },
     {
      "front": "七",
      "reading": "なな · しち",
      "note": "nana, shichi: seven",
-     "speak": "なな、しち"
+     "speak": "なな、しち",
+     "uses": [
+      {
+       "r": "なな",
+       "when": "counting",
+       "ex": "七つ",
+       "gloss": "seven things"
+      },
+      {
+       "r": "しち",
+       "when": "in words",
+       "ex": "七月",
+       "gloss": "July"
+      }
+     ],
+     "parts": [],
+     "hint": "A seven turned upside down"
     },
     {
      "front": "八",
      "reading": "はち",
      "note": "hachi: eight",
-     "speak": "はち"
+     "speak": "はち",
+     "uses": [
+      {
+       "r": "はち",
+       "when": "numbers",
+       "ex": "八月",
+       "gloss": "August"
+      }
+     ],
+     "parts": [],
+     "hint": "Two strokes spreading apart like the 8"
     },
     {
      "front": "九",
      "reading": "きゅう · く",
      "note": "kyuu, ku: nine",
-     "speak": "きゅう、く"
+     "speak": "きゅう、く",
+     "uses": [
+      {
+       "r": "きゅう",
+       "when": "numbers",
+       "ex": "九百",
+       "gloss": "nine hundred"
+      },
+      {
+       "r": "く",
+       "when": "in words",
+       "ex": "九月",
+       "gloss": "September"
+      }
+     ],
+     "parts": [
+      {
+       "c": "丿",
+       "n": "stroke"
+      },
+      {
+       "c": "乙",
+       "n": "hook"
+      }
+     ],
+     "hint": "A hook that bends around to nine"
     },
     {
      "front": "十",
      "reading": "じゅう",
      "note": "juu: ten",
-     "speak": "じゅう"
+     "speak": "じゅう",
+     "uses": [
+      {
+       "r": "じゅう",
+       "when": "numbers",
+       "ex": "十月",
+       "gloss": "October"
+      }
+     ],
+     "parts": [],
+     "hint": "A cross: ten"
     },
     {
      "front": "百",
      "reading": "ひゃく",
      "note": "hyaku: hundred",
-     "speak": "ひゃく"
+     "speak": "ひゃく",
+     "uses": [
+      {
+       "r": "ひゃく",
+       "when": "numbers",
+       "ex": "三百",
+       "gloss": "three hundred"
+      }
+     ],
+     "parts": [
+      {
+       "c": "一",
+       "n": "one"
+      },
+      {
+       "c": "白",
+       "n": "white"
+      }
+     ],
+     "hint": "One white hundred"
     },
     {
      "front": "千",
      "reading": "せん",
      "note": "sen: thousand",
-     "speak": "せん"
+     "speak": "せん",
+     "uses": [
+      {
+       "r": "せん",
+       "when": "numbers",
+       "ex": "三千",
+       "gloss": "three thousand"
+      }
+     ],
+     "parts": [
+      {
+       "c": "丿",
+       "n": "stroke"
+      },
+      {
+       "c": "十",
+       "n": "ten"
+      }
+     ],
+     "hint": "A ten with a mark on top: a thousand"
     },
     {
      "front": "万",
      "reading": "まん",
      "note": "man: ten thousand",
-     "speak": "まん"
+     "speak": "まん",
+     "uses": [
+      {
+       "r": "まん",
+       "when": "numbers",
+       "ex": "一万",
+       "gloss": "ten thousand"
+      }
+     ],
+     "parts": [
+      {
+       "c": "一",
+       "n": "one"
+      },
+      {
+       "c": "勹",
+       "n": "wrap"
+      }
+     ],
+     "hint": "A wrapped bundle of ten thousand yen"
     },
     {
      "front": "円",
      "reading": "えん",
      "note": "en: yen, circle",
-     "speak": "えん"
+     "speak": "えん",
+     "uses": [
+      {
+       "r": "えん",
+       "when": "in words",
+       "ex": "百円",
+       "gloss": "100 yen"
+      }
+     ],
+     "parts": [
+      {
+       "c": "冂",
+       "n": "frame"
+      },
+      {
+       "c": "丨",
+       "n": "line"
+      }
+     ],
+     "hint": "A coin in a frame"
     },
     {
      "front": "日",
      "reading": "ひ · にち",
      "note": "hi, nichi: day, sun",
-     "speak": "ひ、にち"
+     "speak": "ひ、にち",
+     "uses": [
+      {
+       "r": "ひ",
+       "when": "on its own",
+       "ex": "日",
+       "gloss": "day, sun"
+      },
+      {
+       "r": "にち",
+       "when": "in words",
+       "ex": "日曜日",
+       "gloss": "Sunday"
+      }
+     ],
+     "parts": [],
+     "hint": "A picture of the sun"
     },
     {
      "front": "月",
      "reading": "つき · げつ",
      "note": "tsuki, getsu: moon, month",
-     "speak": "つき、げつ"
+     "speak": "つき、げつ",
+     "uses": [
+      {
+       "r": "つき",
+       "when": "on its own",
+       "ex": "月",
+       "gloss": "the moon"
+      },
+      {
+       "r": "げつ",
+       "when": "in words",
+       "ex": "月曜日",
+       "gloss": "Monday"
+      }
+     ],
+     "parts": [],
+     "hint": "A picture of the crescent moon"
     },
     {
      "front": "火",
      "reading": "ひ · か",
      "note": "hi, ka: fire",
-     "speak": "ひ、か"
+     "speak": "ひ、か",
+     "uses": [
+      {
+       "r": "ひ",
+       "when": "on its own",
+       "ex": "火",
+       "gloss": "fire"
+      },
+      {
+       "r": "か",
+       "when": "in words",
+       "ex": "火曜日",
+       "gloss": "Tuesday"
+      }
+     ],
+     "parts": [],
+     "hint": "A picture of flames"
     },
     {
      "front": "水",
      "reading": "みず · すい",
      "note": "mizu, sui: water",
-     "speak": "みず、すい"
+     "speak": "みず、すい",
+     "uses": [
+      {
+       "r": "みず",
+       "when": "on its own",
+       "ex": "水",
+       "gloss": "water"
+      },
+      {
+       "r": "すい",
+       "when": "in words",
+       "ex": "水曜日",
+       "gloss": "Wednesday"
+      }
+     ],
+     "parts": [],
+     "hint": "A picture of flowing water"
     },
     {
      "front": "木",
      "reading": "き · もく",
      "note": "ki, moku: tree, wood",
-     "speak": "き、もく"
+     "speak": "き、もく",
+     "uses": [
+      {
+       "r": "き",
+       "when": "on its own",
+       "ex": "木",
+       "gloss": "a tree"
+      },
+      {
+       "r": "もく",
+       "when": "in words",
+       "ex": "木曜日",
+       "gloss": "Thursday"
+      }
+     ],
+     "parts": [],
+     "hint": "A picture of a tree with roots"
     },
     {
      "front": "金",
      "reading": "かね · きん",
      "note": "kane, kin: gold, money",
-     "speak": "かね、きん"
+     "speak": "かね、きん",
+     "uses": [
+      {
+       "r": "かね",
+       "when": "on its own",
+       "ex": "お金",
+       "gloss": "money"
+      },
+      {
+       "r": "きん",
+       "when": "in words",
+       "ex": "金曜日",
+       "gloss": "Friday"
+      }
+     ],
+     "parts": [
+      {
+       "c": "人",
+       "n": "person"
+      },
+      {
+       "c": "王",
+       "n": "king"
+      }
+     ],
+     "hint": "Gold nuggets buried under a roof"
     },
     {
      "front": "土",
      "reading": "つち · ど",
      "note": "tsuchi, do: soil, earth",
-     "speak": "つち、ど"
+     "speak": "つち、ど",
+     "uses": [
+      {
+       "r": "つち",
+       "when": "on its own",
+       "ex": "土",
+       "gloss": "soil"
+      },
+      {
+       "r": "ど",
+       "when": "in words",
+       "ex": "土曜日",
+       "gloss": "Saturday"
+      }
+     ],
+     "parts": [],
+     "hint": "A sprout coming out of the ground"
     },
     {
      "front": "曜",
      "reading": "よう",
      "note": "you: weekday",
-     "speak": "よう"
+     "speak": "よう",
+     "uses": [
+      {
+       "r": "よう",
+       "when": "in words",
+       "ex": "日曜日",
+       "gloss": "Sunday"
+      }
+     ],
+     "parts": [
+      {
+       "c": "日",
+       "n": "sun"
+      },
+      {
+       "c": "羽",
+       "n": "feathers"
+      },
+      {
+       "c": "隹",
+       "n": "bird"
+      }
+     ],
+     "hint": "A bird flying under the sun each weekday"
     },
     {
      "front": "本",
      "reading": "ほん",
      "note": "hon: book, origin",
-     "speak": "ほん"
+     "speak": "ほん",
+     "uses": [
+      {
+       "r": "ほん",
+       "when": "on its own",
+       "ex": "本",
+       "gloss": "a book"
+      }
+     ],
+     "parts": [
+      {
+       "c": "木",
+       "n": "tree"
+      },
+      {
+       "c": "一",
+       "n": "line"
+      }
+     ],
+     "hint": "A line at a tree's root: the origin, and books"
     },
     {
      "front": "人",
      "reading": "ひと · じん",
      "note": "hito, jin: person",
-     "speak": "ひと、じん"
+     "speak": "ひと、じん",
+     "uses": [
+      {
+       "r": "ひと",
+       "when": "on its own",
+       "ex": "人",
+       "gloss": "a person"
+      },
+      {
+       "r": "じん",
+       "when": "in words",
+       "ex": "日本人",
+       "gloss": "Japanese person"
+      }
+     ],
+     "parts": [],
+     "hint": "A person walking on two legs"
     },
     {
      "front": "今",
      "reading": "いま · こん",
      "note": "ima, kon: now",
-     "speak": "いま、こん"
+     "speak": "いま、こん",
+     "uses": [
+      {
+       "r": "いま",
+       "when": "on its own",
+       "ex": "今",
+       "gloss": "now"
+      },
+      {
+       "r": "こん",
+       "when": "in words",
+       "ex": "今週",
+       "gloss": "this week"
+      }
+     ],
+     "parts": [
+      {
+       "c": "人",
+       "n": "roof"
+      },
+      {
+       "c": "フ",
+       "n": "hook"
+      }
+     ],
+     "hint": "Under the roof right now"
     },
     {
      "front": "年",
      "reading": "とし · ねん",
      "note": "toshi, nen: year",
-     "speak": "とし、ねん"
+     "speak": "とし、ねん",
+     "uses": [
+      {
+       "r": "とし",
+       "when": "on its own",
+       "ex": "年",
+       "gloss": "age, year"
+      },
+      {
+       "r": "ねん",
+       "when": "in words",
+       "ex": "来年",
+       "gloss": "next year"
+      }
+     ],
+     "parts": [
+      {
+       "c": "丿",
+       "n": "stroke"
+      },
+      {
+       "c": "干",
+       "n": "dry"
+      }
+     ],
+     "hint": "A year of drying the harvest"
     },
     {
      "front": "時",
      "reading": "とき · じ",
      "note": "toki, ji: time, hour",
-     "speak": "とき、じ"
+     "speak": "とき、じ",
+     "uses": [
+      {
+       "r": "とき",
+       "when": "on its own",
+       "ex": "時",
+       "gloss": "time, when"
+      },
+      {
+       "r": "じ",
+       "when": "in words",
+       "ex": "三時",
+       "gloss": "three o'clock"
+      }
+     ],
+     "parts": [
+      {
+       "c": "日",
+       "n": "sun"
+      },
+      {
+       "c": "寺",
+       "n": "temple"
+      }
+     ],
+     "hint": "The temple bell rings with the sun"
     },
     {
      "front": "分",
      "reading": "わける · ふん",
      "note": "wakeru, fun: minute, part",
-     "speak": "わける、ふん"
+     "speak": "わける、ふん",
+     "uses": [
+      {
+       "r": "わける",
+       "when": "verb",
+       "ex": "分ける",
+       "gloss": "to divide"
+      },
+      {
+       "r": "ふん",
+       "when": "in words",
+       "ex": "五分",
+       "gloss": "five minutes"
+      }
+     ],
+     "parts": [
+      {
+       "c": "八",
+       "n": "split"
+      },
+      {
+       "c": "刀",
+       "n": "sword"
+      }
+     ],
+     "hint": "A sword splitting something apart"
     },
     {
      "front": "半",
      "reading": "はん",
      "note": "han: half",
-     "speak": "はん"
+     "speak": "はん",
+     "uses": [
+      {
+       "r": "はん",
+       "when": "in words",
+       "ex": "半分",
+       "gloss": "half"
+      }
+     ],
+     "parts": [
+      {
+       "c": "丷",
+       "n": "horns"
+      },
+      {
+       "c": "二",
+       "n": "two"
+      },
+      {
+       "c": "丨",
+       "n": "line"
+      }
+     ],
+     "hint": "A line cutting it down the middle"
     },
     {
      "front": "午",
      "reading": "ご",
      "note": "go: noon",
-     "speak": "ご"
+     "speak": "ご",
+     "uses": [
+      {
+       "r": "ご",
+       "when": "in words",
+       "ex": "午後",
+       "gloss": "afternoon"
+      }
+     ],
+     "parts": [
+      {
+       "c": "丿",
+       "n": "stroke"
+      },
+      {
+       "c": "十",
+       "n": "ten"
+      }
+     ],
+     "hint": "The sun at its peak: noon"
     },
     {
      "front": "前",
      "reading": "まえ · ぜん",
      "note": "mae, zen: before, front",
-     "speak": "まえ、ぜん"
+     "speak": "まえ、ぜん",
+     "uses": [
+      {
+       "r": "まえ",
+       "when": "on its own",
+       "ex": "前",
+       "gloss": "in front"
+      },
+      {
+       "r": "ぜん",
+       "when": "in words",
+       "ex": "午前",
+       "gloss": "morning (a.m.)"
+      }
+     ],
+     "parts": [
+      {
+       "c": "丷",
+       "n": "horns"
+      },
+      {
+       "c": "一",
+       "n": "one"
+      },
+      {
+       "c": "月",
+       "n": "moon"
+      },
+      {
+       "c": "刂",
+       "n": "knife"
+      }
+     ],
+     "hint": "A knife cutting a path in front"
     },
     {
      "front": "後",
      "reading": "あと · ご",
      "note": "ato, go: after, behind",
-     "speak": "あと、ご"
+     "speak": "あと、ご",
+     "uses": [
+      {
+       "r": "あと",
+       "when": "on its own",
+       "ex": "後で",
+       "gloss": "later"
+      },
+      {
+       "r": "ご",
+       "when": "in words",
+       "ex": "午後",
+       "gloss": "afternoon (p.m.)"
+      }
+     ],
+     "parts": [
+      {
+       "c": "彳",
+       "n": "going"
+      },
+      {
+       "c": "幺",
+       "n": "thread"
+      },
+      {
+       "c": "夂",
+       "n": "walking"
+      }
+     ],
+     "hint": "Walking slowly behind, trailing thread"
     },
     {
      "front": "上",
      "reading": "うえ · じょう",
      "note": "ue, jou: up, above",
-     "speak": "うえ、じょう"
+     "speak": "うえ、じょう",
+     "uses": [
+      {
+       "r": "うえ",
+       "when": "on its own",
+       "ex": "上",
+       "gloss": "above"
+      },
+      {
+       "r": "じょう",
+       "when": "in words",
+       "ex": "上手",
+       "gloss": "skilled"
+      }
+     ],
+     "parts": [],
+     "hint": "A mark above the line"
     },
     {
      "front": "下",
      "reading": "した · か",
      "note": "shita, ka: down, below",
-     "speak": "した、か"
+     "speak": "した、か",
+     "uses": [
+      {
+       "r": "した",
+       "when": "on its own",
+       "ex": "下",
+       "gloss": "below"
+      },
+      {
+       "r": "か",
+       "when": "in words",
+       "ex": "地下鉄",
+       "gloss": "subway"
+      }
+     ],
+     "parts": [],
+     "hint": "A mark below the line"
     },
     {
      "front": "左",
      "reading": "ひだり · さ",
      "note": "hidari, sa: left",
-     "speak": "ひだり、さ"
+     "speak": "ひだり、さ",
+     "uses": [
+      {
+       "r": "ひだり",
+       "when": "on its own",
+       "ex": "左",
+       "gloss": "left"
+      },
+      {
+       "r": "さ",
+       "when": "in words",
+       "ex": "左右",
+       "gloss": "left and right"
+      }
+     ],
+     "parts": [
+      {
+       "c": "𠂇",
+       "n": "hand"
+      },
+      {
+       "c": "工",
+       "n": "tool"
+      }
+     ],
+     "hint": "The hand that holds the tool: left"
     },
     {
      "front": "右",
      "reading": "みぎ · う",
      "note": "migi, u: right",
-     "speak": "みぎ、う"
+     "speak": "みぎ、う",
+     "uses": [
+      {
+       "r": "みぎ",
+       "when": "on its own",
+       "ex": "右",
+       "gloss": "right"
+      },
+      {
+       "r": "う",
+       "when": "in words",
+       "ex": "左右",
+       "gloss": "left and right"
+      }
+     ],
+     "parts": [
+      {
+       "c": "𠂇",
+       "n": "hand"
+      },
+      {
+       "c": "口",
+       "n": "mouth"
+      }
+     ],
+     "hint": "The hand that feeds the mouth: right"
     },
     {
      "front": "中",
      "reading": "なか · ちゅう",
      "note": "naka, chuu: middle, inside",
-     "speak": "なか、ちゅう"
+     "speak": "なか、ちゅう",
+     "uses": [
+      {
+       "r": "なか",
+       "when": "on its own",
+       "ex": "中",
+       "gloss": "inside"
+      },
+      {
+       "r": "ちゅう",
+       "when": "in words",
+       "ex": "中国",
+       "gloss": "China"
+      }
+     ],
+     "parts": [
+      {
+       "c": "口",
+       "n": "box"
+      },
+      {
+       "c": "丨",
+       "n": "line"
+      }
+     ],
+     "hint": "A line through the middle of a box"
     },
     {
      "front": "外",
      "reading": "そと · がい",
      "note": "soto, gai: outside",
-     "speak": "そと、がい"
+     "speak": "そと、がい",
+     "uses": [
+      {
+       "r": "そと",
+       "when": "on its own",
+       "ex": "外",
+       "gloss": "outside"
+      },
+      {
+       "r": "がい",
+       "when": "in words",
+       "ex": "外国",
+       "gloss": "foreign country"
+      }
+     ],
+     "parts": [
+      {
+       "c": "夕",
+       "n": "evening"
+      },
+      {
+       "c": "卜",
+       "n": "divining"
+      }
+     ],
+     "hint": "Fortune-telling outside in the evening"
     },
     {
      "front": "東",
      "reading": "ひがし · とう",
      "note": "higashi, tou: east",
-     "speak": "ひがし、とう"
+     "speak": "ひがし、とう",
+     "uses": [
+      {
+       "r": "ひがし",
+       "when": "on its own",
+       "ex": "東",
+       "gloss": "east"
+      },
+      {
+       "r": "とう",
+       "when": "in words",
+       "ex": "東京",
+       "gloss": "Tokyo"
+      }
+     ],
+     "parts": [
+      {
+       "c": "木",
+       "n": "tree"
+      },
+      {
+       "c": "日",
+       "n": "sun"
+      }
+     ],
+     "hint": "The sun rising behind a tree in the east"
     },
     {
      "front": "西",
      "reading": "にし · せい",
      "note": "nishi, sei: west",
-     "speak": "にし、せい"
+     "speak": "にし、せい",
+     "uses": [
+      {
+       "r": "にし",
+       "when": "on its own",
+       "ex": "西",
+       "gloss": "west"
+      },
+      {
+       "r": "せい",
+       "when": "in words",
+       "ex": "西洋",
+       "gloss": "the West"
+      }
+     ],
+     "parts": [],
+     "hint": "A bird settling into its nest at sunset"
     },
     {
      "front": "南",
      "reading": "みなみ · なん",
      "note": "minami, nan: south",
-     "speak": "みなみ、なん"
+     "speak": "みなみ、なん",
+     "uses": [
+      {
+       "r": "みなみ",
+       "when": "on its own",
+       "ex": "南",
+       "gloss": "south"
+      },
+      {
+       "r": "なん",
+       "when": "in words",
+       "ex": "南米",
+       "gloss": "South America"
+      }
+     ],
+     "parts": [
+      {
+       "c": "十",
+       "n": "ten"
+      },
+      {
+       "c": "冂",
+       "n": "frame"
+      },
+      {
+       "c": "干",
+       "n": "dry"
+      }
+     ],
+     "hint": "Warm southern sun drying the frame"
     },
     {
      "front": "北",
      "reading": "きた · ほく",
      "note": "kita, hoku: north",
-     "speak": "きた、ほく"
+     "speak": "きた、ほく",
+     "uses": [
+      {
+       "r": "きた",
+       "when": "on its own",
+       "ex": "北",
+       "gloss": "north"
+      },
+      {
+       "r": "ほく",
+       "when": "in words",
+       "ex": "北海道",
+       "gloss": "Hokkaido"
+      }
+     ],
+     "parts": [
+      {
+       "c": "匕",
+       "n": "spoon"
+      },
+      {
+       "c": "丬",
+       "n": "side"
+      }
+     ],
+     "hint": "Two people back to back, facing away from the sun"
     },
     {
      "front": "山",
      "reading": "やま · さん",
      "note": "yama, san: mountain",
-     "speak": "やま、さん"
+     "speak": "やま、さん",
+     "uses": [
+      {
+       "r": "やま",
+       "when": "on its own",
+       "ex": "山",
+       "gloss": "mountain"
+      },
+      {
+       "r": "さん",
+       "when": "in words",
+       "ex": "富士山",
+       "gloss": "Mount Fuji"
+      }
+     ],
+     "parts": [],
+     "hint": "A picture of three peaks"
     },
     {
      "front": "川",
      "reading": "かわ · せん",
      "note": "kawa, sen: river",
-     "speak": "かわ、せん"
+     "speak": "かわ、せん",
+     "uses": [
+      {
+       "r": "かわ",
+       "when": "on its own",
+       "ex": "川",
+       "gloss": "river"
+      },
+      {
+       "r": "せん",
+       "when": "names",
+       "ex": "江戸川",
+       "gloss": "Edogawa River"
+      }
+     ],
+     "parts": [],
+     "hint": "A picture of flowing water"
     },
     {
      "front": "天",
      "reading": "てん",
      "note": "ten: heaven, sky",
-     "speak": "てん"
+     "speak": "てん",
+     "uses": [
+      {
+       "r": "てん",
+       "when": "in words",
+       "ex": "天気",
+       "gloss": "weather"
+      }
+     ],
+     "parts": [
+      {
+       "c": "一",
+       "n": "one"
+      },
+      {
+       "c": "大",
+       "n": "big"
+      }
+     ],
+     "hint": "One line over a big person: the sky"
     },
     {
      "front": "気",
      "reading": "き",
      "note": "ki: spirit, air",
-     "speak": "き"
+     "speak": "き",
+     "uses": [
+      {
+       "r": "き",
+       "when": "in words",
+       "ex": "元気",
+       "gloss": "healthy, lively"
+      }
+     ],
+     "parts": [
+      {
+       "c": "气",
+       "n": "steam"
+      },
+      {
+       "c": "メ",
+       "n": "x"
+      }
+     ],
+     "hint": "Steam rising from rice: spirit, air"
     },
     {
      "front": "雨",
      "reading": "あめ · う",
      "note": "ame, u: rain",
-     "speak": "あめ、う"
+     "speak": "あめ、う",
+     "uses": [
+      {
+       "r": "あめ",
+       "when": "on its own",
+       "ex": "雨",
+       "gloss": "rain"
+      },
+      {
+       "r": "う",
+       "when": "in words",
+       "ex": "雨季",
+       "gloss": "rainy season"
+      }
+     ],
+     "parts": [],
+     "hint": "Raindrops falling from a cloud"
     },
     {
      "front": "花",
      "reading": "はな · か",
      "note": "hana, ka: flower",
-     "speak": "はな、か"
+     "speak": "はな、か",
+     "uses": [
+      {
+       "r": "はな",
+       "when": "on its own",
+       "ex": "花",
+       "gloss": "flower"
+      },
+      {
+       "r": "か",
+       "when": "in words",
+       "ex": "花火",
+       "gloss": "fireworks"
+      }
+     ],
+     "parts": [
+      {
+       "c": "艹",
+       "n": "grass"
+      },
+      {
+       "c": "化",
+       "n": "change"
+      }
+     ],
+     "hint": "Grass that changes into a flower"
     },
     {
      "front": "父",
      "reading": "ちち · ふ",
      "note": "chichi, fu: father",
-     "speak": "ちち、ふ"
+     "speak": "ちち、ふ",
+     "uses": [
+      {
+       "r": "ちち",
+       "when": "on its own",
+       "ex": "父",
+       "gloss": "my father"
+      },
+      {
+       "r": "ふ",
+       "when": "in words",
+       "ex": "父母",
+       "gloss": "parents"
+      }
+     ],
+     "parts": [
+      {
+       "c": "八",
+       "n": "eight"
+      },
+      {
+       "c": "乂",
+       "n": "cross"
+      }
+     ],
+     "hint": "Crossed tools in father's hands"
     },
     {
      "front": "母",
      "reading": "はは · ぼ",
      "note": "haha, bo: mother",
-     "speak": "はは、ぼ"
+     "speak": "はは、ぼ",
+     "uses": [
+      {
+       "r": "はは",
+       "when": "on its own",
+       "ex": "母",
+       "gloss": "my mother"
+      },
+      {
+       "r": "ぼ",
+       "when": "in words",
+       "ex": "母国",
+       "gloss": "home country"
+      }
+     ],
+     "parts": [
+      {
+       "c": "毋",
+       "n": "mother"
+      }
+     ],
+     "hint": "A mother with two dots"
     },
     {
      "front": "子",
      "reading": "こ · し",
      "note": "ko, shi: child",
-     "speak": "こ、し"
+     "speak": "こ、し",
+     "uses": [
+      {
+       "r": "こ",
+       "when": "on its own",
+       "ex": "子",
+       "gloss": "child"
+      },
+      {
+       "r": "し",
+       "when": "in words",
+       "ex": "女子",
+       "gloss": "girl"
+      }
+     ],
+     "parts": [],
+     "hint": "A baby with open arms"
     },
     {
      "front": "女",
      "reading": "おんな · じょ",
      "note": "onna, jo: woman",
-     "speak": "おんな、じょ"
+     "speak": "おんな、じょ",
+     "uses": [
+      {
+       "r": "おんな",
+       "when": "on its own",
+       "ex": "女の人",
+       "gloss": "woman"
+      },
+      {
+       "r": "じょ",
+       "when": "in words",
+       "ex": "女性",
+       "gloss": "female"
+      }
+     ],
+     "parts": [],
+     "hint": "A woman kneeling"
     },
     {
      "front": "男",
      "reading": "おとこ · だん",
      "note": "otoko, dan: man",
-     "speak": "おとこ、だん"
+     "speak": "おとこ、だん",
+     "uses": [
+      {
+       "r": "おとこ",
+       "when": "on its own",
+       "ex": "男の人",
+       "gloss": "man"
+      },
+      {
+       "r": "だん",
+       "when": "in words",
+       "ex": "男性",
+       "gloss": "male"
+      }
+     ],
+     "parts": [
+      {
+       "c": "田",
+       "n": "rice field"
+      },
+      {
+       "c": "力",
+       "n": "power"
+      }
+     ],
+     "hint": "Power in the rice field: man"
     },
     {
      "front": "友",
      "reading": "とも · ゆう",
      "note": "tomo, yuu: friend",
-     "speak": "とも、ゆう"
+     "speak": "とも、ゆう",
+     "uses": [
+      {
+       "r": "とも",
+       "when": "on its own",
+       "ex": "友だち",
+       "gloss": "friend"
+      },
+      {
+       "r": "ゆう",
+       "when": "in words",
+       "ex": "友人",
+       "gloss": "friend (formal)"
+      }
+     ],
+     "parts": [
+      {
+       "c": "𠂇",
+       "n": "hand"
+      },
+      {
+       "c": "又",
+       "n": "hand"
+      }
+     ],
+     "hint": "Two hands together: friends"
     },
     {
      "front": "名",
      "reading": "な · めい",
      "note": "na, mei: name",
-     "speak": "な、めい"
+     "speak": "な、めい",
+     "uses": [
+      {
+       "r": "な",
+       "when": "on its own",
+       "ex": "名前",
+       "gloss": "name"
+      },
+      {
+       "r": "めい",
+       "when": "in words",
+       "ex": "有名",
+       "gloss": "famous"
+      }
+     ],
+     "parts": [
+      {
+       "c": "夕",
+       "n": "evening"
+      },
+      {
+       "c": "口",
+       "n": "mouth"
+      }
+     ],
+     "hint": "Calling a name out in the evening"
     },
     {
      "front": "口",
      "reading": "くち · こう",
      "note": "kuchi, kou: mouth",
-     "speak": "くち、こう"
+     "speak": "くち、こう",
+     "uses": [
+      {
+       "r": "くち",
+       "when": "on its own",
+       "ex": "口",
+       "gloss": "mouth"
+      },
+      {
+       "r": "こう",
+       "when": "in words",
+       "ex": "人口",
+       "gloss": "population"
+      }
+     ],
+     "parts": [],
+     "hint": "A picture of an open mouth"
     },
     {
      "front": "目",
      "reading": "め · もく",
      "note": "me, moku: eye",
-     "speak": "め、もく"
+     "speak": "め、もく",
+     "uses": [
+      {
+       "r": "め",
+       "when": "on its own",
+       "ex": "目",
+       "gloss": "eye"
+      },
+      {
+       "r": "もく",
+       "when": "in words",
+       "ex": "目的",
+       "gloss": "purpose"
+      }
+     ],
+     "parts": [],
+     "hint": "A picture of an eye turned sideways"
     },
     {
      "front": "耳",
      "reading": "みみ · じ",
      "note": "mimi, ji: ear",
-     "speak": "みみ、じ"
+     "speak": "みみ、じ",
+     "uses": [
+      {
+       "r": "みみ",
+       "when": "on its own",
+       "ex": "耳",
+       "gloss": "ear"
+      },
+      {
+       "r": "じ",
+       "when": "in words",
+       "ex": "耳鼻科",
+       "gloss": "ear and nose clinic"
+      }
+     ],
+     "parts": [],
+     "hint": "A picture of an ear"
     },
     {
      "front": "手",
      "reading": "て · しゅ",
      "note": "te, shu: hand",
-     "speak": "て、しゅ"
+     "speak": "て、しゅ",
+     "uses": [
+      {
+       "r": "て",
+       "when": "on its own",
+       "ex": "手",
+       "gloss": "hand"
+      },
+      {
+       "r": "しゅ",
+       "when": "in words",
+       "ex": "歌手",
+       "gloss": "singer"
+      }
+     ],
+     "parts": [],
+     "hint": "A hand with fingers spread"
     },
     {
      "front": "足",
      "reading": "あし · そく",
      "note": "ashi, soku: foot, leg",
-     "speak": "あし、そく"
+     "speak": "あし、そく",
+     "uses": [
+      {
+       "r": "あし",
+       "when": "on its own",
+       "ex": "足",
+       "gloss": "foot, leg"
+      },
+      {
+       "r": "そく",
+       "when": "counting",
+       "ex": "一足",
+       "gloss": "one pair (shoes)"
+      }
+     ],
+     "parts": [
+      {
+       "c": "口",
+       "n": "knee"
+      },
+      {
+       "c": "止",
+       "n": "stop"
+      }
+     ],
+     "hint": "A knee above a foot that stops"
     },
     {
      "front": "大",
      "reading": "おおきい · だい",
      "note": "ookii, dai: big",
-     "speak": "おおきい、だい"
+     "speak": "おおきい、だい",
+     "uses": [
+      {
+       "r": "おおきい",
+       "when": "adjective",
+       "ex": "大きい",
+       "gloss": "big"
+      },
+      {
+       "r": "だい",
+       "when": "in words",
+       "ex": "大学",
+       "gloss": "university"
+      }
+     ],
+     "parts": [
+      {
+       "c": "一",
+       "n": "one"
+      },
+      {
+       "c": "人",
+       "n": "person"
+      }
+     ],
+     "hint": "A person stretching out their arms: big"
     },
     {
      "front": "小",
      "reading": "ちいさい · しょう",
      "note": "chiisai, shou: small",
-     "speak": "ちいさい、しょう"
+     "speak": "ちいさい、しょう",
+     "uses": [
+      {
+       "r": "ちいさい",
+       "when": "adjective",
+       "ex": "小さい",
+       "gloss": "small"
+      },
+      {
+       "r": "しょう",
+       "when": "in words",
+       "ex": "小学校",
+       "gloss": "elementary school"
+      }
+     ],
+     "parts": [],
+     "hint": "A small thing split into tiny bits"
     },
     {
      "front": "高",
      "reading": "たかい · こう",
      "note": "takai, kou: tall, expensive",
-     "speak": "たかい、こう"
+     "speak": "たかい、こう",
+     "uses": [
+      {
+       "r": "たかい",
+       "when": "adjective",
+       "ex": "高い",
+       "gloss": "tall, expensive"
+      },
+      {
+       "r": "こう",
+       "when": "in words",
+       "ex": "高校",
+       "gloss": "high school"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亠",
+       "n": "lid"
+      },
+      {
+       "c": "口",
+       "n": "mouth"
+      },
+      {
+       "c": "冂",
+       "n": "frame"
+      }
+     ],
+     "hint": "A tall tower with many floors"
     },
     {
      "front": "安",
      "reading": "やすい · あん",
      "note": "yasui, an: cheap, calm",
-     "speak": "やすい、あん"
+     "speak": "やすい、あん",
+     "uses": [
+      {
+       "r": "やすい",
+       "when": "adjective",
+       "ex": "安い",
+       "gloss": "cheap"
+      },
+      {
+       "r": "あん",
+       "when": "in words",
+       "ex": "安心",
+       "gloss": "relief"
+      }
+     ],
+     "parts": [
+      {
+       "c": "宀",
+       "n": "roof"
+      },
+      {
+       "c": "女",
+       "n": "woman"
+      }
+     ],
+     "hint": "A woman safe under a roof: calm, cheap"
     },
     {
      "front": "長",
      "reading": "ながい · ちょう",
      "note": "nagai, chou: long, chief",
-     "speak": "ながい、ちょう"
+     "speak": "ながい、ちょう",
+     "uses": [
+      {
+       "r": "ながい",
+       "when": "adjective",
+       "ex": "長い",
+       "gloss": "long"
+      },
+      {
+       "r": "ちょう",
+       "when": "in words",
+       "ex": "社長",
+       "gloss": "company president"
+      }
+     ],
+     "parts": [],
+     "hint": "An old man with long hair"
     },
     {
      "front": "白",
      "reading": "しろ · はく",
      "note": "shiro, haku: white",
-     "speak": "しろ、はく"
+     "speak": "しろ、はく",
+     "uses": [
+      {
+       "r": "しろ",
+       "when": "on its own",
+       "ex": "白",
+       "gloss": "white"
+      },
+      {
+       "r": "はく",
+       "when": "in words",
+       "ex": "白鳥",
+       "gloss": "swan"
+      }
+     ],
+     "parts": [
+      {
+       "c": "丿",
+       "n": "ray"
+      },
+      {
+       "c": "日",
+       "n": "sun"
+      }
+     ],
+     "hint": "A ray of white sunlight"
     },
     {
      "front": "新",
      "reading": "あたらしい · しん",
      "note": "atarashii, shin: new",
-     "speak": "あたらしい、しん"
+     "speak": "あたらしい、しん",
+     "uses": [
+      {
+       "r": "あたらしい",
+       "when": "adjective",
+       "ex": "新しい",
+       "gloss": "new"
+      },
+      {
+       "r": "しん",
+       "when": "in words",
+       "ex": "新聞",
+       "gloss": "newspaper"
+      }
+     ],
+     "parts": [
+      {
+       "c": "立",
+       "n": "stand"
+      },
+      {
+       "c": "木",
+       "n": "tree"
+      },
+      {
+       "c": "斤",
+       "n": "axe"
+      }
+     ],
+     "hint": "Standing over a tree with a new axe"
     },
     {
      "front": "古",
      "reading": "ふるい · こ",
      "note": "furui, ko: old",
-     "speak": "ふるい、こ"
+     "speak": "ふるい、こ",
+     "uses": [
+      {
+       "r": "ふるい",
+       "when": "adjective",
+       "ex": "古い",
+       "gloss": "old"
+      },
+      {
+       "r": "こ",
+       "when": "in words",
+       "ex": "中古",
+       "gloss": "secondhand"
+      }
+     ],
+     "parts": [
+      {
+       "c": "十",
+       "n": "ten"
+      },
+      {
+       "c": "口",
+       "n": "mouth"
+      }
+     ],
+     "hint": "Ten mouths retelling an old story"
     },
     {
      "front": "多",
      "reading": "おおい · た",
      "note": "ooi, ta: many",
-     "speak": "おおい、た"
+     "speak": "おおい、た",
+     "uses": [
+      {
+       "r": "おおい",
+       "when": "adjective",
+       "ex": "多い",
+       "gloss": "many"
+      },
+      {
+       "r": "た",
+       "when": "in words",
+       "ex": "多分",
+       "gloss": "probably"
+      }
+     ],
+     "parts": [
+      {
+       "c": "夕",
+       "n": "evening"
+      },
+      {
+       "c": "夕",
+       "n": "evening"
+      }
+     ],
+     "hint": "Evening after evening: many"
     },
     {
      "front": "少",
      "reading": "すこし · しょう",
      "note": "sukoshi, shou: a little, few",
-     "speak": "すこし、しょう"
+     "speak": "すこし、しょう",
+     "uses": [
+      {
+       "r": "すこし",
+       "when": "on its own",
+       "ex": "少し",
+       "gloss": "a little"
+      },
+      {
+       "r": "しょう",
+       "when": "in words",
+       "ex": "少年",
+       "gloss": "boy"
+      }
+     ],
+     "parts": [
+      {
+       "c": "小",
+       "n": "small"
+      },
+      {
+       "c": "丿",
+       "n": "stroke"
+      }
+     ],
+     "hint": "Small with a bit taken away: few"
     },
     {
      "front": "行",
      "reading": "いく · こう",
      "note": "iku, kou: go",
-     "speak": "いく、こう"
+     "speak": "いく、こう",
+     "uses": [
+      {
+       "r": "いく",
+       "when": "verb",
+       "ex": "行く",
+       "gloss": "to go"
+      },
+      {
+       "r": "こう",
+       "when": "in words",
+       "ex": "銀行",
+       "gloss": "bank"
+      }
+     ],
+     "parts": [
+      {
+       "c": "彳",
+       "n": "going"
+      },
+      {
+       "c": "亍",
+       "n": "step"
+      }
+     ],
+     "hint": "Steps at a crossroads: go"
     },
     {
      "front": "来",
      "reading": "くる · らい",
      "note": "kuru, rai: come",
-     "speak": "くる、らい"
+     "speak": "くる、らい",
+     "uses": [
+      {
+       "r": "くる",
+       "when": "verb",
+       "ex": "来る",
+       "gloss": "to come"
+      },
+      {
+       "r": "らい",
+       "when": "in words",
+       "ex": "来週",
+       "gloss": "next week"
+      }
+     ],
+     "parts": [
+      {
+       "c": "木",
+       "n": "tree"
+      },
+      {
+       "c": "丷",
+       "n": "horns"
+      }
+     ],
+     "hint": "Wheat on a tree that comes every year"
     },
     {
      "front": "食",
      "reading": "たべる · しょく",
      "note": "taberu, shoku: eat, food",
-     "speak": "たべる、しょく"
+     "speak": "たべる、しょく",
+     "uses": [
+      {
+       "r": "たべる",
+       "when": "verb",
+       "ex": "食べる",
+       "gloss": "to eat"
+      },
+      {
+       "r": "しょく",
+       "when": "in words",
+       "ex": "食堂",
+       "gloss": "cafeteria"
+      }
+     ],
+     "parts": [
+      {
+       "c": "人",
+       "n": "roof"
+      },
+      {
+       "c": "良",
+       "n": "good"
+      }
+     ],
+     "hint": "Good food under a roof"
     },
     {
      "front": "飲",
      "reading": "のむ · いん",
      "note": "nomu, in: drink",
-     "speak": "のむ、いん"
+     "speak": "のむ、いん",
+     "uses": [
+      {
+       "r": "のむ",
+       "when": "verb",
+       "ex": "飲む",
+       "gloss": "to drink"
+      },
+      {
+       "r": "いん",
+       "when": "in words",
+       "ex": "飲食",
+       "gloss": "food and drink"
+      }
+     ],
+     "parts": [
+      {
+       "c": "飠",
+       "n": "food"
+      },
+      {
+       "c": "欠",
+       "n": "yawn"
+      }
+     ],
+     "hint": "An open mouth taking in food: drink"
     },
     {
      "front": "見",
      "reading": "みる · けん",
      "note": "miru, ken: see",
-     "speak": "みる、けん"
+     "speak": "みる、けん",
+     "uses": [
+      {
+       "r": "みる",
+       "when": "verb",
+       "ex": "見る",
+       "gloss": "to see"
+      },
+      {
+       "r": "けん",
+       "when": "in words",
+       "ex": "見学",
+       "gloss": "field trip"
+      }
+     ],
+     "parts": [
+      {
+       "c": "目",
+       "n": "eye"
+      },
+      {
+       "c": "儿",
+       "n": "legs"
+      }
+     ],
+     "hint": "An eye on legs: see"
     },
     {
      "front": "聞",
      "reading": "きく · ぶん",
      "note": "kiku, bun: hear, ask",
-     "speak": "きく、ぶん"
+     "speak": "きく、ぶん",
+     "uses": [
+      {
+       "r": "きく",
+       "when": "verb",
+       "ex": "聞く",
+       "gloss": "to hear, ask"
+      },
+      {
+       "r": "ぶん",
+       "when": "in words",
+       "ex": "新聞",
+       "gloss": "newspaper"
+      }
+     ],
+     "parts": [
+      {
+       "c": "門",
+       "n": "gate"
+      },
+      {
+       "c": "耳",
+       "n": "ear"
+      }
+     ],
+     "hint": "An ear at the gate: hear"
     },
     {
      "front": "読",
      "reading": "よむ · どく",
      "note": "yomu, doku: read",
-     "speak": "よむ、どく"
+     "speak": "よむ、どく",
+     "uses": [
+      {
+       "r": "よむ",
+       "when": "verb",
+       "ex": "読む",
+       "gloss": "to read"
+      },
+      {
+       "r": "どく",
+       "when": "in words",
+       "ex": "読書",
+       "gloss": "reading books"
+      }
+     ],
+     "parts": [
+      {
+       "c": "言",
+       "n": "say"
+      },
+      {
+       "c": "売",
+       "n": "sell"
+      }
+     ],
+     "hint": "Saying the words a seller sells: read"
     },
     {
      "front": "書",
      "reading": "かく · しょ",
      "note": "kaku, sho: write",
-     "speak": "かく、しょ"
+     "speak": "かく、しょ",
+     "uses": [
+      {
+       "r": "かく",
+       "when": "verb",
+       "ex": "書く",
+       "gloss": "to write"
+      },
+      {
+       "r": "しょ",
+       "when": "in words",
+       "ex": "辞書",
+       "gloss": "dictionary"
+      }
+     ],
+     "parts": [
+      {
+       "c": "聿",
+       "n": "brush"
+      },
+      {
+       "c": "日",
+       "n": "sun"
+      }
+     ],
+     "hint": "A brush writing under the sun"
     },
     {
      "front": "話",
      "reading": "はなす · わ",
      "note": "hanasu, wa: talk",
-     "speak": "はなす、わ"
+     "speak": "はなす、わ",
+     "uses": [
+      {
+       "r": "はなす",
+       "when": "verb",
+       "ex": "話す",
+       "gloss": "to speak"
+      },
+      {
+       "r": "わ",
+       "when": "in words",
+       "ex": "電話",
+       "gloss": "telephone"
+      }
+     ],
+     "parts": [
+      {
+       "c": "言",
+       "n": "say"
+      },
+      {
+       "c": "舌",
+       "n": "tongue"
+      }
+     ],
+     "hint": "Saying words with your tongue: talk"
     },
     {
      "front": "買",
      "reading": "かう · ばい",
      "note": "kau, bai: buy",
-     "speak": "かう、ばい"
+     "speak": "かう、ばい",
+     "uses": [
+      {
+       "r": "かう",
+       "when": "verb",
+       "ex": "買う",
+       "gloss": "to buy"
+      },
+      {
+       "r": "ばい",
+       "when": "in words",
+       "ex": "売買",
+       "gloss": "buying and selling"
+      }
+     ],
+     "parts": [
+      {
+       "c": "罒",
+       "n": "net"
+      },
+      {
+       "c": "貝",
+       "n": "shell (money)"
+      }
+     ],
+     "hint": "A net full of shell money: buy"
     },
     {
      "front": "休",
      "reading": "やすむ · きゅう",
      "note": "yasumu, kyuu: rest",
-     "speak": "やすむ、きゅう"
+     "speak": "やすむ、きゅう",
+     "uses": [
+      {
+       "r": "やすむ",
+       "when": "verb",
+       "ex": "休む",
+       "gloss": "to rest"
+      },
+      {
+       "r": "きゅう",
+       "when": "in words",
+       "ex": "休日",
+       "gloss": "day off"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亻",
+       "n": "person"
+      },
+      {
+       "c": "木",
+       "n": "tree"
+      }
+     ],
+     "hint": "A person leaning on a tree, resting"
     },
     {
      "front": "出",
      "reading": "でる · しゅつ",
      "note": "deru, shutsu: go out",
-     "speak": "でる、しゅつ"
+     "speak": "でる、しゅつ",
+     "uses": [
+      {
+       "r": "でる",
+       "when": "verb",
+       "ex": "出る",
+       "gloss": "to go out"
+      },
+      {
+       "r": "しゅつ",
+       "when": "in words",
+       "ex": "出発",
+       "gloss": "departure"
+      }
+     ],
+     "parts": [
+      {
+       "c": "山",
+       "n": "mountain"
+      },
+      {
+       "c": "凵",
+       "n": "box"
+      }
+     ],
+     "hint": "Mountains stacked up, going out"
     },
     {
      "front": "入",
      "reading": "はいる · にゅう",
      "note": "hairu, nyuu: enter",
-     "speak": "はいる、にゅう"
+     "speak": "はいる、にゅう",
+     "uses": [
+      {
+       "r": "はいる",
+       "when": "verb",
+       "ex": "入る",
+       "gloss": "to enter"
+      },
+      {
+       "r": "にゅう",
+       "when": "in words",
+       "ex": "入口",
+       "gloss": "entrance"
+      }
+     ],
+     "parts": [],
+     "hint": "A person stepping inside"
     },
     {
      "front": "立",
      "reading": "たつ · りつ",
      "note": "tatsu, ritsu: stand",
-     "speak": "たつ、りつ"
+     "speak": "たつ、りつ",
+     "uses": [
+      {
+       "r": "たつ",
+       "when": "verb",
+       "ex": "立つ",
+       "gloss": "to stand"
+      },
+      {
+       "r": "りつ",
+       "when": "in words",
+       "ex": "国立",
+       "gloss": "national"
+      }
+     ],
+     "parts": [],
+     "hint": "A person standing on the ground"
     },
     {
      "front": "学",
      "reading": "まなぶ · がく",
      "note": "manabu, gaku: study",
-     "speak": "まなぶ、がく"
+     "speak": "まなぶ、がく",
+     "uses": [
+      {
+       "r": "まなぶ",
+       "when": "verb",
+       "ex": "学ぶ",
+       "gloss": "to learn"
+      },
+      {
+       "r": "がく",
+       "when": "in words",
+       "ex": "学生",
+       "gloss": "student"
+      }
+     ],
+     "parts": [
+      {
+       "c": "⺍",
+       "n": "sparkle"
+      },
+      {
+       "c": "冖",
+       "n": "cover"
+      },
+      {
+       "c": "子",
+       "n": "child"
+      }
+     ],
+     "hint": "A child under a roof, learning"
     },
     {
      "front": "校",
      "reading": "こう",
      "note": "kou: school",
-     "speak": "こう"
+     "speak": "こう",
+     "uses": [
+      {
+       "r": "こう",
+       "when": "in words",
+       "ex": "学校",
+       "gloss": "school"
+      }
+     ],
+     "parts": [
+      {
+       "c": "木",
+       "n": "tree"
+      },
+      {
+       "c": "交",
+       "n": "mix"
+      }
+     ],
+     "hint": "Trees where people mix: school"
     },
     {
      "front": "生",
      "reading": "いきる · せい",
      "note": "ikiru, sei: life, birth",
-     "speak": "いきる、せい"
+     "speak": "いきる、せい",
+     "uses": [
+      {
+       "r": "いきる",
+       "when": "verb",
+       "ex": "生きる",
+       "gloss": "to live"
+      },
+      {
+       "r": "せい",
+       "when": "in words",
+       "ex": "先生",
+       "gloss": "teacher"
+      }
+     ],
+     "parts": [],
+     "hint": "A plant sprouting: life"
     },
     {
      "front": "先",
      "reading": "さき · せん",
      "note": "saki, sen: ahead, previous",
-     "speak": "さき、せん"
+     "speak": "さき、せん",
+     "uses": [
+      {
+       "r": "さき",
+       "when": "on its own",
+       "ex": "先",
+       "gloss": "ahead"
+      },
+      {
+       "r": "せん",
+       "when": "in words",
+       "ex": "先生",
+       "gloss": "teacher"
+      }
+     ],
+     "parts": [
+      {
+       "c": "⺧",
+       "n": "cow"
+      },
+      {
+       "c": "儿",
+       "n": "legs"
+      }
+     ],
+     "hint": "Legs going ahead of the cow"
     },
     {
      "front": "国",
      "reading": "くに · こく",
      "note": "kuni, koku: country",
-     "speak": "くに、こく"
+     "speak": "くに、こく",
+     "uses": [
+      {
+       "r": "くに",
+       "when": "on its own",
+       "ex": "国",
+       "gloss": "country"
+      },
+      {
+       "r": "こく",
+       "when": "in words",
+       "ex": "外国",
+       "gloss": "foreign country"
+      }
+     ],
+     "parts": [
+      {
+       "c": "囗",
+       "n": "border"
+      },
+      {
+       "c": "玉",
+       "n": "jewel"
+      }
+     ],
+     "hint": "A jewel inside the borders: country"
     },
     {
      "front": "語",
      "reading": "ご",
      "note": "go: language, word",
-     "speak": "ご"
+     "speak": "ご",
+     "uses": [
+      {
+       "r": "ご",
+       "when": "in words",
+       "ex": "日本語",
+       "gloss": "Japanese"
+      }
+     ],
+     "parts": [
+      {
+       "c": "言",
+       "n": "say"
+      },
+      {
+       "c": "五",
+       "n": "five"
+      },
+      {
+       "c": "口",
+       "n": "mouth"
+      }
+     ],
+     "hint": "Five mouths saying words: language"
     },
     {
      "front": "電",
      "reading": "でん",
      "note": "den: electricity",
-     "speak": "でん"
+     "speak": "でん",
+     "uses": [
+      {
+       "r": "でん",
+       "when": "in words",
+       "ex": "電車",
+       "gloss": "train"
+      }
+     ],
+     "parts": [
+      {
+       "c": "雨",
+       "n": "rain"
+      },
+      {
+       "c": "申",
+       "n": "lightning"
+      }
+     ],
+     "hint": "Lightning out of the rain: electricity"
     },
     {
      "front": "車",
      "reading": "くるま · しゃ",
      "note": "kuruma, sha: car",
-     "speak": "くるま、しゃ"
+     "speak": "くるま、しゃ",
+     "uses": [
+      {
+       "r": "くるま",
+       "when": "on its own",
+       "ex": "車",
+       "gloss": "car"
+      },
+      {
+       "r": "しゃ",
+       "when": "in words",
+       "ex": "電車",
+       "gloss": "train"
+      }
+     ],
+     "parts": [],
+     "hint": "A cart seen from above, with its axle"
     },
     {
      "front": "道",
      "reading": "みち · どう",
      "note": "michi, dou: road, way",
-     "speak": "みち、どう"
+     "speak": "みち、どう",
+     "uses": [
+      {
+       "r": "みち",
+       "when": "on its own",
+       "ex": "道",
+       "gloss": "road"
+      },
+      {
+       "r": "どう",
+       "when": "in words",
+       "ex": "柔道",
+       "gloss": "judo"
+      }
+     ],
+     "parts": [
+      {
+       "c": "辶",
+       "n": "road"
+      },
+      {
+       "c": "首",
+       "n": "neck"
+      }
+     ],
+     "hint": "A head moving along the road: way"
     },
     {
      "front": "駅",
      "reading": "えき",
      "note": "eki: station",
-     "speak": "えき"
+     "speak": "えき",
+     "uses": [
+      {
+       "r": "えき",
+       "when": "on its own",
+       "ex": "駅",
+       "gloss": "station"
+      }
+     ],
+     "parts": [
+      {
+       "c": "馬",
+       "n": "horse"
+      },
+      {
+       "c": "尺",
+       "n": "measure"
+      }
+     ],
+     "hint": "Where horses stopped: a station"
     },
     {
      "front": "店",
      "reading": "みせ · てん",
      "note": "mise, ten: shop",
-     "speak": "みせ、てん"
+     "speak": "みせ、てん",
+     "uses": [
+      {
+       "r": "みせ",
+       "when": "on its own",
+       "ex": "店",
+       "gloss": "shop"
+      },
+      {
+       "r": "てん",
+       "when": "in words",
+       "ex": "店員",
+       "gloss": "shop clerk"
+      }
+     ],
+     "parts": [
+      {
+       "c": "广",
+       "n": "building"
+      },
+      {
+       "c": "占",
+       "n": "fortune"
+      }
+     ],
+     "hint": "A building where fortunes are sold: shop"
     },
     {
      "front": "社",
      "reading": "しゃ",
      "note": "sha: company, shrine",
-     "speak": "しゃ"
+     "speak": "しゃ",
+     "uses": [
+      {
+       "r": "しゃ",
+       "when": "in words",
+       "ex": "会社",
+       "gloss": "company"
+      }
+     ],
+     "parts": [
+      {
+       "c": "礻",
+       "n": "altar"
+      },
+      {
+       "c": "土",
+       "n": "earth"
+      }
+     ],
+     "hint": "An altar on the earth: shrine, company"
     },
     {
      "front": "会",
      "reading": "あう · かい",
      "note": "au, kai: meet",
-     "speak": "あう、かい"
+     "speak": "あう、かい",
+     "uses": [
+      {
+       "r": "あう",
+       "when": "verb",
+       "ex": "会う",
+       "gloss": "to meet"
+      },
+      {
+       "r": "かい",
+       "when": "in words",
+       "ex": "会社",
+       "gloss": "company"
+      }
+     ],
+     "parts": [
+      {
+       "c": "人",
+       "n": "roof"
+      },
+      {
+       "c": "云",
+       "n": "cloud"
+      }
+     ],
+     "hint": "People gathering under one roof: meet"
     }
    ]
   },
@@ -1161,883 +3202,4314 @@
      "front": "同",
      "reading": "おなじ · どう",
      "note": "onaji, dou: same",
-     "speak": "おなじ、どう"
+     "speak": "おなじ、どう",
+     "uses": [
+      {
+       "r": "おなじ",
+       "when": "adjective",
+       "ex": "同じ",
+       "gloss": "the same"
+      },
+      {
+       "r": "どう",
+       "when": "in words",
+       "ex": "同時",
+       "gloss": "at the same time"
+      }
+     ],
+     "parts": [
+      {
+       "c": "冂",
+       "n": "frame"
+      },
+      {
+       "c": "一",
+       "n": "one"
+      },
+      {
+       "c": "口",
+       "n": "mouth"
+      }
+     ],
+     "hint": "One mouth inside the frame: all the same"
     },
     {
      "front": "事",
      "reading": "こと · じ",
      "note": "koto, ji: action, matter",
-     "speak": "こと、じ"
+     "speak": "こと、じ",
+     "uses": [
+      {
+       "r": "こと",
+       "when": "on its own",
+       "ex": "事",
+       "gloss": "thing, matter"
+      },
+      {
+       "r": "じ",
+       "when": "in words",
+       "ex": "仕事",
+       "gloss": "work"
+      }
+     ],
+     "parts": [],
+     "hint": "A hand holding a writing stick: doing things"
     },
     {
      "front": "自",
      "reading": "みずから · じ",
      "note": "mizukara, ji: self",
-     "speak": "みずから、じ"
+     "speak": "みずから、じ",
+     "uses": [
+      {
+       "r": "みずから",
+       "when": "formal",
+       "ex": "自ら",
+       "gloss": "oneself"
+      },
+      {
+       "r": "じ",
+       "when": "in words",
+       "ex": "自分",
+       "gloss": "oneself"
+      }
+     ],
+     "parts": [],
+     "hint": "A nose: Japanese point to their nose for \"me\""
     },
     {
      "front": "発",
      "reading": "たつ · はつ",
      "note": "tatsu, hatsu: departure",
-     "speak": "たつ、はつ"
+     "speak": "たつ、はつ",
+     "uses": [
+      {
+       "r": "たつ",
+       "when": "formal",
+       "ex": "発つ",
+       "gloss": "to depart"
+      },
+      {
+       "r": "はつ",
+       "when": "in words",
+       "ex": "出発",
+       "gloss": "departure"
+      }
+     ],
+     "parts": [
+      {
+       "c": "癶",
+       "n": "legs apart"
+      },
+      {
+       "c": "二",
+       "n": "two"
+      },
+      {
+       "c": "儿",
+       "n": "legs"
+      }
+     ],
+     "hint": "Legs spreading apart to set off"
     },
     {
      "front": "者",
      "reading": "もの · しゃ",
      "note": "mono, sha: someone, somebody",
-     "speak": "もの、しゃ"
+     "speak": "もの、しゃ",
+     "uses": [
+      {
+       "r": "もの",
+       "when": "on its own",
+       "ex": "若者",
+       "gloss": "young people"
+      },
+      {
+       "r": "しゃ",
+       "when": "in words",
+       "ex": "医者",
+       "gloss": "doctor"
+      }
+     ],
+     "parts": [
+      {
+       "c": "耂",
+       "n": "old"
+      },
+      {
+       "c": "日",
+       "n": "sun"
+      }
+     ],
+     "hint": "An old person under the sun: someone"
     },
     {
      "front": "地",
      "reading": "ち",
      "note": "chi: earth, ground",
-     "speak": "ち"
+     "speak": "ち",
+     "uses": [
+      {
+       "r": "ち",
+       "when": "in words",
+       "ex": "地図",
+       "gloss": "map"
+      }
+     ],
+     "parts": [
+      {
+       "c": "土",
+       "n": "earth"
+      },
+      {
+       "c": "也",
+       "n": "also"
+      }
+     ],
+     "hint": "Earth and more earth: ground"
     },
     {
      "front": "業",
      "reading": "ぎょう",
      "note": "gyou: business",
-     "speak": "ぎょう"
+     "speak": "ぎょう",
+     "uses": [
+      {
+       "r": "ぎょう",
+       "when": "in words",
+       "ex": "授業",
+       "gloss": "class, lesson"
+      }
+     ],
+     "parts": [],
+     "hint": "A rack of tools for work: business"
     },
     {
      "front": "方",
      "reading": "かた · ほう",
      "note": "kata, hou: direction, way",
-     "speak": "かた、ほう"
+     "speak": "かた、ほう",
+     "uses": [
+      {
+       "r": "かた",
+       "when": "on its own",
+       "ex": "この方",
+       "gloss": "this person"
+      },
+      {
+       "r": "ほう",
+       "when": "in words",
+       "ex": "方向",
+       "gloss": "direction"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亠",
+       "n": "lid"
+      },
+      {
+       "c": "𠃌",
+       "n": "hook"
+      }
+     ],
+     "hint": "A plough pointing a direction"
     },
     {
      "front": "場",
      "reading": "ば · じょう",
      "note": "ba, jou: location, place",
-     "speak": "ば、じょう"
+     "speak": "ば、じょう",
+     "uses": [
+      {
+       "r": "ば",
+       "when": "on its own",
+       "ex": "場所",
+       "gloss": "place"
+      },
+      {
+       "r": "じょう",
+       "when": "in words",
+       "ex": "会場",
+       "gloss": "venue"
+      }
+     ],
+     "parts": [
+      {
+       "c": "土",
+       "n": "earth"
+      },
+      {
+       "c": "昜",
+       "n": "sunshine"
+      }
+     ],
+     "hint": "Sunlit earth: a place"
     },
     {
      "front": "員",
      "reading": "いん",
      "note": "in: member",
-     "speak": "いん"
+     "speak": "いん",
+     "uses": [
+      {
+       "r": "いん",
+       "when": "in words",
+       "ex": "会社員",
+       "gloss": "office worker"
+      }
+     ],
+     "parts": [
+      {
+       "c": "口",
+       "n": "mouth"
+      },
+      {
+       "c": "貝",
+       "n": "shell (money)"
+      }
+     ],
+     "hint": "A mouth paid with money: a member"
     },
     {
      "front": "開",
      "reading": "ひらく · かい",
      "note": "hiraku, kai: open",
-     "speak": "ひらく、かい"
+     "speak": "ひらく、かい",
+     "uses": [
+      {
+       "r": "ひらく",
+       "when": "verb",
+       "ex": "開く",
+       "gloss": "to open"
+      },
+      {
+       "r": "かい",
+       "when": "in words",
+       "ex": "開店",
+       "gloss": "opening a shop"
+      }
+     ],
+     "parts": [
+      {
+       "c": "門",
+       "n": "gate"
+      },
+      {
+       "c": "开",
+       "n": "open"
+      }
+     ],
+     "hint": "Hands opening the gate"
     },
     {
      "front": "力",
      "reading": "ちから · りょく",
      "note": "chikara, ryoku: power, strength",
-     "speak": "ちから、りょく"
+     "speak": "ちから、りょく",
+     "uses": [
+      {
+       "r": "ちから",
+       "when": "on its own",
+       "ex": "力",
+       "gloss": "strength"
+      },
+      {
+       "r": "りょく",
+       "when": "in words",
+       "ex": "協力",
+       "gloss": "cooperation"
+      }
+     ],
+     "parts": [],
+     "hint": "A flexed arm: power"
     },
     {
      "front": "問",
      "reading": "とい · もん",
      "note": "toi, mon: problem",
-     "speak": "とい、もん"
+     "speak": "とい、もん",
+     "uses": [
+      {
+       "r": "とい",
+       "when": "on its own",
+       "ex": "問い",
+       "gloss": "a question"
+      },
+      {
+       "r": "もん",
+       "when": "in words",
+       "ex": "問題",
+       "gloss": "problem"
+      }
+     ],
+     "parts": [
+      {
+       "c": "門",
+       "n": "gate"
+      },
+      {
+       "c": "口",
+       "n": "mouth"
+      }
+     ],
+     "hint": "A mouth at the gate asking questions"
     },
     {
      "front": "代",
      "reading": "かわる · だい",
      "note": "kawaru, dai: substitute, replace",
-     "speak": "かわる、だい"
+     "speak": "かわる、だい",
+     "uses": [
+      {
+       "r": "かわる",
+       "when": "verb",
+       "ex": "代わる",
+       "gloss": "to replace"
+      },
+      {
+       "r": "だい",
+       "when": "in words",
+       "ex": "時代",
+       "gloss": "era"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亻",
+       "n": "person"
+      },
+      {
+       "c": "弋",
+       "n": "stake"
+      }
+     ],
+     "hint": "A person taking another's stake: replace"
     },
     {
      "front": "明",
      "reading": "あかるい · めい",
      "note": "akarui, mei: bright",
-     "speak": "あかるい、めい"
+     "speak": "あかるい、めい",
+     "uses": [
+      {
+       "r": "あかるい",
+       "when": "adjective",
+       "ex": "明るい",
+       "gloss": "bright"
+      },
+      {
+       "r": "めい",
+       "when": "in words",
+       "ex": "説明",
+       "gloss": "explanation"
+      }
+     ],
+     "parts": [
+      {
+       "c": "日",
+       "n": "sun"
+      },
+      {
+       "c": "月",
+       "n": "moon"
+      }
+     ],
+     "hint": "Sun and moon together: bright"
     },
     {
      "front": "動",
      "reading": "うごく · どう",
      "note": "ugoku, dou: move",
-     "speak": "うごく、どう"
+     "speak": "うごく、どう",
+     "uses": [
+      {
+       "r": "うごく",
+       "when": "verb",
+       "ex": "動く",
+       "gloss": "to move"
+      },
+      {
+       "r": "どう",
+       "when": "in words",
+       "ex": "運動",
+       "gloss": "exercise"
+      }
+     ],
+     "parts": [
+      {
+       "c": "重",
+       "n": "heavy"
+      },
+      {
+       "c": "力",
+       "n": "power"
+      }
+     ],
+     "hint": "Power on something heavy: move"
     },
     {
      "front": "京",
      "reading": "きょう",
      "note": "kyou: capital",
-     "speak": "きょう"
+     "speak": "きょう",
+     "uses": [
+      {
+       "r": "きょう",
+       "when": "in words",
+       "ex": "東京",
+       "gloss": "Tokyo"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亠",
+       "n": "lid"
+      },
+      {
+       "c": "口",
+       "n": "mouth"
+      },
+      {
+       "c": "小",
+       "n": "small"
+      }
+     ],
+     "hint": "A tall building in the capital"
     },
     {
      "front": "通",
      "reading": "とおる · つう",
      "note": "tooru, tsuu: pass through",
-     "speak": "とおる、つう"
+     "speak": "とおる、つう",
+     "uses": [
+      {
+       "r": "とおる",
+       "when": "verb",
+       "ex": "通る",
+       "gloss": "to pass through"
+      },
+      {
+       "r": "つう",
+       "when": "in words",
+       "ex": "交通",
+       "gloss": "traffic"
+      }
+     ],
+     "parts": [
+      {
+       "c": "辶",
+       "n": "road"
+      },
+      {
+       "c": "甬",
+       "n": "path"
+      }
+     ],
+     "hint": "A path along the road: pass through"
     },
     {
      "front": "言",
      "reading": "いう · げん",
      "note": "iu, gen: say",
-     "speak": "いう、げん"
+     "speak": "いう、げん",
+     "uses": [
+      {
+       "r": "いう",
+       "when": "verb",
+       "ex": "言う",
+       "gloss": "to say"
+      },
+      {
+       "r": "げん",
+       "when": "in words",
+       "ex": "言語",
+       "gloss": "language"
+      }
+     ],
+     "parts": [],
+     "hint": "Words coming out of a mouth"
     },
     {
      "front": "理",
      "reading": "り",
      "note": "ri: reason",
-     "speak": "り"
+     "speak": "り",
+     "uses": [
+      {
+       "r": "り",
+       "when": "in words",
+       "ex": "料理",
+       "gloss": "cooking"
+      }
+     ],
+     "parts": [
+      {
+       "c": "王",
+       "n": "king"
+      },
+      {
+       "c": "里",
+       "n": "village"
+      }
+     ],
+     "hint": "The king ordering the village: reason, logic"
     },
     {
      "front": "体",
      "reading": "からだ · たい",
      "note": "karada, tai: body",
-     "speak": "からだ、たい"
+     "speak": "からだ、たい",
+     "uses": [
+      {
+       "r": "からだ",
+       "when": "on its own",
+       "ex": "体",
+       "gloss": "body"
+      },
+      {
+       "r": "たい",
+       "when": "in words",
+       "ex": "体育",
+       "gloss": "PE class"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亻",
+       "n": "person"
+      },
+      {
+       "c": "本",
+       "n": "origin"
+      }
+     ],
+     "hint": "A person's origin: the body"
     },
     {
      "front": "田",
      "reading": "た · でん",
      "note": "ta, den: rice paddy, rice field",
-     "speak": "た、でん"
+     "speak": "た、でん",
+     "uses": [
+      {
+       "r": "た",
+       "when": "names",
+       "ex": "田中",
+       "gloss": "Tanaka"
+      },
+      {
+       "r": "でん",
+       "when": "in words",
+       "ex": "水田",
+       "gloss": "paddy field"
+      }
+     ],
+     "parts": [],
+     "hint": "A rice field from above"
     },
     {
      "front": "主",
      "reading": "ぬし · しゅ",
      "note": "nushi, shu: master, main",
-     "speak": "ぬし、しゅ"
+     "speak": "ぬし、しゅ",
+     "uses": [
+      {
+       "r": "ぬし",
+       "when": "on its own",
+       "ex": "主",
+       "gloss": "owner"
+      },
+      {
+       "r": "しゅ",
+       "when": "in words",
+       "ex": "主人",
+       "gloss": "husband, master"
+      }
+     ],
+     "parts": [
+      {
+       "c": "丶",
+       "n": "dot"
+      },
+      {
+       "c": "王",
+       "n": "king"
+      }
+     ],
+     "hint": "A king with a flame: the master"
     },
     {
      "front": "題",
      "reading": "だい",
      "note": "dai: topic",
-     "speak": "だい"
+     "speak": "だい",
+     "uses": [
+      {
+       "r": "だい",
+       "when": "in words",
+       "ex": "問題",
+       "gloss": "problem"
+      }
+     ],
+     "parts": [
+      {
+       "c": "是",
+       "n": "just so"
+      },
+      {
+       "c": "頁",
+       "n": "head"
+      }
+     ],
+     "hint": "A head with a just-so title: topic"
     },
     {
      "front": "意",
      "reading": "い",
      "note": "i: idea",
-     "speak": "い"
+     "speak": "い",
+     "uses": [
+      {
+       "r": "い",
+       "when": "in words",
+       "ex": "意味",
+       "gloss": "meaning"
+      }
+     ],
+     "parts": [
+      {
+       "c": "音",
+       "n": "sound"
+      },
+      {
+       "c": "心",
+       "n": "heart"
+      }
+     ],
+     "hint": "The sound of the heart: idea, meaning"
     },
     {
      "front": "不",
      "reading": "ふ",
      "note": "fu: not",
-     "speak": "ふ"
+     "speak": "ふ",
+     "uses": [
+      {
+       "r": "ふ",
+       "when": "in words",
+       "ex": "不便",
+       "gloss": "inconvenient"
+      }
+     ],
+     "parts": [],
+     "hint": "A bird that can't reach the sky: not"
     },
     {
      "front": "作",
      "reading": "つくる · さく",
      "note": "tsukuru, saku: make",
-     "speak": "つくる、さく"
+     "speak": "つくる、さく",
+     "uses": [
+      {
+       "r": "つくる",
+       "when": "verb",
+       "ex": "作る",
+       "gloss": "to make"
+      },
+      {
+       "r": "さく",
+       "when": "in words",
+       "ex": "作文",
+       "gloss": "essay"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亻",
+       "n": "person"
+      },
+      {
+       "c": "乍",
+       "n": "suddenly"
+      }
+     ],
+     "hint": "A person suddenly making something"
     },
     {
      "front": "用",
      "reading": "もちいる · よう",
      "note": "mochiiru, you: task, use",
-     "speak": "もちいる、よう"
+     "speak": "もちいる、よう",
+     "uses": [
+      {
+       "r": "もちいる",
+       "when": "formal",
+       "ex": "用いる",
+       "gloss": "to use"
+      },
+      {
+       "r": "よう",
+       "when": "in words",
+       "ex": "用事",
+       "gloss": "errand"
+      }
+     ],
+     "parts": [],
+     "hint": "A fence made for use"
     },
     {
      "front": "度",
      "reading": "たび · ど",
      "note": "tabi, do: degrees, occurrence",
-     "speak": "たび、ど"
+     "speak": "たび、ど",
+     "uses": [
+      {
+       "r": "たび",
+       "when": "on its own",
+       "ex": "この度",
+       "gloss": "this time"
+      },
+      {
+       "r": "ど",
+       "when": "counting",
+       "ex": "三度",
+       "gloss": "three times, 3 degrees"
+      }
+     ],
+     "parts": [
+      {
+       "c": "广",
+       "n": "building"
+      },
+      {
+       "c": "廿",
+       "n": "twenty"
+      },
+      {
+       "c": "又",
+       "n": "hand"
+      }
+     ],
+     "hint": "Measuring a building by hand: degrees, times"
     },
     {
      "front": "強",
      "reading": "つよい · きょう",
      "note": "tsuyoi, kyou: strong, strength",
-     "speak": "つよい、きょう"
+     "speak": "つよい、きょう",
+     "uses": [
+      {
+       "r": "つよい",
+       "when": "adjective",
+       "ex": "強い",
+       "gloss": "strong"
+      },
+      {
+       "r": "きょう",
+       "when": "in words",
+       "ex": "勉強",
+       "gloss": "study"
+      }
+     ],
+     "parts": [
+      {
+       "c": "弓",
+       "n": "bow"
+      },
+      {
+       "c": "厶",
+       "n": "private"
+      },
+      {
+       "c": "虫",
+       "n": "bug"
+      }
+     ],
+     "hint": "A bug with a bow: strong"
     },
     {
      "front": "公",
      "reading": "おおやけ · こう",
      "note": "ooyake, kou: public",
-     "speak": "おおやけ、こう"
+     "speak": "おおやけ、こう",
+     "uses": [
+      {
+       "r": "おおやけ",
+       "when": "formal",
+       "ex": "公に",
+       "gloss": "publicly"
+      },
+      {
+       "r": "こう",
+       "when": "in words",
+       "ex": "公園",
+       "gloss": "park"
+      }
+     ],
+     "parts": [
+      {
+       "c": "八",
+       "n": "open"
+      },
+      {
+       "c": "厶",
+       "n": "private"
+      }
+     ],
+     "hint": "Opening up what's private: public"
     },
     {
      "front": "持",
      "reading": "もつ · じ",
      "note": "motsu, ji: hold",
-     "speak": "もつ、じ"
+     "speak": "もつ、じ",
+     "uses": [
+      {
+       "r": "もつ",
+       "when": "verb",
+       "ex": "持つ",
+       "gloss": "to hold"
+      },
+      {
+       "r": "じ",
+       "when": "in words",
+       "ex": "気持ち",
+       "gloss": "feeling"
+      }
+     ],
+     "parts": [
+      {
+       "c": "扌",
+       "n": "hand"
+      },
+      {
+       "c": "寺",
+       "n": "temple"
+      }
+     ],
+     "hint": "A hand holding temple goods"
     },
     {
      "front": "野",
      "reading": "の · や",
      "note": "no, ya: field",
-     "speak": "の、や"
+     "speak": "の、や",
+     "uses": [
+      {
+       "r": "の",
+       "when": "on its own",
+       "ex": "野原",
+       "gloss": "field"
+      },
+      {
+       "r": "や",
+       "when": "in words",
+       "ex": "野菜",
+       "gloss": "vegetables"
+      }
+     ],
+     "parts": [
+      {
+       "c": "里",
+       "n": "village"
+      },
+      {
+       "c": "予",
+       "n": "beforehand"
+      }
+     ],
+     "hint": "Village land: a field"
     },
     {
      "front": "以",
      "reading": "もって · い",
      "note": "motte, i: from, since",
-     "speak": "もって、い"
+     "speak": "もって、い",
+     "uses": [
+      {
+       "r": "もって",
+       "when": "formal",
+       "ex": "以て",
+       "gloss": "by means of"
+      },
+      {
+       "r": "い",
+       "when": "in words",
+       "ex": "以上",
+       "gloss": "more than"
+      }
+     ],
+     "parts": [],
+     "hint": "A person with a tool: by means of"
     },
     {
      "front": "思",
      "reading": "おもう · し",
      "note": "omou, shi: think, thought",
-     "speak": "おもう、し"
+     "speak": "おもう、し",
+     "uses": [
+      {
+       "r": "おもう",
+       "when": "verb",
+       "ex": "思う",
+       "gloss": "to think"
+      },
+      {
+       "r": "し",
+       "when": "in words",
+       "ex": "思考",
+       "gloss": "thought"
+      }
+     ],
+     "parts": [
+      {
+       "c": "田",
+       "n": "rice field"
+      },
+      {
+       "c": "心",
+       "n": "heart"
+      }
+     ],
+     "hint": "A field of thoughts on the heart"
     },
     {
      "front": "家",
      "reading": "いえ · か",
      "note": "ie, ka: house, home",
-     "speak": "いえ、か"
+     "speak": "いえ、か",
+     "uses": [
+      {
+       "r": "いえ",
+       "when": "on its own",
+       "ex": "家",
+       "gloss": "house"
+      },
+      {
+       "r": "か",
+       "when": "in words",
+       "ex": "家族",
+       "gloss": "family"
+      }
+     ],
+     "parts": [
+      {
+       "c": "宀",
+       "n": "roof"
+      },
+      {
+       "c": "豕",
+       "n": "pig"
+      }
+     ],
+     "hint": "A pig under the roof: home"
     },
     {
      "front": "世",
      "reading": "よ · せい",
      "note": "yo, sei: world, generation",
-     "speak": "よ、せい"
+     "speak": "よ、せい",
+     "uses": [
+      {
+       "r": "よ",
+       "when": "on its own",
+       "ex": "世の中",
+       "gloss": "the world"
+      },
+      {
+       "r": "せい",
+       "when": "in words",
+       "ex": "世界",
+       "gloss": "world"
+      }
+     ],
+     "parts": [],
+     "hint": "Three tens joined: a generation"
     },
     {
      "front": "正",
      "reading": "ただしい · せい",
      "note": "tadashii, sei: correct",
-     "speak": "ただしい、せい"
+     "speak": "ただしい、せい",
+     "uses": [
+      {
+       "r": "ただしい",
+       "when": "adjective",
+       "ex": "正しい",
+       "gloss": "correct"
+      },
+      {
+       "r": "せい",
+       "when": "in words",
+       "ex": "正月",
+       "gloss": "New Year"
+      }
+     ],
+     "parts": [
+      {
+       "c": "一",
+       "n": "one"
+      },
+      {
+       "c": "止",
+       "n": "stop"
+      }
+     ],
+     "hint": "Stop at the line: correct"
     },
     {
      "front": "院",
      "reading": "いん",
      "note": "in: institution",
-     "speak": "いん"
+     "speak": "いん",
+     "uses": [
+      {
+       "r": "いん",
+       "when": "in words",
+       "ex": "病院",
+       "gloss": "hospital"
+      }
+     ],
+     "parts": [
+      {
+       "c": "阝",
+       "n": "hill"
+      },
+      {
+       "c": "完",
+       "n": "complete"
+      }
+     ],
+     "hint": "A complete building on the hill: institution"
     },
     {
      "front": "心",
      "reading": "こころ · しん",
      "note": "kokoro, shin: heart",
-     "speak": "こころ、しん"
+     "speak": "こころ、しん",
+     "uses": [
+      {
+       "r": "こころ",
+       "when": "on its own",
+       "ex": "心",
+       "gloss": "heart"
+      },
+      {
+       "r": "しん",
+       "when": "in words",
+       "ex": "安心",
+       "gloss": "relief"
+      }
+     ],
+     "parts": [],
+     "hint": "A picture of a heart"
     },
     {
      "front": "界",
      "reading": "かい",
      "note": "kai: world",
-     "speak": "かい"
+     "speak": "かい",
+     "uses": [
+      {
+       "r": "かい",
+       "when": "in words",
+       "ex": "世界",
+       "gloss": "world"
+      }
+     ],
+     "parts": [
+      {
+       "c": "田",
+       "n": "rice field"
+      },
+      {
+       "c": "介",
+       "n": "between"
+      }
+     ],
+     "hint": "Between the fields: a boundary, a world"
     },
     {
      "front": "教",
      "reading": "おしえる · きょう",
      "note": "oshieru, kyou: teach",
-     "speak": "おしえる、きょう"
+     "speak": "おしえる、きょう",
+     "uses": [
+      {
+       "r": "おしえる",
+       "when": "verb",
+       "ex": "教える",
+       "gloss": "to teach"
+      },
+      {
+       "r": "きょう",
+       "when": "in words",
+       "ex": "教室",
+       "gloss": "classroom"
+      }
+     ],
+     "parts": [
+      {
+       "c": "孝",
+       "n": "filial"
+      },
+      {
+       "c": "攵",
+       "n": "strike"
+      }
+     ],
+     "hint": "Guiding a child with a stick: teach"
     },
     {
      "front": "文",
      "reading": "ふみ · ぶん",
      "note": "fumi, bun: writing, sentence",
-     "speak": "ふみ、ぶん"
+     "speak": "ふみ、ぶん",
+     "uses": [
+      {
+       "r": "ふみ",
+       "when": "formal",
+       "ex": "文",
+       "gloss": "a letter"
+      },
+      {
+       "r": "ぶん",
+       "when": "in words",
+       "ex": "文学",
+       "gloss": "literature"
+      }
+     ],
+     "parts": [],
+     "hint": "A person with a pattern on the chest: writing"
     },
     {
      "front": "元",
      "reading": "もと · げん",
      "note": "moto, gen: origin",
-     "speak": "もと、げん"
+     "speak": "もと、げん",
+     "uses": [
+      {
+       "r": "もと",
+       "when": "on its own",
+       "ex": "元",
+       "gloss": "origin"
+      },
+      {
+       "r": "げん",
+       "when": "in words",
+       "ex": "元気",
+       "gloss": "healthy, lively"
+      }
+     ],
+     "parts": [
+      {
+       "c": "二",
+       "n": "two"
+      },
+      {
+       "c": "儿",
+       "n": "legs"
+      }
+     ],
+     "hint": "Legs at the start: origin"
     },
     {
      "front": "重",
      "reading": "おもい · じゅう",
      "note": "omoi, juu: heavy",
-     "speak": "おもい、じゅう"
+     "speak": "おもい、じゅう",
+     "uses": [
+      {
+       "r": "おもい",
+       "when": "adjective",
+       "ex": "重い",
+       "gloss": "heavy"
+      },
+      {
+       "r": "じゅう",
+       "when": "in words",
+       "ex": "体重",
+       "gloss": "body weight"
+      }
+     ],
+     "parts": [
+      {
+       "c": "千",
+       "n": "thousand"
+      },
+      {
+       "c": "里",
+       "n": "village"
+      }
+     ],
+     "hint": "A thousand villages' worth: heavy"
     },
     {
      "front": "近",
      "reading": "ちかい · きん",
      "note": "chikai, kin: near, close",
-     "speak": "ちかい、きん"
+     "speak": "ちかい、きん",
+     "uses": [
+      {
+       "r": "ちかい",
+       "when": "adjective",
+       "ex": "近い",
+       "gloss": "near"
+      },
+      {
+       "r": "きん",
+       "when": "in words",
+       "ex": "近所",
+       "gloss": "neighborhood"
+      }
+     ],
+     "parts": [
+      {
+       "c": "辶",
+       "n": "road"
+      },
+      {
+       "c": "斤",
+       "n": "axe"
+      }
+     ],
+     "hint": "An axe just down the road: near"
     },
     {
      "front": "考",
      "reading": "かんがえる · こう",
      "note": "kangaeru, kou: think, consider",
-     "speak": "かんがえる、こう"
+     "speak": "かんがえる、こう",
+     "uses": [
+      {
+       "r": "かんがえる",
+       "when": "verb",
+       "ex": "考える",
+       "gloss": "to think"
+      },
+      {
+       "r": "こう",
+       "when": "in words",
+       "ex": "参考",
+       "gloss": "reference"
+      }
+     ],
+     "parts": [
+      {
+       "c": "耂",
+       "n": "old"
+      },
+      {
+       "c": "丂",
+       "n": "bend"
+      }
+     ],
+     "hint": "An old person bent in thought"
     },
     {
      "front": "画",
      "reading": "えがく · が",
      "note": "egaku, ga: drawing, picture",
-     "speak": "えがく、が"
+     "speak": "えがく、が",
+     "uses": [
+      {
+       "r": "えがく",
+       "when": "formal",
+       "ex": "画く",
+       "gloss": "to draw (rare)"
+      },
+      {
+       "r": "が",
+       "when": "in words",
+       "ex": "映画",
+       "gloss": "movie"
+      }
+     ],
+     "parts": [
+      {
+       "c": "一",
+       "n": "one"
+      },
+      {
+       "c": "田",
+       "n": "field"
+      },
+      {
+       "c": "凵",
+       "n": "box"
+      }
+     ],
+     "hint": "A field drawn in a box: picture"
     },
     {
      "front": "海",
      "reading": "うみ · かい",
      "note": "umi, kai: sea, ocean",
-     "speak": "うみ、かい"
+     "speak": "うみ、かい",
+     "uses": [
+      {
+       "r": "うみ",
+       "when": "on its own",
+       "ex": "海",
+       "gloss": "sea"
+      },
+      {
+       "r": "かい",
+       "when": "in words",
+       "ex": "海外",
+       "gloss": "overseas"
+      }
+     ],
+     "parts": [
+      {
+       "c": "氵",
+       "n": "water"
+      },
+      {
+       "c": "毎",
+       "n": "every"
+      }
+     ],
+     "hint": "Water everywhere: sea"
     },
     {
      "front": "売",
      "reading": "うる · ばい",
      "note": "uru, bai: sell",
-     "speak": "うる、ばい"
+     "speak": "うる、ばい",
+     "uses": [
+      {
+       "r": "うる",
+       "when": "verb",
+       "ex": "売る",
+       "gloss": "to sell"
+      },
+      {
+       "r": "ばい",
+       "when": "in words",
+       "ex": "売店",
+       "gloss": "kiosk"
+      }
+     ],
+     "parts": [
+      {
+       "c": "士",
+       "n": "samurai"
+      },
+      {
+       "c": "冖",
+       "n": "cover"
+      },
+      {
+       "c": "儿",
+       "n": "legs"
+      }
+     ],
+     "hint": "A samurai selling under a cover"
     },
     {
      "front": "知",
      "reading": "しる · ち",
      "note": "shiru, chi: know",
-     "speak": "しる、ち"
+     "speak": "しる、ち",
+     "uses": [
+      {
+       "r": "しる",
+       "when": "verb",
+       "ex": "知る",
+       "gloss": "to know"
+      },
+      {
+       "r": "ち",
+       "when": "in words",
+       "ex": "知識",
+       "gloss": "knowledge"
+      }
+     ],
+     "parts": [
+      {
+       "c": "矢",
+       "n": "arrow"
+      },
+      {
+       "c": "口",
+       "n": "mouth"
+      }
+     ],
+     "hint": "Words straight as an arrow: know"
     },
     {
      "front": "集",
      "reading": "あつまる · しゅう",
      "note": "atsumaru, shuu: collect, gather",
-     "speak": "あつまる、しゅう"
+     "speak": "あつまる、しゅう",
+     "uses": [
+      {
+       "r": "あつまる",
+       "when": "verb",
+       "ex": "集まる",
+       "gloss": "to gather"
+      },
+      {
+       "r": "しゅう",
+       "when": "in words",
+       "ex": "集合",
+       "gloss": "meeting up"
+      }
+     ],
+     "parts": [
+      {
+       "c": "隹",
+       "n": "bird"
+      },
+      {
+       "c": "木",
+       "n": "tree"
+      }
+     ],
+     "hint": "Birds gathering in a tree"
     },
     {
      "front": "別",
      "reading": "わかれる · べつ",
      "note": "wakareru, betsu: separate",
-     "speak": "わかれる、べつ"
+     "speak": "わかれる、べつ",
+     "uses": [
+      {
+       "r": "わかれる",
+       "when": "verb",
+       "ex": "別れる",
+       "gloss": "to part"
+      },
+      {
+       "r": "べつ",
+       "when": "in words",
+       "ex": "特別",
+       "gloss": "special"
+      }
+     ],
+     "parts": [
+      {
+       "c": "口",
+       "n": "mouth"
+      },
+      {
+       "c": "力",
+       "n": "power"
+      },
+      {
+       "c": "刂",
+       "n": "knife"
+      }
+     ],
+     "hint": "A knife separating things"
     },
     {
      "front": "物",
      "reading": "もの · ぶつ",
      "note": "mono, butsu: thing",
-     "speak": "もの、ぶつ"
+     "speak": "もの、ぶつ",
+     "uses": [
+      {
+       "r": "もの",
+       "when": "on its own",
+       "ex": "物",
+       "gloss": "thing"
+      },
+      {
+       "r": "ぶつ",
+       "when": "in words",
+       "ex": "動物",
+       "gloss": "animal"
+      }
+     ],
+     "parts": [
+      {
+       "c": "牛",
+       "n": "cow"
+      },
+      {
+       "c": "勿",
+       "n": "not"
+      }
+     ],
+     "hint": "A cow is a thing"
     },
     {
      "front": "使",
      "reading": "つかう · し",
      "note": "tsukau, shi: use",
-     "speak": "つかう、し"
+     "speak": "つかう、し",
+     "uses": [
+      {
+       "r": "つかう",
+       "when": "verb",
+       "ex": "使う",
+       "gloss": "to use"
+      },
+      {
+       "r": "し",
+       "when": "in words",
+       "ex": "大使館",
+       "gloss": "embassy"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亻",
+       "n": "person"
+      },
+      {
+       "c": "吏",
+       "n": "official"
+      }
+     ],
+     "hint": "A person used as an official"
     },
     {
      "front": "品",
      "reading": "しな · ひん",
      "note": "shina, hin: product, article",
-     "speak": "しな、ひん"
+     "speak": "しな、ひん",
+     "uses": [
+      {
+       "r": "しな",
+       "when": "on its own",
+       "ex": "品物",
+       "gloss": "goods"
+      },
+      {
+       "r": "ひん",
+       "when": "in words",
+       "ex": "作品",
+       "gloss": "a work"
+      }
+     ],
+     "parts": [
+      {
+       "c": "口",
+       "n": "box"
+      },
+      {
+       "c": "口",
+       "n": "box"
+      },
+      {
+       "c": "口",
+       "n": "box"
+      }
+     ],
+     "hint": "Three boxes of goods"
     },
     {
      "front": "計",
      "reading": "はかる · けい",
      "note": "hakaru, kei: measure, measurement",
-     "speak": "はかる、けい"
+     "speak": "はかる、けい",
+     "uses": [
+      {
+       "r": "はかる",
+       "when": "verb",
+       "ex": "計る",
+       "gloss": "to measure"
+      },
+      {
+       "r": "けい",
+       "when": "in words",
+       "ex": "時計",
+       "gloss": "clock"
+      }
+     ],
+     "parts": [
+      {
+       "c": "言",
+       "n": "say"
+      },
+      {
+       "c": "十",
+       "n": "ten"
+      }
+     ],
+     "hint": "Saying the count up to ten: measure"
     },
     {
      "front": "死",
      "reading": "しぬ · し",
      "note": "shinu, shi: death",
-     "speak": "しぬ、し"
+     "speak": "しぬ、し",
+     "uses": [
+      {
+       "r": "しぬ",
+       "when": "verb",
+       "ex": "死ぬ",
+       "gloss": "to die"
+      },
+      {
+       "r": "し",
+       "when": "in words",
+       "ex": "死亡",
+       "gloss": "death"
+      }
+     ],
+     "parts": [
+      {
+       "c": "歹",
+       "n": "bones"
+      },
+      {
+       "c": "匕",
+       "n": "spoon"
+      }
+     ],
+     "hint": "Bones and a fallen person: death"
     },
     {
      "front": "特",
      "reading": "とく",
      "note": "toku: special",
-     "speak": "とく"
+     "speak": "とく",
+     "uses": [
+      {
+       "r": "とく",
+       "when": "in words",
+       "ex": "特別",
+       "gloss": "special"
+      }
+     ],
+     "parts": [
+      {
+       "c": "牛",
+       "n": "cow"
+      },
+      {
+       "c": "寺",
+       "n": "temple"
+      }
+     ],
+     "hint": "A cow at the temple: special"
     },
     {
      "front": "私",
      "reading": "わたくし · し",
      "note": "watakushi, shi: i, private",
-     "speak": "わたくし、し"
+     "speak": "わたくし、し",
+     "uses": [
+      {
+       "r": "わたくし",
+       "when": "on its own",
+       "ex": "私",
+       "gloss": "I (formal, also わたし)"
+      },
+      {
+       "r": "し",
+       "when": "in words",
+       "ex": "私立",
+       "gloss": "private"
+      }
+     ],
+     "parts": [
+      {
+       "c": "禾",
+       "n": "grain"
+      },
+      {
+       "c": "厶",
+       "n": "private"
+      }
+     ],
+     "hint": "My own grain: I, private"
     },
     {
      "front": "始",
      "reading": "はじめる · し",
      "note": "hajimeru, shi: begin, start",
-     "speak": "はじめる、し"
+     "speak": "はじめる、し",
+     "uses": [
+      {
+       "r": "はじめる",
+       "when": "verb",
+       "ex": "始める",
+       "gloss": "to begin"
+      },
+      {
+       "r": "し",
+       "when": "in words",
+       "ex": "開始",
+       "gloss": "start"
+      }
+     ],
+     "parts": [
+      {
+       "c": "女",
+       "n": "woman"
+      },
+      {
+       "c": "台",
+       "n": "platform"
+      }
+     ],
+     "hint": "A woman on a platform begins"
     },
     {
      "front": "朝",
      "reading": "あさ · ちょう",
      "note": "asa, chou: morning",
-     "speak": "あさ、ちょう"
+     "speak": "あさ、ちょう",
+     "uses": [
+      {
+       "r": "あさ",
+       "when": "on its own",
+       "ex": "朝",
+       "gloss": "morning"
+      },
+      {
+       "r": "ちょう",
+       "when": "in words",
+       "ex": "朝食",
+       "gloss": "breakfast"
+      }
+     ],
+     "parts": [
+      {
+       "c": "十",
+       "n": "ten"
+      },
+      {
+       "c": "日",
+       "n": "sun"
+      },
+      {
+       "c": "十",
+       "n": "ten"
+      },
+      {
+       "c": "月",
+       "n": "moon"
+      }
+     ],
+     "hint": "The sun rising while the moon is still up"
     },
     {
      "front": "運",
      "reading": "はこぶ · うん",
      "note": "hakobu, un: carry, luck",
-     "speak": "はこぶ、うん"
+     "speak": "はこぶ、うん",
+     "uses": [
+      {
+       "r": "はこぶ",
+       "when": "verb",
+       "ex": "運ぶ",
+       "gloss": "to carry"
+      },
+      {
+       "r": "うん",
+       "when": "in words",
+       "ex": "運動",
+       "gloss": "exercise"
+      }
+     ],
+     "parts": [
+      {
+       "c": "辶",
+       "n": "road"
+      },
+      {
+       "c": "軍",
+       "n": "army"
+      }
+     ],
+     "hint": "An army carrying things down the road"
     },
     {
      "front": "終",
      "reading": "おわる · しゅう",
      "note": "owaru, shuu: end, finish",
-     "speak": "おわる、しゅう"
+     "speak": "おわる、しゅう",
+     "uses": [
+      {
+       "r": "おわる",
+       "when": "verb",
+       "ex": "終わる",
+       "gloss": "to end"
+      },
+      {
+       "r": "しゅう",
+       "when": "in words",
+       "ex": "終電",
+       "gloss": "last train"
+      }
+     ],
+     "parts": [
+      {
+       "c": "糸",
+       "n": "thread"
+      },
+      {
+       "c": "冬",
+       "n": "winter"
+      }
+     ],
+     "hint": "The thread runs out in winter: end"
     },
     {
      "front": "台",
      "reading": "だい",
      "note": "dai: machine",
-     "speak": "だい"
+     "speak": "だい",
+     "uses": [
+      {
+       "r": "だい",
+       "when": "counting",
+       "ex": "一台",
+       "gloss": "one machine, car"
+      }
+     ],
+     "parts": [
+      {
+       "c": "厶",
+       "n": "private"
+      },
+      {
+       "c": "口",
+       "n": "mouth"
+      }
+     ],
+     "hint": "A stand to speak from"
     },
     {
      "front": "広",
      "reading": "ひろい · こう",
      "note": "hiroi, kou: wide",
-     "speak": "ひろい、こう"
+     "speak": "ひろい、こう",
+     "uses": [
+      {
+       "r": "ひろい",
+       "when": "adjective",
+       "ex": "広い",
+       "gloss": "wide"
+      },
+      {
+       "r": "こう",
+       "when": "in words",
+       "ex": "広告",
+       "gloss": "advertisement"
+      }
+     ],
+     "parts": [
+      {
+       "c": "广",
+       "n": "building"
+      },
+      {
+       "c": "厶",
+       "n": "private"
+      }
+     ],
+     "hint": "A wide building"
     },
     {
      "front": "住",
      "reading": "すむ · じゅう",
      "note": "sumu, juu: dwelling, reside",
-     "speak": "すむ、じゅう"
+     "speak": "すむ、じゅう",
+     "uses": [
+      {
+       "r": "すむ",
+       "when": "verb",
+       "ex": "住む",
+       "gloss": "to live"
+      },
+      {
+       "r": "じゅう",
+       "when": "in words",
+       "ex": "住所",
+       "gloss": "address"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亻",
+       "n": "person"
+      },
+      {
+       "c": "主",
+       "n": "master"
+      }
+     ],
+     "hint": "A person as master of a home: reside"
     },
     {
      "front": "真",
      "reading": "ま · しん",
      "note": "ma, shin: reality",
-     "speak": "ま、しん"
+     "speak": "ま、しん",
+     "uses": [
+      {
+       "r": "ま",
+       "when": "on its own",
+       "ex": "真ん中",
+       "gloss": "the very middle"
+      },
+      {
+       "r": "しん",
+       "when": "in words",
+       "ex": "写真",
+       "gloss": "photo"
+      }
+     ],
+     "parts": [
+      {
+       "c": "十",
+       "n": "ten"
+      },
+      {
+       "c": "目",
+       "n": "eye"
+      },
+      {
+       "c": "八",
+       "n": "legs"
+      }
+     ],
+     "hint": "Ten eyes see the truth"
     },
     {
      "front": "有",
      "reading": "ある · ゆう",
      "note": "aru, yuu: have",
-     "speak": "ある、ゆう"
+     "speak": "ある、ゆう",
+     "uses": [
+      {
+       "r": "ある",
+       "when": "formal",
+       "ex": "有る",
+       "gloss": "to have"
+      },
+      {
+       "r": "ゆう",
+       "when": "in words",
+       "ex": "有名",
+       "gloss": "famous"
+      }
+     ],
+     "parts": [
+      {
+       "c": "𠂇",
+       "n": "hand"
+      },
+      {
+       "c": "月",
+       "n": "meat"
+      }
+     ],
+     "hint": "A hand holding meat: have"
     },
     {
      "front": "町",
      "reading": "まち · ちょう",
      "note": "machi, chou: town",
-     "speak": "まち、ちょう"
+     "speak": "まち、ちょう",
+     "uses": [
+      {
+       "r": "まち",
+       "when": "on its own",
+       "ex": "町",
+       "gloss": "town"
+      },
+      {
+       "r": "ちょう",
+       "when": "in words",
+       "ex": "町長",
+       "gloss": "town mayor"
+      }
+     ],
+     "parts": [
+      {
+       "c": "田",
+       "n": "rice field"
+      },
+      {
+       "c": "丁",
+       "n": "block"
+      }
+     ],
+     "hint": "Fields laid in blocks: town"
     },
     {
      "front": "料",
      "reading": "りょう",
      "note": "ryou: fee, material",
-     "speak": "りょう"
+     "speak": "りょう",
+     "uses": [
+      {
+       "r": "りょう",
+       "when": "in words",
+       "ex": "料理",
+       "gloss": "cooking"
+      }
+     ],
+     "parts": [
+      {
+       "c": "米",
+       "n": "rice"
+      },
+      {
+       "c": "斗",
+       "n": "measure"
+      }
+     ],
+     "hint": "Measuring rice: fee, materials"
     },
     {
      "front": "工",
      "reading": "こう",
      "note": "kou: construction, industry",
-     "speak": "こう"
+     "speak": "こう",
+     "uses": [
+      {
+       "r": "こう",
+       "when": "in words",
+       "ex": "工場",
+       "gloss": "factory"
+      }
+     ],
+     "parts": [],
+     "hint": "A carpenter's tool"
     },
     {
      "front": "建",
      "reading": "たてる · けん",
      "note": "tateru, ken: build, construct",
-     "speak": "たてる、けん"
+     "speak": "たてる、けん",
+     "uses": [
+      {
+       "r": "たてる",
+       "when": "verb",
+       "ex": "建てる",
+       "gloss": "to build"
+      },
+      {
+       "r": "けん",
+       "when": "in words",
+       "ex": "建物",
+       "gloss": "building"
+      }
+     ],
+     "parts": [
+      {
+       "c": "廴",
+       "n": "stretch"
+      },
+      {
+       "c": "聿",
+       "n": "brush"
+      }
+     ],
+     "hint": "Drawing plans with a brush: build"
     },
     {
      "front": "空",
      "reading": "そら · くう",
      "note": "sora, kuu: sky",
-     "speak": "そら、くう"
+     "speak": "そら、くう",
+     "uses": [
+      {
+       "r": "そら",
+       "when": "on its own",
+       "ex": "空",
+       "gloss": "sky"
+      },
+      {
+       "r": "くう",
+       "when": "in words",
+       "ex": "空港",
+       "gloss": "airport"
+      }
+     ],
+     "parts": [
+      {
+       "c": "穴",
+       "n": "hole"
+      },
+      {
+       "c": "工",
+       "n": "work"
+      }
+     ],
+     "hint": "A hole up above: sky, empty"
     },
     {
      "front": "急",
      "reading": "いそぐ · きゅう",
      "note": "isogu, kyuu: hurry",
-     "speak": "いそぐ、きゅう"
+     "speak": "いそぐ、きゅう",
+     "uses": [
+      {
+       "r": "いそぐ",
+       "when": "verb",
+       "ex": "急ぐ",
+       "gloss": "to hurry"
+      },
+      {
+       "r": "きゅう",
+       "when": "in words",
+       "ex": "急行",
+       "gloss": "express train"
+      }
+     ],
+     "parts": [
+      {
+       "c": "⺈",
+       "n": "bound"
+      },
+      {
+       "c": "ヨ",
+       "n": "hand"
+      },
+      {
+       "c": "心",
+       "n": "heart"
+      }
+     ],
+     "hint": "A racing heart: hurry"
     },
     {
      "front": "止",
      "reading": "とまる · し",
      "note": "tomaru, shi: stop",
-     "speak": "とまる、し"
+     "speak": "とまる、し",
+     "uses": [
+      {
+       "r": "とまる",
+       "when": "verb",
+       "ex": "止まる",
+       "gloss": "to stop"
+      },
+      {
+       "r": "し",
+       "when": "in words",
+       "ex": "中止",
+       "gloss": "canceled"
+      }
+     ],
+     "parts": [],
+     "hint": "A footprint standing still: stop"
     },
     {
      "front": "送",
      "reading": "おくる · そう",
      "note": "okuru, sou: send",
-     "speak": "おくる、そう"
+     "speak": "おくる、そう",
+     "uses": [
+      {
+       "r": "おくる",
+       "when": "verb",
+       "ex": "送る",
+       "gloss": "to send"
+      },
+      {
+       "r": "そう",
+       "when": "in words",
+       "ex": "放送",
+       "gloss": "broadcast"
+      }
+     ],
+     "parts": [
+      {
+       "c": "辶",
+       "n": "road"
+      },
+      {
+       "c": "关",
+       "n": "gate"
+      }
+     ],
+     "hint": "Sending things down the road"
     },
     {
      "front": "切",
      "reading": "きる · せつ",
      "note": "kiru, setsu: cut",
-     "speak": "きる、せつ"
+     "speak": "きる、せつ",
+     "uses": [
+      {
+       "r": "きる",
+       "when": "verb",
+       "ex": "切る",
+       "gloss": "to cut"
+      },
+      {
+       "r": "せつ",
+       "when": "in words",
+       "ex": "大切",
+       "gloss": "important"
+      }
+     ],
+     "parts": [
+      {
+       "c": "七",
+       "n": "seven"
+      },
+      {
+       "c": "刀",
+       "n": "sword"
+      }
+     ],
+     "hint": "Seven cuts with a sword"
     },
     {
      "front": "転",
      "reading": "ころがる · てん",
      "note": "korogaru, ten: revolve",
-     "speak": "ころがる、てん"
+     "speak": "ころがる、てん",
+     "uses": [
+      {
+       "r": "ころがる",
+       "when": "verb",
+       "ex": "転がる",
+       "gloss": "to roll"
+      },
+      {
+       "r": "てん",
+       "when": "in words",
+       "ex": "運転",
+       "gloss": "driving"
+      }
+     ],
+     "parts": [
+      {
+       "c": "車",
+       "n": "car"
+      },
+      {
+       "c": "云",
+       "n": "say"
+      }
+     ],
+     "hint": "Car wheels rolling: turn"
     },
     {
      "front": "研",
      "reading": "けん",
      "note": "ken: sharpen",
-     "speak": "けん"
+     "speak": "けん",
+     "uses": [
+      {
+       "r": "けん",
+       "when": "in words",
+       "ex": "研究",
+       "gloss": "research"
+      }
+     ],
+     "parts": [
+      {
+       "c": "石",
+       "n": "stone"
+      },
+      {
+       "c": "开",
+       "n": "open"
+      }
+     ],
+     "hint": "Grinding on a stone: sharpen, study"
     },
     {
      "front": "究",
      "reading": "きわめる · きゅう",
      "note": "kiwameru, kyuu: research",
-     "speak": "きわめる、きゅう"
+     "speak": "きわめる、きゅう",
+     "uses": [
+      {
+       "r": "きわめる",
+       "when": "formal",
+       "ex": "究める",
+       "gloss": "to master"
+      },
+      {
+       "r": "きゅう",
+       "when": "in words",
+       "ex": "研究",
+       "gloss": "research"
+      }
+     ],
+     "parts": [
+      {
+       "c": "穴",
+       "n": "hole"
+      },
+      {
+       "c": "九",
+       "n": "nine"
+      }
+     ],
+     "hint": "Digging nine holes deep: research"
     },
     {
      "front": "楽",
      "reading": "たのしい · がく",
      "note": "tanoshii, gaku: comfort, ease",
-     "speak": "たのしい、がく"
+     "speak": "たのしい、がく",
+     "uses": [
+      {
+       "r": "たのしい",
+       "when": "adjective",
+       "ex": "楽しい",
+       "gloss": "fun"
+      },
+      {
+       "r": "がく",
+       "when": "in words",
+       "ex": "音楽",
+       "gloss": "music"
+      }
+     ],
+     "parts": [
+      {
+       "c": "白",
+       "n": "white"
+      },
+      {
+       "c": "木",
+       "n": "tree"
+      }
+     ],
+     "hint": "Music played on a wooden stand: fun"
     },
     {
      "front": "起",
      "reading": "おきる · き",
      "note": "okiru, ki: wake up",
-     "speak": "おきる、き"
+     "speak": "おきる、き",
+     "uses": [
+      {
+       "r": "おきる",
+       "when": "verb",
+       "ex": "起きる",
+       "gloss": "to wake up"
+      },
+      {
+       "r": "き",
+       "when": "in words",
+       "ex": "起床",
+       "gloss": "getting up"
+      }
+     ],
+     "parts": [
+      {
+       "c": "走",
+       "n": "run"
+      },
+      {
+       "c": "己",
+       "n": "self"
+      }
+     ],
+     "hint": "Getting yourself running: wake up"
     },
     {
      "front": "着",
      "reading": "きる · ちゃく",
      "note": "kiru, chaku: wear, arrive",
-     "speak": "きる、ちゃく"
+     "speak": "きる、ちゃく",
+     "uses": [
+      {
+       "r": "きる",
+       "when": "verb",
+       "ex": "着る",
+       "gloss": "to wear"
+      },
+      {
+       "r": "ちゃく",
+       "when": "in words",
+       "ex": "到着",
+       "gloss": "arrival"
+      }
+     ],
+     "parts": [
+      {
+       "c": "羊",
+       "n": "sheep"
+      },
+      {
+       "c": "目",
+       "n": "eye"
+      }
+     ],
+     "hint": "Wool from sheep to wear"
     },
     {
      "front": "病",
      "reading": "やむ · びょう",
      "note": "yamu, byou: sick, sickness",
-     "speak": "やむ、びょう"
+     "speak": "やむ、びょう",
+     "uses": [
+      {
+       "r": "やむ",
+       "when": "formal",
+       "ex": "病む",
+       "gloss": "to fall ill"
+      },
+      {
+       "r": "びょう",
+       "when": "in words",
+       "ex": "病気",
+       "gloss": "illness"
+      }
+     ],
+     "parts": [
+      {
+       "c": "疒",
+       "n": "sickness"
+      },
+      {
+       "c": "丙",
+       "n": "third"
+      }
+     ],
+     "hint": "Lying in a sickbed: ill"
     },
     {
      "front": "質",
      "reading": "しつ",
      "note": "shitsu: quality",
-     "speak": "しつ"
+     "speak": "しつ",
+     "uses": [
+      {
+       "r": "しつ",
+       "when": "in words",
+       "ex": "質問",
+       "gloss": "question"
+      }
+     ],
+     "parts": [
+      {
+       "c": "斤",
+       "n": "axe"
+      },
+      {
+       "c": "斤",
+       "n": "axe"
+      },
+      {
+       "c": "貝",
+       "n": "shell (money)"
+      }
+     ],
+     "hint": "Two axes weighing money: quality"
     },
     {
      "front": "待",
      "reading": "まつ · たい",
      "note": "matsu, tai: wait",
-     "speak": "まつ、たい"
+     "speak": "まつ、たい",
+     "uses": [
+      {
+       "r": "まつ",
+       "when": "verb",
+       "ex": "待つ",
+       "gloss": "to wait"
+      },
+      {
+       "r": "たい",
+       "when": "in words",
+       "ex": "招待",
+       "gloss": "invitation"
+      }
+     ],
+     "parts": [
+      {
+       "c": "彳",
+       "n": "going"
+      },
+      {
+       "c": "寺",
+       "n": "temple"
+      }
+     ],
+     "hint": "Going to the temple and waiting"
     },
     {
      "front": "試",
      "reading": "こころみる · し",
      "note": "kokoromiru, shi: try, attempt",
-     "speak": "こころみる、し"
+     "speak": "こころみる、し",
+     "uses": [
+      {
+       "r": "こころみる",
+       "when": "formal",
+       "ex": "試みる",
+       "gloss": "to attempt"
+      },
+      {
+       "r": "し",
+       "when": "in words",
+       "ex": "試験",
+       "gloss": "exam"
+      }
+     ],
+     "parts": [
+      {
+       "c": "言",
+       "n": "say"
+      },
+      {
+       "c": "式",
+       "n": "ceremony"
+      }
+     ],
+     "hint": "Words at a ceremony: a test"
     },
     {
      "front": "族",
      "reading": "ぞく",
      "note": "zoku: tribe, family",
-     "speak": "ぞく"
+     "speak": "ぞく",
+     "uses": [
+      {
+       "r": "ぞく",
+       "when": "in words",
+       "ex": "家族",
+       "gloss": "family"
+      }
+     ],
+     "parts": [
+      {
+       "c": "方",
+       "n": "direction"
+      },
+      {
+       "c": "矢",
+       "n": "arrow"
+      }
+     ],
+     "hint": "Arrows under one flag: a tribe"
     },
     {
      "front": "銀",
      "reading": "ぎん",
      "note": "gin: silver",
-     "speak": "ぎん"
+     "speak": "ぎん",
+     "uses": [
+      {
+       "r": "ぎん",
+       "when": "in words",
+       "ex": "銀行",
+       "gloss": "bank"
+      }
+     ],
+     "parts": [
+      {
+       "c": "金",
+       "n": "metal"
+      },
+      {
+       "c": "艮",
+       "n": "stopping"
+      }
+     ],
+     "hint": "A metal that stops shining: silver"
     },
     {
      "front": "早",
      "reading": "はやい · そう",
      "note": "hayai, sou: early, fast",
-     "speak": "はやい、そう"
+     "speak": "はやい、そう",
+     "uses": [
+      {
+       "r": "はやい",
+       "when": "adjective",
+       "ex": "早い",
+       "gloss": "early"
+      },
+      {
+       "r": "そう",
+       "when": "in words",
+       "ex": "早朝",
+       "gloss": "early morning"
+      }
+     ],
+     "parts": [
+      {
+       "c": "日",
+       "n": "sun"
+      },
+      {
+       "c": "十",
+       "n": "ten"
+      }
+     ],
+     "hint": "The sun up before ten: early"
     },
     {
      "front": "映",
      "reading": "うつる · えい",
      "note": "utsuru, ei: reflect, reflection",
-     "speak": "うつる、えい"
+     "speak": "うつる、えい",
+     "uses": [
+      {
+       "r": "うつる",
+       "when": "verb",
+       "ex": "映る",
+       "gloss": "to be reflected"
+      },
+      {
+       "r": "えい",
+       "when": "in words",
+       "ex": "映画",
+       "gloss": "movie"
+      }
+     ],
+     "parts": [
+      {
+       "c": "日",
+       "n": "sun"
+      },
+      {
+       "c": "央",
+       "n": "center"
+      }
+     ],
+     "hint": "Sun in the center: reflect, project"
     },
     {
      "front": "親",
      "reading": "おや · しん",
      "note": "oya, shin: parent",
-     "speak": "おや、しん"
+     "speak": "おや、しん",
+     "uses": [
+      {
+       "r": "おや",
+       "when": "on its own",
+       "ex": "親",
+       "gloss": "parent"
+      },
+      {
+       "r": "しん",
+       "when": "in words",
+       "ex": "親切",
+       "gloss": "kind"
+      }
+     ],
+     "parts": [
+      {
+       "c": "立",
+       "n": "stand"
+      },
+      {
+       "c": "木",
+       "n": "tree"
+      },
+      {
+       "c": "見",
+       "n": "see"
+      }
+     ],
+     "hint": "Standing on a tree to watch: a parent"
     },
     {
      "front": "験",
      "reading": "けん",
      "note": "ken: test",
-     "speak": "けん"
+     "speak": "けん",
+     "uses": [
+      {
+       "r": "けん",
+       "when": "in words",
+       "ex": "試験",
+       "gloss": "exam"
+      }
+     ],
+     "parts": [
+      {
+       "c": "馬",
+       "n": "horse"
+      },
+      {
+       "c": "僉",
+       "n": "all"
+      }
+     ],
+     "hint": "Testing every horse"
     },
     {
      "front": "英",
      "reading": "えい",
      "note": "ei: england, english",
-     "speak": "えい"
+     "speak": "えい",
+     "uses": [
+      {
+       "r": "えい",
+       "when": "in words",
+       "ex": "英語",
+       "gloss": "English"
+      }
+     ],
+     "parts": [
+      {
+       "c": "艹",
+       "n": "grass"
+      },
+      {
+       "c": "央",
+       "n": "center"
+      }
+     ],
+     "hint": "The center flower: excellent, England"
     },
     {
      "front": "医",
      "reading": "い",
      "note": "i: medicine",
-     "speak": "い"
+     "speak": "い",
+     "uses": [
+      {
+       "r": "い",
+       "when": "in words",
+       "ex": "医者",
+       "gloss": "doctor"
+      }
+     ],
+     "parts": [
+      {
+       "c": "匚",
+       "n": "box"
+      },
+      {
+       "c": "矢",
+       "n": "arrow"
+      }
+     ],
+     "hint": "An arrow in a box: medicine"
     },
     {
      "front": "仕",
      "reading": "つかえる · し",
      "note": "tsukaeru, shi: doing, do",
-     "speak": "つかえる、し"
+     "speak": "つかえる、し",
+     "uses": [
+      {
+       "r": "つかえる",
+       "when": "formal",
+       "ex": "仕える",
+       "gloss": "to serve"
+      },
+      {
+       "r": "し",
+       "when": "in words",
+       "ex": "仕事",
+       "gloss": "work"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亻",
+       "n": "person"
+      },
+      {
+       "c": "士",
+       "n": "samurai"
+      }
+     ],
+     "hint": "A person serving as a samurai"
     },
     {
      "front": "去",
      "reading": "さる · きょ",
      "note": "saru, kyo: past",
-     "speak": "さる、きょ"
+     "speak": "さる、きょ",
+     "uses": [
+      {
+       "r": "さる",
+       "when": "formal",
+       "ex": "去る",
+       "gloss": "to leave"
+      },
+      {
+       "r": "きょ",
+       "when": "in words",
+       "ex": "去年",
+       "gloss": "last year"
+      }
+     ],
+     "parts": [
+      {
+       "c": "土",
+       "n": "earth"
+      },
+      {
+       "c": "厶",
+       "n": "private"
+      }
+     ],
+     "hint": "Leaving the earth behind: past"
     },
     {
      "front": "味",
      "reading": "あじ · み",
      "note": "aji, mi: flavor, taste",
-     "speak": "あじ、み"
+     "speak": "あじ、み",
+     "uses": [
+      {
+       "r": "あじ",
+       "when": "on its own",
+       "ex": "味",
+       "gloss": "taste"
+      },
+      {
+       "r": "み",
+       "when": "in words",
+       "ex": "意味",
+       "gloss": "meaning"
+      }
+     ],
+     "parts": [
+      {
+       "c": "口",
+       "n": "mouth"
+      },
+      {
+       "c": "未",
+       "n": "not yet"
+      }
+     ],
+     "hint": "In the mouth but not yet swallowed: taste"
     },
     {
      "front": "写",
      "reading": "うつす · しゃ",
      "note": "utsusu, sha: copy",
-     "speak": "うつす、しゃ"
+     "speak": "うつす、しゃ",
+     "uses": [
+      {
+       "r": "うつす",
+       "when": "verb",
+       "ex": "写す",
+       "gloss": "to copy"
+      },
+      {
+       "r": "しゃ",
+       "when": "in words",
+       "ex": "写真",
+       "gloss": "photo"
+      }
+     ],
+     "parts": [
+      {
+       "c": "冖",
+       "n": "cover"
+      },
+      {
+       "c": "与",
+       "n": "give"
+      }
+     ],
+     "hint": "Covering and giving a copy"
     },
     {
      "front": "字",
      "reading": "じ",
      "note": "ji: letter, character",
-     "speak": "じ"
+     "speak": "じ",
+     "uses": [
+      {
+       "r": "じ",
+       "when": "in words",
+       "ex": "漢字",
+       "gloss": "kanji"
+      }
+     ],
+     "parts": [
+      {
+       "c": "宀",
+       "n": "roof"
+      },
+      {
+       "c": "子",
+       "n": "child"
+      }
+     ],
+     "hint": "A child under a roof learning letters"
     },
     {
      "front": "答",
      "reading": "こたえる · とう",
      "note": "kotaeru, tou: answer, response",
-     "speak": "こたえる、とう"
+     "speak": "こたえる、とう",
+     "uses": [
+      {
+       "r": "こたえる",
+       "when": "verb",
+       "ex": "答える",
+       "gloss": "to answer"
+      },
+      {
+       "r": "とう",
+       "when": "in words",
+       "ex": "答案",
+       "gloss": "answer sheet"
+      }
+     ],
+     "parts": [
+      {
+       "c": "竹",
+       "n": "bamboo"
+      },
+      {
+       "c": "合",
+       "n": "fit"
+      }
+     ],
+     "hint": "Bamboo slips that fit: an answer"
     },
     {
      "front": "夜",
      "reading": "よ · や",
      "note": "yo, ya: night, evening",
-     "speak": "よ、や"
+     "speak": "よ、や",
+     "uses": [
+      {
+       "r": "よ",
+       "when": "on its own",
+       "ex": "夜中",
+       "gloss": "middle of the night"
+      },
+      {
+       "r": "や",
+       "when": "in words",
+       "ex": "今夜",
+       "gloss": "tonight"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亠",
+       "n": "lid"
+      },
+      {
+       "c": "亻",
+       "n": "person"
+      },
+      {
+       "c": "夕",
+       "n": "evening"
+      }
+     ],
+     "hint": "A person under a lid in the evening: night"
     },
     {
      "front": "音",
      "reading": "おと · おん",
      "note": "oto, on: sound",
-     "speak": "おと、おん"
+     "speak": "おと、おん",
+     "uses": [
+      {
+       "r": "おと",
+       "when": "on its own",
+       "ex": "音",
+       "gloss": "sound"
+      },
+      {
+       "r": "おん",
+       "when": "in words",
+       "ex": "音楽",
+       "gloss": "music"
+      }
+     ],
+     "parts": [
+      {
+       "c": "立",
+       "n": "stand"
+      },
+      {
+       "c": "日",
+       "n": "sun"
+      }
+     ],
+     "hint": "Standing in the sun, hearing a sound"
     },
     {
      "front": "注",
      "reading": "そそぐ · ちゅう",
      "note": "sosogu, chuu: pour",
-     "speak": "そそぐ、ちゅう"
+     "speak": "そそぐ、ちゅう",
+     "uses": [
+      {
+       "r": "そそぐ",
+       "when": "formal",
+       "ex": "注ぐ",
+       "gloss": "to pour"
+      },
+      {
+       "r": "ちゅう",
+       "when": "in words",
+       "ex": "注意",
+       "gloss": "caution"
+      }
+     ],
+     "parts": [
+      {
+       "c": "氵",
+       "n": "water"
+      },
+      {
+       "c": "主",
+       "n": "master"
+      }
+     ],
+     "hint": "The master pouring water"
     },
     {
      "front": "帰",
      "reading": "かえる · き",
      "note": "kaeru, ki: return, return home",
-     "speak": "かえる、き"
+     "speak": "かえる、き",
+     "uses": [
+      {
+       "r": "かえる",
+       "when": "verb",
+       "ex": "帰る",
+       "gloss": "to go home"
+      },
+      {
+       "r": "き",
+       "when": "in words",
+       "ex": "帰国",
+       "gloss": "returning to your country"
+      }
+     ],
+     "parts": [
+      {
+       "c": "刂",
+       "n": "knife"
+      },
+      {
+       "c": "ヨ",
+       "n": "broom"
+      },
+      {
+       "c": "冖",
+       "n": "cover"
+      }
+     ],
+     "hint": "Sweeping up and going home"
     },
     {
      "front": "歌",
      "reading": "うた · か",
      "note": "uta, ka: song, sing",
-     "speak": "うた、か"
+     "speak": "うた、か",
+     "uses": [
+      {
+       "r": "うた",
+       "when": "on its own",
+       "ex": "歌",
+       "gloss": "song"
+      },
+      {
+       "r": "か",
+       "when": "in words",
+       "ex": "歌手",
+       "gloss": "singer"
+      }
+     ],
+     "parts": [
+      {
+       "c": "哥",
+       "n": "brother"
+      },
+      {
+       "c": "欠",
+       "n": "yawn"
+      }
+     ],
+     "hint": "Open mouths singing"
     },
     {
      "front": "悪",
      "reading": "わるい · あく",
      "note": "warui, aku: bad, evil",
-     "speak": "わるい、あく"
+     "speak": "わるい、あく",
+     "uses": [
+      {
+       "r": "わるい",
+       "when": "adjective",
+       "ex": "悪い",
+       "gloss": "bad"
+      },
+      {
+       "r": "あく",
+       "when": "in words",
+       "ex": "最悪",
+       "gloss": "the worst"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亜",
+       "n": "Asia"
+      },
+      {
+       "c": "心",
+       "n": "heart"
+      }
+     ],
+     "hint": "A twisted heart: bad"
     },
     {
      "front": "図",
      "reading": "ず",
      "note": "zu: diagram",
-     "speak": "ず"
+     "speak": "ず",
+     "uses": [
+      {
+       "r": "ず",
+       "when": "in words",
+       "ex": "地図",
+       "gloss": "map"
+      }
+     ],
+     "parts": [
+      {
+       "c": "囗",
+       "n": "frame"
+      },
+      {
+       "c": "⺍",
+       "n": "dots"
+      },
+      {
+       "c": "メ",
+       "n": "x"
+      }
+     ],
+     "hint": "Marks inside a frame: a diagram"
     },
     {
      "front": "週",
      "reading": "しゅう",
      "note": "shuu: week",
-     "speak": "しゅう"
+     "speak": "しゅう",
+     "uses": [
+      {
+       "r": "しゅう",
+       "when": "in words",
+       "ex": "今週",
+       "gloss": "this week"
+      }
+     ],
+     "parts": [
+      {
+       "c": "辶",
+       "n": "road"
+      },
+      {
+       "c": "周",
+       "n": "around"
+      }
+     ],
+     "hint": "Going around the road: a week"
     },
     {
      "front": "室",
      "reading": "むろ · しつ",
      "note": "muro, shitsu: room",
-     "speak": "むろ、しつ"
+     "speak": "むろ、しつ",
+     "uses": [
+      {
+       "r": "むろ",
+       "when": "formal",
+       "ex": "室",
+       "gloss": "a cellar"
+      },
+      {
+       "r": "しつ",
+       "when": "in words",
+       "ex": "教室",
+       "gloss": "classroom"
+      }
+     ],
+     "parts": [
+      {
+       "c": "宀",
+       "n": "roof"
+      },
+      {
+       "c": "至",
+       "n": "arrive"
+      }
+     ],
+     "hint": "Arriving under the roof: a room"
     },
     {
      "front": "歩",
      "reading": "あるく · ほ",
      "note": "aruku, ho: walk",
-     "speak": "あるく、ほ"
+     "speak": "あるく、ほ",
+     "uses": [
+      {
+       "r": "あるく",
+       "when": "verb",
+       "ex": "歩く",
+       "gloss": "to walk"
+      },
+      {
+       "r": "ほ",
+       "when": "in words",
+       "ex": "散歩",
+       "gloss": "a walk"
+      }
+     ],
+     "parts": [
+      {
+       "c": "止",
+       "n": "stop"
+      },
+      {
+       "c": "少",
+       "n": "few"
+      }
+     ],
+     "hint": "Stop and go, a few steps: walk"
     },
     {
      "front": "風",
      "reading": "かぜ · ふう",
      "note": "kaze, fuu: wind, style",
-     "speak": "かぜ、ふう"
+     "speak": "かぜ、ふう",
+     "uses": [
+      {
+       "r": "かぜ",
+       "when": "on its own",
+       "ex": "風",
+       "gloss": "wind"
+      },
+      {
+       "r": "ふう",
+       "when": "in words",
+       "ex": "台風",
+       "gloss": "typhoon"
+      }
+     ],
+     "parts": [
+      {
+       "c": "几",
+       "n": "table"
+      },
+      {
+       "c": "虫",
+       "n": "bug"
+      }
+     ],
+     "hint": "A bug blown under a table: wind"
     },
     {
      "front": "紙",
      "reading": "かみ · し",
      "note": "kami, shi: paper",
-     "speak": "かみ、し"
+     "speak": "かみ、し",
+     "uses": [
+      {
+       "r": "かみ",
+       "when": "on its own",
+       "ex": "紙",
+       "gloss": "paper"
+      },
+      {
+       "r": "し",
+       "when": "in words",
+       "ex": "手紙",
+       "gloss": "letter"
+      }
+     ],
+     "parts": [
+      {
+       "c": "糸",
+       "n": "thread"
+      },
+      {
+       "c": "氏",
+       "n": "family name"
+      }
+     ],
+     "hint": "Threads pressed into paper"
     },
     {
      "front": "黒",
      "reading": "くろ · こく",
      "note": "kuro, koku: black",
-     "speak": "くろ、こく"
+     "speak": "くろ、こく",
+     "uses": [
+      {
+       "r": "くろ",
+       "when": "on its own",
+       "ex": "黒",
+       "gloss": "black"
+      },
+      {
+       "r": "こく",
+       "when": "in words",
+       "ex": "黒板",
+       "gloss": "blackboard"
+      }
+     ],
+     "parts": [
+      {
+       "c": "里",
+       "n": "village"
+      },
+      {
+       "c": "灬",
+       "n": "fire"
+      }
+     ],
+     "hint": "A village burned black"
     },
     {
      "front": "春",
      "reading": "はる · しゅん",
      "note": "haru, shun: spring",
-     "speak": "はる、しゅん"
+     "speak": "はる、しゅん",
+     "uses": [
+      {
+       "r": "はる",
+       "when": "on its own",
+       "ex": "春",
+       "gloss": "spring"
+      },
+      {
+       "r": "しゅん",
+       "when": "in words",
+       "ex": "春分",
+       "gloss": "spring equinox"
+      }
+     ],
+     "parts": [
+      {
+       "c": "三",
+       "n": "three"
+      },
+      {
+       "c": "人",
+       "n": "person"
+      },
+      {
+       "c": "日",
+       "n": "sun"
+      }
+     ],
+     "hint": "People under the spring sun"
     },
     {
      "front": "赤",
      "reading": "あか · せき",
      "note": "aka, seki: red",
-     "speak": "あか、せき"
+     "speak": "あか、せき",
+     "uses": [
+      {
+       "r": "あか",
+       "when": "on its own",
+       "ex": "赤",
+       "gloss": "red"
+      },
+      {
+       "r": "せき",
+       "when": "in words",
+       "ex": "赤道",
+       "gloss": "equator"
+      }
+     ],
+     "parts": [
+      {
+       "c": "土",
+       "n": "earth"
+      },
+      {
+       "c": "小",
+       "n": "small"
+      }
+     ],
+     "hint": "Earth glowing small and red"
     },
     {
      "front": "青",
      "reading": "あお · せい",
      "note": "ao, sei: blue",
-     "speak": "あお、せい"
+     "speak": "あお、せい",
+     "uses": [
+      {
+       "r": "あお",
+       "when": "on its own",
+       "ex": "青",
+       "gloss": "blue"
+      },
+      {
+       "r": "せい",
+       "when": "in words",
+       "ex": "青年",
+       "gloss": "young man"
+      }
+     ],
+     "parts": [
+      {
+       "c": "生",
+       "n": "life"
+      },
+      {
+       "c": "月",
+       "n": "moon"
+      }
+     ],
+     "hint": "Fresh life under the moon: blue"
     },
     {
      "front": "館",
      "reading": "かん",
      "note": "kan: public building",
-     "speak": "かん"
+     "speak": "かん",
+     "uses": [
+      {
+       "r": "かん",
+       "when": "in words",
+       "ex": "図書館",
+       "gloss": "library"
+      }
+     ],
+     "parts": [
+      {
+       "c": "飠",
+       "n": "food"
+      },
+      {
+       "c": "官",
+       "n": "official"
+      }
+     ],
+     "hint": "An official building with food: a hall"
     },
     {
      "front": "屋",
      "reading": "や · おく",
      "note": "ya, oku: roof, shop",
-     "speak": "や、おく"
+     "speak": "や、おく",
+     "uses": [
+      {
+       "r": "や",
+       "when": "in words",
+       "ex": "本屋",
+       "gloss": "bookshop"
+      },
+      {
+       "r": "おく",
+       "when": "in words",
+       "ex": "屋上",
+       "gloss": "rooftop"
+      }
+     ],
+     "parts": [
+      {
+       "c": "尸",
+       "n": "corpse"
+      },
+      {
+       "c": "至",
+       "n": "arrive"
+      }
+     ],
+     "hint": "Arriving under the roof: shop"
     },
     {
      "front": "色",
      "reading": "いろ · しょく",
      "note": "iro, shoku: color",
-     "speak": "いろ、しょく"
+     "speak": "いろ、しょく",
+     "uses": [
+      {
+       "r": "いろ",
+       "when": "on its own",
+       "ex": "色",
+       "gloss": "color"
+      },
+      {
+       "r": "しょく",
+       "when": "in words",
+       "ex": "特色",
+       "gloss": "feature"
+      }
+     ],
+     "parts": [
+      {
+       "c": "⺈",
+       "n": "bound"
+      },
+      {
+       "c": "巴",
+       "n": "snake"
+      }
+     ],
+     "hint": "A snake changing color"
     },
     {
      "front": "走",
      "reading": "はしる · そう",
      "note": "hashiru, sou: run",
-     "speak": "はしる、そう"
+     "speak": "はしる、そう",
+     "uses": [
+      {
+       "r": "はしる",
+       "when": "verb",
+       "ex": "走る",
+       "gloss": "to run"
+      },
+      {
+       "r": "そう",
+       "when": "in words",
+       "ex": "競走",
+       "gloss": "race"
+      }
+     ],
+     "parts": [
+      {
+       "c": "土",
+       "n": "earth"
+      },
+      {
+       "c": "龰",
+       "n": "foot"
+      }
+     ],
+     "hint": "Feet off the ground: run"
     },
     {
      "front": "秋",
      "reading": "あき · しゅう",
      "note": "aki, shuu: autumn, fall",
-     "speak": "あき、しゅう"
+     "speak": "あき、しゅう",
+     "uses": [
+      {
+       "r": "あき",
+       "when": "on its own",
+       "ex": "秋",
+       "gloss": "autumn"
+      },
+      {
+       "r": "しゅう",
+       "when": "in words",
+       "ex": "秋分",
+       "gloss": "autumn equinox"
+      }
+     ],
+     "parts": [
+      {
+       "c": "禾",
+       "n": "grain"
+      },
+      {
+       "c": "火",
+       "n": "fire"
+      }
+     ],
+     "hint": "Grain turning fiery red: autumn"
     },
     {
      "front": "夏",
      "reading": "なつ · か",
      "note": "natsu, ka: summer",
-     "speak": "なつ、か"
+     "speak": "なつ、か",
+     "uses": [
+      {
+       "r": "なつ",
+       "when": "on its own",
+       "ex": "夏",
+       "gloss": "summer"
+      },
+      {
+       "r": "か",
+       "when": "in words",
+       "ex": "夏期",
+       "gloss": "summer term"
+      }
+     ],
+     "parts": [
+      {
+       "c": "一",
+       "n": "one"
+      },
+      {
+       "c": "自",
+       "n": "self"
+      },
+      {
+       "c": "夂",
+       "n": "walking"
+      }
+     ],
+     "hint": "Walking slowly in the summer heat"
     },
     {
      "front": "習",
      "reading": "ならう · しゅう",
      "note": "narau, shuu: learn",
-     "speak": "ならう、しゅう"
+     "speak": "ならう、しゅう",
+     "uses": [
+      {
+       "r": "ならう",
+       "when": "verb",
+       "ex": "習う",
+       "gloss": "to learn"
+      },
+      {
+       "r": "しゅう",
+       "when": "in words",
+       "ex": "練習",
+       "gloss": "practice"
+      }
+     ],
+     "parts": [
+      {
+       "c": "羽",
+       "n": "feathers"
+      },
+      {
+       "c": "白",
+       "n": "white"
+      }
+     ],
+     "hint": "A white bird practicing flying"
     },
     {
      "front": "洋",
      "reading": "よう",
      "note": "you: western style, ocean",
-     "speak": "よう"
+     "speak": "よう",
+     "uses": [
+      {
+       "r": "よう",
+       "when": "in words",
+       "ex": "洋服",
+       "gloss": "Western clothes"
+      }
+     ],
+     "parts": [
+      {
+       "c": "氵",
+       "n": "water"
+      },
+      {
+       "c": "羊",
+       "n": "sheep"
+      }
+     ],
+     "hint": "Sheep across the water: the West"
     },
     {
      "front": "旅",
      "reading": "たび · りょ",
      "note": "tabi, ryo: trip, travel",
-     "speak": "たび、りょ"
+     "speak": "たび、りょ",
+     "uses": [
+      {
+       "r": "たび",
+       "when": "on its own",
+       "ex": "旅",
+       "gloss": "journey"
+      },
+      {
+       "r": "りょ",
+       "when": "in words",
+       "ex": "旅行",
+       "gloss": "trip"
+      }
+     ],
+     "parts": [
+      {
+       "c": "方",
+       "n": "direction"
+      },
+      {
+       "c": "𠂉",
+       "n": "flag"
+      }
+     ],
+     "hint": "People under a flag on a journey"
     },
     {
      "front": "服",
      "reading": "ふく",
      "note": "fuku: clothes, clothing",
-     "speak": "ふく"
+     "speak": "ふく",
+     "uses": [
+      {
+       "r": "ふく",
+       "when": "in words",
+       "ex": "洋服",
+       "gloss": "clothes"
+      }
+     ],
+     "parts": [
+      {
+       "c": "月",
+       "n": "body"
+      },
+      {
+       "c": "卩",
+       "n": "seal"
+      },
+      {
+       "c": "又",
+       "n": "hand"
+      }
+     ],
+     "hint": "Putting clothes on the body"
     },
     {
      "front": "夕",
      "reading": "ゆう · せき",
      "note": "yuu, seki: evening",
-     "speak": "ゆう、せき"
+     "speak": "ゆう、せき",
+     "uses": [
+      {
+       "r": "ゆう",
+       "when": "in words",
+       "ex": "夕方",
+       "gloss": "evening"
+      },
+      {
+       "r": "せき",
+       "when": "in words",
+       "ex": "七夕",
+       "gloss": "Star Festival"
+      }
+     ],
+     "parts": [],
+     "hint": "A half moon: evening"
     },
     {
      "front": "借",
      "reading": "かりる · しゃく",
      "note": "kariru, shaku: borrow",
-     "speak": "かりる、しゃく"
+     "speak": "かりる、しゃく",
+     "uses": [
+      {
+       "r": "かりる",
+       "when": "verb",
+       "ex": "借りる",
+       "gloss": "to borrow"
+      },
+      {
+       "r": "しゃく",
+       "when": "in words",
+       "ex": "借金",
+       "gloss": "debt"
+      }
+     ],
+     "parts": [
+      {
+       "c": "亻",
+       "n": "person"
+      },
+      {
+       "c": "昔",
+       "n": "long ago"
+      }
+     ],
+     "hint": "A person borrowing from long ago"
     },
     {
      "front": "肉",
      "reading": "にく",
      "note": "niku: meat",
-     "speak": "にく"
+     "speak": "にく",
+     "uses": [
+      {
+       "r": "にく",
+       "when": "in words",
+       "ex": "牛肉",
+       "gloss": "beef"
+      }
+     ],
+     "parts": [],
+     "hint": "A slab of meat with marbling"
     },
     {
      "front": "貸",
      "reading": "かす · たい",
      "note": "kasu, tai: lend",
-     "speak": "かす、たい"
+     "speak": "かす、たい",
+     "uses": [
+      {
+       "r": "かす",
+       "when": "verb",
+       "ex": "貸す",
+       "gloss": "to lend"
+      },
+      {
+       "r": "たい",
+       "when": "in words",
+       "ex": "賃貸",
+       "gloss": "rental"
+      }
+     ],
+     "parts": [
+      {
+       "c": "代",
+       "n": "replace"
+      },
+      {
+       "c": "貝",
+       "n": "shell (money)"
+      }
+     ],
+     "hint": "Money handed over in someone's place: lend"
     },
     {
      "front": "堂",
      "reading": "どう",
      "note": "dou: hall, public chamber",
-     "speak": "どう"
+     "speak": "どう",
+     "uses": [
+      {
+       "r": "どう",
+       "when": "in words",
+       "ex": "食堂",
+       "gloss": "cafeteria"
+      }
+     ],
+     "parts": [
+      {
+       "c": "⺍",
+       "n": "sparkle"
+      },
+      {
+       "c": "冖",
+       "n": "cover"
+      },
+      {
+       "c": "口",
+       "n": "mouth"
+      },
+      {
+       "c": "土",
+       "n": "earth"
+      }
+     ],
+     "hint": "A grand hall on the earth"
     },
     {
      "front": "鳥",
      "reading": "とり · ちょう",
      "note": "tori, chou: bird",
-     "speak": "とり、ちょう"
+     "speak": "とり、ちょう",
+     "uses": [
+      {
+       "r": "とり",
+       "when": "on its own",
+       "ex": "鳥",
+       "gloss": "bird"
+      },
+      {
+       "r": "ちょう",
+       "when": "in words",
+       "ex": "白鳥",
+       "gloss": "swan"
+      }
+     ],
+     "parts": [],
+     "hint": "A picture of a bird"
     },
     {
      "front": "飯",
      "reading": "めし · はん",
      "note": "meshi, han: meal, food",
-     "speak": "めし、はん"
+     "speak": "めし、はん",
+     "uses": [
+      {
+       "r": "めし",
+       "when": "on its own",
+       "ex": "飯",
+       "gloss": "meal (casual)"
+      },
+      {
+       "r": "はん",
+       "when": "in words",
+       "ex": "ご飯",
+       "gloss": "rice, meal"
+      }
+     ],
+     "parts": [
+      {
+       "c": "飠",
+       "n": "food"
+      },
+      {
+       "c": "反",
+       "n": "against"
+      }
+     ],
+     "hint": "Food: a meal"
     },
     {
      "front": "勉",
      "reading": "つとめる · べん",
      "note": "tsutomeru, ben: exertion",
-     "speak": "つとめる、べん"
+     "speak": "つとめる、べん",
+     "uses": [
+      {
+       "r": "つとめる",
+       "when": "formal",
+       "ex": "勉める",
+       "gloss": "to strive"
+      },
+      {
+       "r": "べん",
+       "when": "in words",
+       "ex": "勉強",
+       "gloss": "study"
+      }
+     ],
+     "parts": [
+      {
+       "c": "免",
+       "n": "excuse"
+      },
+      {
+       "c": "力",
+       "n": "power"
+      }
+     ],
+     "hint": "Putting power in, no excuses: strive"
     },
     {
      "front": "冬",
      "reading": "ふゆ · とう",
      "note": "fuyu, tou: winter",
-     "speak": "ふゆ、とう"
+     "speak": "ふゆ、とう",
+     "uses": [
+      {
+       "r": "ふゆ",
+       "when": "on its own",
+       "ex": "冬",
+       "gloss": "winter"
+      },
+      {
+       "r": "とう",
+       "when": "in words",
+       "ex": "冬眠",
+       "gloss": "hibernation"
+      }
+     ],
+     "parts": [
+      {
+       "c": "夂",
+       "n": "walking"
+      },
+      {
+       "c": "冫",
+       "n": "ice"
+      }
+     ],
+     "hint": "Walking on ice: winter"
     },
     {
      "front": "昼",
      "reading": "ひる · ちゅう",
      "note": "hiru, chuu: noon",
-     "speak": "ひる、ちゅう"
+     "speak": "ひる、ちゅう",
+     "uses": [
+      {
+       "r": "ひる",
+       "when": "on its own",
+       "ex": "昼",
+       "gloss": "noon"
+      },
+      {
+       "r": "ちゅう",
+       "when": "in words",
+       "ex": "昼食",
+       "gloss": "lunch"
+      }
+     ],
+     "parts": [
+      {
+       "c": "尺",
+       "n": "measure"
+      },
+      {
+       "c": "日",
+       "n": "sun"
+      }
+     ],
+     "hint": "The sun measured at its peak: noon"
     },
     {
      "front": "茶",
      "reading": "ちゃ",
      "note": "cha: tea",
-     "speak": "ちゃ"
+     "speak": "ちゃ",
+     "uses": [
+      {
+       "r": "ちゃ",
+       "when": "in words",
+       "ex": "お茶",
+       "gloss": "tea"
+      }
+     ],
+     "parts": [
+      {
+       "c": "艹",
+       "n": "grass"
+      },
+      {
+       "c": "人",
+       "n": "person"
+      },
+      {
+       "c": "木",
+       "n": "tree"
+      }
+     ],
+     "hint": "A person between grass and tree: tea"
     },
     {
      "front": "弟",
      "reading": "おとうと · てい",
      "note": "otouto, tei: younger brother, little brother",
-     "speak": "おとうと、てい"
+     "speak": "おとうと、てい",
+     "uses": [
+      {
+       "r": "おとうと",
+       "when": "on its own",
+       "ex": "弟",
+       "gloss": "younger brother"
+      },
+      {
+       "r": "てい",
+       "when": "in words",
+       "ex": "兄弟",
+       "gloss": "siblings"
+      }
+     ],
+     "parts": [
+      {
+       "c": "丷",
+       "n": "horns"
+      },
+      {
+       "c": "弓",
+       "n": "bow"
+      },
+      {
+       "c": "丨",
+       "n": "line"
+      }
+     ],
+     "hint": "A little brother tied up with a bow"
     },
     {
      "front": "牛",
      "reading": "うし · ぎゅう",
      "note": "ushi, gyuu: cow",
-     "speak": "うし、ぎゅう"
+     "speak": "うし、ぎゅう",
+     "uses": [
+      {
+       "r": "うし",
+       "when": "on its own",
+       "ex": "牛",
+       "gloss": "cow"
+      },
+      {
+       "r": "ぎゅう",
+       "when": "in words",
+       "ex": "牛乳",
+       "gloss": "milk"
+      }
+     ],
+     "parts": [],
+     "hint": "A cow's head with horns"
     },
     {
      "front": "魚",
      "reading": "さかな · ぎょ",
      "note": "sakana, gyo: fish",
-     "speak": "さかな、ぎょ"
+     "speak": "さかな、ぎょ",
+     "uses": [
+      {
+       "r": "さかな",
+       "when": "on its own",
+       "ex": "魚",
+       "gloss": "fish"
+      },
+      {
+       "r": "ぎょ",
+       "when": "in words",
+       "ex": "金魚",
+       "gloss": "goldfish"
+      }
+     ],
+     "parts": [
+      {
+       "c": "⺈",
+       "n": "head"
+      },
+      {
+       "c": "田",
+       "n": "body"
+      },
+      {
+       "c": "灬",
+       "n": "tail"
+      }
+     ],
+     "hint": "A picture of a fish"
     },
     {
      "front": "兄",
      "reading": "あに · けい",
      "note": "ani, kei: older brother, big brother",
-     "speak": "あに、けい"
+     "speak": "あに、けい",
+     "uses": [
+      {
+       "r": "あに",
+       "when": "on its own",
+       "ex": "兄",
+       "gloss": "older brother"
+      },
+      {
+       "r": "けい",
+       "when": "in words",
+       "ex": "兄弟",
+       "gloss": "siblings"
+      }
+     ],
+     "parts": [
+      {
+       "c": "口",
+       "n": "mouth"
+      },
+      {
+       "c": "儿",
+       "n": "legs"
+      }
+     ],
+     "hint": "A big mouth on legs: big brother"
     },
     {
      "front": "犬",
      "reading": "いぬ · けん",
      "note": "inu, ken: dog",
-     "speak": "いぬ、けん"
+     "speak": "いぬ、けん",
+     "uses": [
+      {
+       "r": "いぬ",
+       "when": "on its own",
+       "ex": "犬",
+       "gloss": "dog"
+      },
+      {
+       "r": "けん",
+       "when": "in words",
+       "ex": "番犬",
+       "gloss": "watchdog"
+      }
+     ],
+     "parts": [
+      {
+       "c": "大",
+       "n": "big"
+      },
+      {
+       "c": "丶",
+       "n": "dot"
+      }
+     ],
+     "hint": "A big animal with an ear: dog"
     },
     {
      "front": "妹",
      "reading": "いもうと · まい",
      "note": "imouto, mai: younger sister, little sister",
-     "speak": "いもうと、まい"
+     "speak": "いもうと、まい",
+     "uses": [
+      {
+       "r": "いもうと",
+       "when": "on its own",
+       "ex": "妹",
+       "gloss": "younger sister"
+      },
+      {
+       "r": "まい",
+       "when": "in words",
+       "ex": "姉妹",
+       "gloss": "sisters"
+      }
+     ],
+     "parts": [
+      {
+       "c": "女",
+       "n": "woman"
+      },
+      {
+       "c": "未",
+       "n": "not yet"
+      }
+     ],
+     "hint": "A woman not yet grown: little sister"
     },
     {
      "front": "姉",
      "reading": "あね · し",
      "note": "ane, shi: older sister, big sister",
-     "speak": "あね、し"
+     "speak": "あね、し",
+     "uses": [
+      {
+       "r": "あね",
+       "when": "on its own",
+       "ex": "姉",
+       "gloss": "older sister"
+      },
+      {
+       "r": "し",
+       "when": "in words",
+       "ex": "姉妹",
+       "gloss": "sisters"
+      }
+     ],
+     "parts": [
+      {
+       "c": "女",
+       "n": "woman"
+      },
+      {
+       "c": "市",
+       "n": "market"
+      }
+     ],
+     "hint": "A woman going to market: big sister"
     },
     {
      "front": "漢",
      "reading": "かん",
      "note": "kan: chinese, china",
-     "speak": "かん"
+     "speak": "かん",
+     "uses": [
+      {
+       "r": "かん",
+       "when": "in words",
+       "ex": "漢字",
+       "gloss": "kanji"
+      }
+     ],
+     "parts": [
+      {
+       "c": "氵",
+       "n": "water"
+      },
+      {
+       "c": "𦰩",
+       "n": "dry earth"
+      }
+     ],
+     "hint": "The Han river: China"
     }
    ]
   }

@@ -6,7 +6,15 @@ import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 
-data class Card(val front: String, val reading: String, val note: String, val speak: String)
+/** One reading of a kanji and when it's used, e.g. もく, "in words", 木曜日, Thursday. */
+data class Use(val reading: String, val whenUsed: String, val example: String, val gloss: String)
+/** One part of a kanji, e.g. 亻 "person". */
+data class Part(val char: String, val name: String)
+
+data class Card(
+    val front: String, val reading: String, val note: String, val speak: String,
+    val uses: List<Use> = emptyList(), val parts: List<Part> = emptyList(), val hint: String = "",
+)
 data class Deck(val name: String, val key: String, val cards: List<Card>)
 
 /** The decks come from cards.json: a downloaded copy if there is one, otherwise the one built into the app. */
@@ -46,11 +54,22 @@ object CardStore {
                 key = d.optString("key", d.getString("name").take(1)),
                 cards = (0 until cards.length()).map { j ->
                     val c = cards.getJSONObject(j)
+                    val uses = c.optJSONArray("uses")
+                    val parts = c.optJSONArray("parts")
                     Card(
                         front = c.getString("front"),
                         reading = c.optString("reading"),
                         note = c.optString("note"),
                         speak = c.optString("speak", c.getString("front")),
+                        uses = (0 until (uses?.length() ?: 0)).map { k ->
+                            val u = uses!!.getJSONObject(k)
+                            Use(u.optString("r"), u.optString("when"), u.optString("ex"), u.optString("gloss"))
+                        },
+                        parts = (0 until (parts?.length() ?: 0)).map { k ->
+                            val x = parts!!.getJSONObject(k)
+                            Part(x.optString("c"), x.optString("n"))
+                        },
+                        hint = c.optString("hint"),
                     )
                 },
             )

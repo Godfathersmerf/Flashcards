@@ -42,6 +42,7 @@ import androidx.glance.layout.size
 import androidx.glance.layout.width
 import androidx.glance.state.GlanceStateDefinition
 import androidx.glance.state.PreferencesGlanceStateDefinition
+import androidx.glance.text.FontStyle
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextAlign
@@ -158,7 +159,12 @@ class KanaWidget : GlanceAppWidget() {
                         )
                     }
                 } else {
-                    val cardH = size.height.value - 140
+                    val rich = shown && (card.uses.isNotEmpty() || card.parts.isNotEmpty())
+                    val cardH = size.height.value - 140 - (if (showWeek(size.height.value, rich)) 72 else 0)
+                    if (rich) {
+                        KanjiAnswer(card, cardH, size.width.value - 50)
+                        return@Box
+                    }
                     val big = when {
                         cardH > 220 -> 84
                         cardH > 150 -> 64
@@ -181,7 +187,7 @@ class KanaWidget : GlanceAppWidget() {
             Spacer(GlanceModifier.height(8.dp))
 
             // The week: answers per day for the last 7 days, today lit. Only on a tall widget.
-            if (size.height >= 330.dp) {
+            if (showWeek(size.height.value, shown && card != null && (card.uses.isNotEmpty() || card.parts.isNotEmpty()))) {
                 WeekTracker(p[StatsRevKey] ?: 0)
                 Spacer(GlanceModifier.height(8.dp))
             }
@@ -206,6 +212,70 @@ class KanaWidget : GlanceAppWidget() {
                         pill("Got it", true, GlanceModifier.defaultWeight().height(h), actionRunCallback<GotAction>())
                     }
                 }
+            }
+        }
+    }
+
+    /** The week tracker only on a tall widget, and not while a kanji's full answer needs the room. */
+    private fun showWeek(height: Float, richAnswer: Boolean) = height >= 330 && !richAnswer
+
+    /**
+     * The answer side of a kanji: the kanji, romaji and meaning, a line per reading saying when it's used,
+     * the parts it's built from, and a memory hint. On a small widget the hint goes first, then the
+     * reading lines, then the parts.
+     */
+    @Composable
+    private fun KanjiAnswer(card: Card, height: Float, width: Float) {
+        var room = height - 16 - 22 // padding and the romaji line
+        val big = when { room > 260 -> 64; room > 200 -> 52; room > 150 -> 44; else -> 34 }
+        room -= big * 1.3f
+        val partsH = if (card.parts.isEmpty()) 0f else 40f
+        val usesH = card.uses.size * 22f + 6
+        val hintH = if (card.hint.isEmpty()) 0f else 22f
+        val withParts = partsH > 0 && room >= partsH
+        if (withParts) room -= partsH
+        val withUses = card.uses.isNotEmpty() && room >= usesH
+        if (withUses) room -= usesH
+        val withHint = hintH > 0 && room >= hintH
+        val narrow = width < 260
+
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(card.front, style = TextStyle(fontSize = big.sp, color = Ink, textAlign = TextAlign.Center), maxLines = 1)
+            Text(card.note, style = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
+            if (withUses) {
+                Spacer(GlanceModifier.height(6.dp))
+                card.uses.forEach { u ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(u.reading, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink))
+                        Spacer(GlanceModifier.width(6.dp))
+                        Text(
+                            (if (narrow) "" else u.whenUsed + ": ") + u.example + " " + u.gloss,
+                            style = TextStyle(fontSize = 12.sp, color = Soft), maxLines = 1,
+                        )
+                    }
+                }
+            }
+            if (withParts) {
+                Spacer(GlanceModifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    card.parts.forEachIndexed { i, part ->
+                        if (i > 0) Text(" + ", style = TextStyle(fontSize = 12.sp, color = Soft))
+                        Row(
+                            GlanceModifier.background(Ground).cornerRadius(10.dp).padding(horizontal = 6.dp, vertical = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(part.char, style = TextStyle(fontSize = 17.sp, color = Ink))
+                            if (!narrow || card.parts.size <= 2) {
+                                Spacer(GlanceModifier.width(3.dp))
+                                Text(part.name, style = TextStyle(fontSize = 12.sp, color = Ink), maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
+            if (withHint) {
+                Spacer(GlanceModifier.height(4.dp))
+                Text(card.hint, style = TextStyle(fontSize = 12.sp, fontStyle = FontStyle.Italic, color = Soft, textAlign = TextAlign.Center), maxLines = 2)
             }
         }
     }
