@@ -75,21 +75,23 @@ class WordsTest {
     /** Pictures of the widget to look at after a build. */
     @Test fun drawsTheWidget() {
         val dir = File("build/car").apply { mkdirs() }
-        for ((w, h) in listOf(160 to 160, 250 to 250, 250 to 400, 340 to 400)) for ((deck, shown) in listOf(4 to false, 4 to true, 2 to true)) {
+        // 食べる before and after Show, then the longest sentence, then a kanji.
+        val views = listOf(Triple(4, 3, false), Triple(4, 3, true), Triple(4, 38, true), Triple(2, 90, true))
+        for ((w, h) in listOf(160 to 160, 250 to 250, 250 to 400, 340 to 300, 340 to 400)) for ((deck, card, shown) in views) {
             val state = preferencesOf(
                 intPreferencesKey("deck") to deck, booleanPreferencesKey("shown") to shown,
-                androidx.datastore.preferences.core.stringPreferencesKey("queue4") to "3,6,18",
-                androidx.datastore.preferences.core.stringPreferencesKey("day4") to Stats.today().toString(),
+                androidx.datastore.preferences.core.stringPreferencesKey("queue$deck") to "$card,6,18",
+                androidx.datastore.preferences.core.stringPreferencesKey("day$deck") to Stats.today().toString(),
             )
-            val views = runBlocking { KanaWidget().compose(app, size = DpSize(w.dp, h.dp), state = state) }
+            val remote = runBlocking { KanaWidget().compose(app, size = DpSize(w.dp, h.dp), state = state) }
             val root = FrameLayout(app)
-            root.addView(views.apply(app, root))
+            root.addView(remote.apply(app, root))
             val px = { dp: Int -> dp * 2 }
             root.measure(View.MeasureSpec.makeMeasureSpec(px(w), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(px(h), View.MeasureSpec.EXACTLY))
             root.layout(0, 0, px(w), px(h))
             val bmp = Bitmap.createBitmap(px(w), px(h), Bitmap.Config.ARGB_8888)
             root.draw(Canvas(bmp))
-            File(dir, "widget-${w}x$h-deck$deck-$shown.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            File(dir, "widget-${w}x$h-deck$deck-$card-$shown.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
 }

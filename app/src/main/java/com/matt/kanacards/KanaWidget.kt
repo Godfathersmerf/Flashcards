@@ -123,9 +123,9 @@ class KanaWidget : GlanceAppWidget() {
         val rowW = size.width.value - (if (small) 20 else 28)
         val gap = if (rowW < 230) 4 else 6
         val tab = minOf(if (small) 34f else 40f, rowW / decks.size - gap)
-        val countBeside = rowW - decks.size * (tab + gap) >= 52
-        val countUnder = !countBeside && !small
         val countText = (if (q.isNotEmpty() && !small) "${q.size} left · " else "") + "$learned/${deck.cards.size}"
+        val countBeside = rowW - decks.size * (tab + gap) >= countText.length * 7.5f * fontScale
+        val countUnder = !countBeside && !small
 
         Column(
             GlanceModifier.fillMaxSize().background(Ground).cornerRadius(24.dp).padding(if (small) 10.dp else 14.dp),
@@ -168,15 +168,21 @@ class KanaWidget : GlanceAppWidget() {
                 } else {
                     val rich = shown && card.rich
                     val cardH = size.height.value - 140 - (if (countUnder) 18 else 0) - (if (showWeek(size.height.value, rich)) 72 else 0)
+                    // Too low for the card and its answer together: the answer takes the card's place.
+                    if (shown && cardH < 60 && card.note.isNotEmpty()) {
+                        Text(card.note, style = TextStyle(fontSize = 14.sp, color = Ink, textAlign = TextAlign.Center), maxLines = 2)
+                        return@Box
+                    }
                     if (rich) {
-                        KanjiAnswer(card, cardH, size.width.value - 50, fontScale)
+                        KanjiAnswer(card, cardH, size.width.value - 50, fontScale, isWord = deck.name == CardStore.WORDS)
                         return@Box
                     }
                     val big = fit(card.front, when {
                         cardH > 220 -> 84
                         cardH > 150 -> 64
-                        cardH > 90 -> 48
-                        else -> 34
+                        cardH > 100 -> 48
+                        cardH > 60 -> 36
+                        else -> 24
                     }, size.width.value - 50, fontScale)
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(card.front, style = TextStyle(fontSize = big.sp, color = Ink, textAlign = TextAlign.Center), maxLines = 1)
@@ -233,23 +239,22 @@ class KanaWidget : GlanceAppWidget() {
     /**
      * The answer side of a kanji or a word: the kanji, romaji and meaning, a line per reading saying when it's used,
      * the parts it's built from, and a memory hint. On a small widget the hint goes first, then the
-     * reading lines, then the parts.
+     * reading lines, then the parts. A word keeps its sentence longest, then its forms, then its kanji.
      */
     @Composable
-    private fun KanjiAnswer(card: Card, height: Float, width: Float, fontScale: Float) {
+    private fun KanjiAnswer(card: Card, height: Float, width: Float, fontScale: Float, isWord: Boolean) {
         var room = height - 16 - 22 // padding and the romaji line
-        val big = fit(card.front, when { room > 260 -> 64; room > 200 -> 52; room > 150 -> 44; else -> 34 }, width, fontScale)
+        val big = fit(card.front, if (isWord) when { room > 200 -> 40; room > 120 -> 32; else -> 24 } else when { room > 260 -> 64; room > 200 -> 52; room > 150 -> 44; else -> 34 }, width, fontScale)
         room -= big * 1.3f
         val partsH = if (card.parts.isEmpty()) 0f else 40f
         val usesH = if (card.uses.isEmpty()) 0f else card.uses.size * 22f + 6
         // Japanese letters are about twice as wide as English ones; a long hint takes two lines.
-        val hintW = card.hint.sumOf { if (it > '\u2E80') 12.0 else 6.2 } * fontScale
+        val hintW = card.hint.sumOf { if (it > '\u2E80') 12.0 else 5.7 } * fontScale
         val hintH = if (card.hint.isEmpty()) 0f else if (hintW > width) 38f else 22f
-        val withParts = partsH > 0 && room >= partsH
-        if (withParts) room -= partsH
-        val withUses = card.uses.isNotEmpty() && room >= usesH
-        if (withUses) room -= usesH
-        val withHint = hintH > 0 && room >= hintH
+        fun take(h: Float) = (h > 0 && room >= h).also { if (it) room -= h }
+        val withParts: Boolean; val withUses: Boolean; val withHint: Boolean
+        if (isWord) { withHint = take(hintH); withUses = take(usesH); withParts = take(partsH) }
+        else { withParts = take(partsH); withUses = take(usesH); withHint = take(hintH) }
         val narrow = width < 260
 
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -288,7 +293,7 @@ class KanaWidget : GlanceAppWidget() {
             }
             if (withHint) {
                 Spacer(GlanceModifier.height(4.dp))
-                Text(card.hint, style = TextStyle(fontSize = 12.sp, fontStyle = FontStyle.Italic, color = Soft, textAlign = TextAlign.Center), maxLines = 2)
+                Text(card.hint, style = TextStyle(fontSize = 12.sp, fontStyle = if (isWord) FontStyle.Normal else FontStyle.Italic, color = if (isWord) Ink else Soft, textAlign = TextAlign.Center), maxLines = 2)
             }
         }
     }
