@@ -58,6 +58,15 @@ jobs:
         run: |
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest KanaCards.apk version.json --title "Kana Cards (build ${{ github.run_number }})" --notes "Open this page on your phone and tap KanaCards.apk to install or update."
+      # Other branches publish to "kana-preview", which no phone looks at.
+      - name: Publish a preview
+        if: github.ref != 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd app/build && zip -qr "$GITHUB_WORKSPACE/car-pictures.zip" car)
+          gh release delete kana-preview --yes --cleanup-tag || true
+          gh release create kana-preview KanaCards.apk car-pictures.zip --target "$GITHUB_SHA" --prerelease --latest=false --title "Kana Cards preview (build ${{ github.run_number }})" --notes "A test build. Phones don't update to this."
       - uses: actions/upload-artifact@v4
         with:
           name: KanaCards

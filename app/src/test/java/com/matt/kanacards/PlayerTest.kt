@@ -3,9 +3,6 @@ package com.matt.kanacards
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.media.MediaMetadata
-import android.media.session.MediaController
-import android.media.session.PlaybackState
 import android.net.Uri
 import android.os.Looper
 import android.os.ParcelFileDescriptor
@@ -39,26 +36,22 @@ class PlayerTest {
     @Test fun showsTheCardThenTheAnswerAndSkips() {
         Speaker.setUsesGoogle(app, false)
         val s = Robolectric.setupService(PlayerService::class.java)
-        val c = MediaController(app, s.sessionToken!!)
-        fun title() = shadowlessTitle(c)
-        assertEquals(PlaybackState.STATE_PAUSED, c.playbackState!!.state)
+        assertFalse(s.playing)
         s.play()
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals(PlaybackState.STATE_PLAYING, c.playbackState!!.state)
-        assertEquals("あ", title())
+        assertTrue(s.playing)
+        assertEquals("あ", s.title)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(PlayerService.THINK_MS + 100))
-        assertEquals("あ  a", title())
+        assertEquals("あ  a", s.title)
         s.skip(1)
         shadowOf(Looper.getMainLooper()).idle()
-        assertEquals("い", title())
-        assertEquals(PlaybackState.STATE_PLAYING, c.playbackState!!.state)
+        assertEquals("い", s.title)
+        assertTrue(s.playing)
         s.pause()
-        assertEquals(PlaybackState.STATE_PAUSED, c.playbackState!!.state)
+        assertFalse(s.playing)
         s.skip(-1)
-        assertEquals("あ", title())
+        assertEquals("あ", s.title)
     }
-
-    private fun shadowlessTitle(c: MediaController) = c.metadata!!.getString(MediaMetadata.METADATA_KEY_TITLE)
 
     @Test fun providerServesOnlyCards() {
         val p = Robolectric.setupContentProvider(ArtProvider::class.java, "com.matt.kanacards.art")

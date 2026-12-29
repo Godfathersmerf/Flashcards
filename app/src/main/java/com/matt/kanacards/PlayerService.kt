@@ -48,6 +48,9 @@ class PlayerService : MediaBrowserService() {
     private var list: List<CardRef> = emptyList()
     private var pos = 0
     private var shown = false
+    /** The title now on the player. */
+    internal var title = ""
+        private set
 
     // Headphones or the car disconnected: stop talking instead of switching to the phone's speaker.
     private val noisy = object : BroadcastReceiver() {
@@ -141,7 +144,7 @@ class PlayerService : MediaBrowserService() {
 
     // ---- Playing ----
 
-    private val playing get() = job?.isActive == true
+    internal val playing get() = job?.isActive == true
 
     internal fun play() {
         if (playing) return
@@ -227,7 +230,7 @@ class PlayerService : MediaBrowserService() {
         val ref = list[pos]
         val c = card()
         val deck = CardStore.decks(this)[ref.deck].name
-        val title = if (shown) "${c.front}  ${c.reading}" else c.front
+        title = if (shown) "${c.front}  ${c.reading}" else c.front
         val line = when {
             !shown && c.meaning.isEmpty() -> "How do you say it?"
             !shown -> "What does it mean?"
