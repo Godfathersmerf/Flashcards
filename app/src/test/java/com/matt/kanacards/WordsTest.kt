@@ -30,9 +30,11 @@ class WordsTest {
 
     @After fun showAgain() = CardStore.setShowsWords(app, true)
 
+    private fun words() = CardStore.decks(app).single { it.name == CardStore.WORDS }
+
     @Test fun wordsAreCompleteAndLast() {
-        val words = CardStore.decks(app).last()
-        assertEquals(CardStore.WORDS, words.name)
+        assertEquals(listOf(CardStore.WORDS, "Sentences"), CardStore.decks(app).map { it.name }.takeLast(2))
+        val words = words()
         assertEquals(50, words.cards.size)
         assertEquals(50, words.cards.map { it.front }.toSet().size)
         for (c in words.cards) {
@@ -41,7 +43,7 @@ class WordsTest {
     }
 
     @Test fun formsAreRight() {
-        val words = CardStore.decks(app).last().cards.associateBy { it.front }
+        val words = words().cards.associateBy { it.front }
         fun forms(w: String) = words.getValue(w).uses.map { it.example.ifEmpty { it.reading } }
         assertEquals(listOf("食べます", "食べない", "食べた", "食べたい"), forms("食べる"))
         assertEquals(listOf("飲みます", "飲まない", "飲んだ", "飲みたい"), forms("飲む"))
@@ -55,19 +57,19 @@ class WordsTest {
 
     @Test fun wordsHaveTheirOwnLimitAndLeaveTheOthersAlone() {
         val decks = CardStore.decks(app)
-        val before = decks.dropLast(1).mapIndexed { i, d -> Srs.todaysQueue(app, d, i) }
+        val before = decks.dropLast(2).mapIndexed { i, d -> Srs.todaysQueue(app, d, i) }
         assertTrue(before.all { it.size == 10 })
-        val words = decks.last()
-        assertEquals(5, Srs.todaysQueue(app, words, decks.size - 1).size)
+        val words = words()
+        assertEquals(5, Srs.todaysQueue(app, words, 4).size)
         Srs.answer(app, words, words.cards[0], true)
         assertEquals(4, Srs.newLeft(app, words))
-        assertEquals(before, decks.dropLast(1).mapIndexed { i, d -> Srs.todaysQueue(app, d, i) })
+        assertEquals(before, decks.dropLast(2).mapIndexed { i, d -> Srs.todaysQueue(app, d, i) })
     }
 
     @Test fun hidingWordsKeepsEverythingElseInPlace() {
         val all = CardStore.decks(app)
         CardStore.setShowsWords(app, false)
-        assertEquals(all.dropLast(1), CardStore.decks(app))
+        assertEquals(all.dropLast(2), CardStore.decks(app))
         CardStore.setShowsWords(app, true)
         assertEquals(all, CardStore.decks(app))
     }

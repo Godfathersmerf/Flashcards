@@ -116,6 +116,8 @@ class KanaWidget : GlanceAppWidget() {
         val q = queueOf(context, p, d, deck)
         val card = q.firstOrNull()?.let { deck.cards[it] }
         val shown = (p[ShownKey] ?: false) && card != null
+        val sentence = if (card != null && deck.bank != null) Sentences.now(context, deck, card) else null
+        val intro = if (card != null && deck.bank != null) Sentences.intro(context, deck, card) else null
         val learned = Srs.learned(context, deck)
         val small = size.width < 200.dp || size.height < 200.dp
         val fontScale = context.resources.configuration.fontScale
@@ -123,8 +125,9 @@ class KanaWidget : GlanceAppWidget() {
         val rowW = size.width.value - (if (small) 20 else 28)
         val gap = if (rowW < 230) 4 else 6
         val tab = minOf(if (small) 34f else 40f, rowW / decks.size - gap)
+        val oneTab = tab < 30
         val countText = (if (q.isNotEmpty() && !small) "${q.size} left · " else "") + "$learned/${deck.cards.size}"
-        val countBeside = rowW - decks.size * (tab + gap) >= countText.length * 7.5f * fontScale
+        val countBeside = rowW - (if (oneTab) 64f else decks.size * (tab + gap)) >= countText.length * 7.5f * fontScale
         val countUnder = !countBeside && !small
 
         Column(
@@ -132,15 +135,24 @@ class KanaWidget : GlanceAppWidget() {
         ) {
             // Deck buttons and the count of known cards.
             Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                decks.forEachIndexed { i, dk ->
-                    val on = i == d
+                if (oneTab) {
+                    // Too narrow for a button per deck: one button that steps through them.
                     Box(
-                        GlanceModifier.width(tab.dp).height(if (small) 34.dp else 40.dp).cornerRadius(12.dp)
-                            .background(if (on) Accent else BoxFill)
-                            .clickable(actionRunCallback<DeckAction>(actionParametersOf(DeckParam to i))),
+                        GlanceModifier.width(64.dp).height(34.dp).cornerRadius(12.dp).background(Accent)
+                            .clickable(actionRunCallback<DeckAction>(actionParametersOf(DeckParam to (d + 1) % decks.size))),
                         contentAlignment = Alignment.Center,
-                    ) { Text(dk.key, maxLines = 1, style = TextStyle(fontSize = (if (tab < 32) 13 else 16).sp, fontWeight = FontWeight.Bold, color = if (on) OnAccent else Ink)) }
-                    Spacer(GlanceModifier.width(gap.dp))
+                    ) { Text("${deck.key} ›", maxLines = 1, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = OnAccent)) }
+                } else decks.forEachIndexed { i, dk ->
+                    val on = i == d
+                    // One child per deck: Glance drops everything after a row's tenth child.
+                    Box(GlanceModifier.width((tab + gap).dp)) {
+                        Box(
+                            GlanceModifier.width(tab.dp).height(if (small) 34.dp else 40.dp).cornerRadius(12.dp)
+                                .background(if (on) Accent else BoxFill)
+                                .clickable(actionRunCallback<DeckAction>(actionParametersOf(DeckParam to i))),
+                            contentAlignment = Alignment.Center,
+                        ) { Text(dk.key, maxLines = 1, style = TextStyle(fontSize = (if (tab < 32) 13 else 16).sp, fontWeight = FontWeight.Bold, color = if (on) OnAccent else Ink)) }
+                    }
                 }
                 Spacer(GlanceModifier.defaultWeight())
                 if (countBeside) Text(countText, style = TextStyle(fontSize = 14.sp, color = Soft), maxLines = 1)
@@ -151,10 +163,12 @@ class KanaWidget : GlanceAppWidget() {
             // The card.
             Box(
                 GlanceModifier.fillMaxWidth().defaultWeight().cornerRadius(16.dp).background(BoxFill).padding(8.dp)
-                    .clickable(if (card == null) actionRunCallback<RestartAction>() else actionRunCallback<FlipAction>()),
+                    .clickable(if (card == null) actionRunCallback<RestartAction>() else if (intro != null) actionRunCallback<IntroAction>() else actionRunCallback<FlipAction>()),
                 contentAlignment = Alignment.Center,
             ) {
-                if (card == null) {
+                if (card == null && deck.bank != null) {
+                    SentencesDone(deck, deck.bank, size.height.value - 140 - (if (countUnder) 18 else 0) - (if (showWeek(size.height.value, false)) 72 else 0), size.width.value - 50)
+                } else if (card == null) {
                     val more = learned < deck.cards.size
                     val next = Srs.nextDue(context, deck)
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -166,8 +180,10 @@ class KanaWidget : GlanceAppWidget() {
                         )
                     }
                 } else {
-                    val rich = shown && card.rich
+                    val rich = shown && (card.rich || sentence != null)
                     val cardH = size.height.value - 140 - (if (countUnder) 18 else 0) - (if (showWeek(size.height.value, rich)) 72 else 0)
+                    if (intro != null) { IntroCard(intro, cardH, size.width.value - 50, fontScale); return@Box }
+                    if (sentence != null) { SentenceCard(sentence, shown, cardH, size.width.value - 50, fontScale); return@Box }
                     // Too low for the card and its answer together: the answer takes the card's place.
                     if (shown && cardH < 60 && card.note.isNotEmpty()) {
                         Text(card.note, style = TextStyle(fontSize = 14.sp, color = Ink, textAlign = TextAlign.Center), maxLines = 2)
@@ -200,22 +216,26 @@ class KanaWidget : GlanceAppWidget() {
             Spacer(GlanceModifier.height(8.dp))
 
             // The week: answers per day for the last 7 days, today lit. Only on a tall widget.
-            if (showWeek(size.height.value, shown && card != null && card.rich)) {
+            if (showWeek(size.height.value, shown && card != null && (card.rich || sentence != null))) {
                 WeekTracker(p[StatsRevKey] ?: 0)
                 Spacer(GlanceModifier.height(8.dp))
             }
 
             // Buttons: speak, then Show or Again / Got it.
-            if (card != null) {
+            if (card != null && intro != null) {
+                pill("Start", true, GlanceModifier.fillMaxWidth().height(if (small) 38.dp else 44.dp), actionRunCallback<IntroAction>())
+            } else if (card != null) {
                 val h = if (small) 38.dp else 44.dp
+                // A sentence is quiet until it's shown, because hearing it gives the answer away.
+                val quiet = sentence != null && !shown
                 Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         GlanceModifier.size(h).cornerRadius(22.dp).background(BoxFill)
-                            .clickable(actionRunCallback<SpeakAction>(
-                                actionParametersOf(SpeakParam to card.speak, SpeakDeckParam to deck.name, SpeakFrontParam to card.front),
+                            .clickable(if (quiet) actionRunCallback<QuietAction>() else actionRunCallback<SpeakAction>(
+                                actionParametersOf(SpeakParam to (sentence?.text ?: card.speak), SpeakDeckParam to deck.name, SpeakFrontParam to card.front),
                             )),
                         contentAlignment = Alignment.Center,
-                    ) { Text("🔊", style = TextStyle(fontSize = 18.sp)) }
+                    ) { Text(if (quiet) "🔇" else "🔊", style = TextStyle(fontSize = 18.sp)) }
                     Spacer(GlanceModifier.width(8.dp))
                     if (!shown) {
                         pill("Show", true, GlanceModifier.defaultWeight().height(h), actionRunCallback<FlipAction>())
@@ -295,6 +315,87 @@ class KanaWidget : GlanceAppWidget() {
                 Spacer(GlanceModifier.height(4.dp))
                 Text(card.hint, style = TextStyle(fontSize = 12.sp, fontStyle = if (isWord) FontStyle.Normal else FontStyle.Italic, color = if (isWord) Ink else Soft, textAlign = TextAlign.Center), maxLines = 2)
             }
+        }
+    }
+
+    /** A sentence with a gap, the verb and the meaning to say. The answer side fills the gap. */
+    @Composable
+    private fun SentenceCard(s: Sentence, shown: Boolean, height: Float, width: Float, fontScale: Float) {
+        var room = height
+        val middle = if (shown) s.answer else "＿＿＿"
+        val most = when { room > 150 -> 32; room > 100 -> 26; room > 60 -> 20; else -> 14 }
+        val whole = fit(s.pre + middle + s.post, most, width, fontScale)
+        // A long ending ("、会社に行く。") goes on a second line when one line would be small.
+        val split = s.post.length > 4 && whole < 20 && room > 90
+        val big = if (split) fit(s.pre + middle, most, width, fontScale) else whole
+        room -= big * 1.4f * fontScale * (if (split) 2 else 1)
+        fun take(sp: Int, always: Boolean = false) = (always || room >= sp * 1.45f * fontScale).also { if (it) room -= sp * 1.45f * fontScale }
+        val low = height < 60
+        val mainSize = if (low) 12 else if (shown) 15 else fit(s.cue, 18, width * 1.7f, fontScale).coerceAtLeast(13)
+        val withMain = take(mainSize, always = true)
+        val withKana = take(13)
+        val withWhy = shown && take(13)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Row {
+                Text(s.pre, style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
+                Text(middle, style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Accent), maxLines = 1)
+                if (!split) Text(s.post, style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
+            }
+            if (split) Text(s.post, style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
+            if (shown && withKana) Text(s.kana, style = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
+            if (withMain) Text(if (shown) s.english else s.cue, style = TextStyle(fontSize = mainSize.sp, fontWeight = FontWeight.Bold, color = Ink, textAlign = TextAlign.Center), maxLines = if (low) 1 else 2)
+            if (!shown && withKana) Text(s.help, style = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
+            if (withWhy) Text(s.why, style = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
+        }
+    }
+
+    /** What a form is and how it's made, before its first card. */
+    @Composable
+    private fun IntroCard(intro: Intro, height: Float, width: Float, fontScale: Float) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(intro.title, style = TextStyle(fontSize = (if (height < 60) 12 else 16).sp, fontWeight = FontWeight.Bold, color = Accent, textAlign = TextAlign.Center), maxLines = 1)
+            Text(intro.example, style = TextStyle(fontSize = fit(intro.example, if (height < 60) 14 else if (height < 110) 20 else 26, width, fontScale).sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
+            if (height >= 100 * fontScale) {
+                Spacer(GlanceModifier.height(4.dp))
+                intro.lines.forEach { Text(it, style = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 2) }
+            }
+        }
+    }
+
+    /** No sentences now: how to open the tab, or the day's end with this week's results by form. */
+    @Composable
+    private fun SentencesDone(deck: Deck, bank: Bank, height: Float, width: Float) {
+        val context = LocalContext.current
+        val title = TextStyle(fontSize = (if (height < 60 || width < 160) 15 else 20).sp, fontWeight = FontWeight.Bold, color = Accent, textAlign = TextAlign.Center)
+        val soft = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            if (Sentences.locked(context, bank)) {
+                Text("Study ${Sentences.VERBS_NEEDED} verbs in 語 first", style = title, maxLines = 2)
+                Text("${Sentences.verbsMet(context, bank)} of ${Sentences.VERBS_NEEDED} so far. Tap to open 語", style = soft, maxLines = 2)
+                return@Column
+            }
+            Text("Done for today ✓", style = title, maxLines = 1)
+            if (Srs.moreSentences(context, deck)) Text("Tap for ${deck.newPerDay} more", style = soft, maxLines = 1)
+            val results = Stats.formResults(context, deck)
+            val rows = ((height - 90) / 20).toInt().coerceIn(0, 5)
+            if (rows < 2 || width < 200) return@Column
+            Spacer(GlanceModifier.height(6.dp))
+            // The weakest forms are the ones worth seeing, so they stay when there isn't room for all.
+            Column { results.forms.takeLast(rows).forEach { (form, percent) -> FormBar(form, percent, width) } }
+            results.weakest?.let { Text("Work on: $it", style = TextStyle(fontSize = 13.sp, color = Ink), maxLines = 1) }
+        }
+    }
+
+    @Composable
+    private fun FormBar(form: String, percent: Int, width: Float) {
+        val color = if (percent < 70) Accent else Soft
+        val full = width - 190
+        Row(GlanceModifier.height(20.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(form, style = TextStyle(fontSize = 12.sp, color = color), maxLines = 1, modifier = GlanceModifier.width(140.dp))
+            if (full > 20) Box(GlanceModifier.width(full.dp)) {
+                Box(GlanceModifier.width(maxOf(4f, full * percent / 100).dp).height(10.dp).cornerRadius(5.dp).background(color)) {}
+            }
+            Text(" $percent%", style = TextStyle(fontSize = 12.sp, color = color), maxLines = 1)
         }
     }
 
@@ -404,10 +505,35 @@ class RestartAction : ActionCallback {
         change(context, glanceId) { p, decks ->
             // "Learn more": another batch of new cards today.
             val d = p.deckIndex(decks)
+            val bank = decks[d].bank
+            if (bank != null && Sentences.locked(context, bank)) {
+                p[DeckKey] = decks.indexOfFirst { it.name == CardStore.WORDS }; p[ShownKey] = false
+                p[CardSinceKey] = System.currentTimeMillis()
+                return@change
+            }
+            if (bank != null && !Srs.moreSentences(context, decks[d])) return@change
             Srs.learnMore(context, decks[d])
             p.setQueue(d, Srs.todaysQueue(context, decks[d], d)); p[ShownKey] = false
             p[CardSinceKey] = System.currentTimeMillis()
         }
+}
+
+/** The explanation of a new form has been read: on to its first card. */
+class IntroAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
+        change(context, glanceId) { p, decks ->
+            val d = p.deckIndex(decks)
+            if (decks[d].bank != null) queueOf(context, p, d, decks[d]).firstOrNull()?.let { Sentences.introRead(context, decks[d], decks[d].cards[it]) }
+            p[ShownKey] = false; p[CardSinceKey] = System.currentTimeMillis()
+        }
+}
+
+class QuietAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            android.widget.Toast.makeText(context, "Tap Show first, then you can hear it", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
 }
 
 class SpeakAction : ActionCallback {

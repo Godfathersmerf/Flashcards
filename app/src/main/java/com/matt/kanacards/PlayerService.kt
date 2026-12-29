@@ -107,7 +107,7 @@ class PlayerService : MediaBrowserService() {
     internal fun children(parentId: String): MutableList<MediaItem> = when (parentId) {
         ROOT -> mutableListOf(item(FOLDER, "Flash cards", null, MediaItem.FLAG_BROWSABLE))
         FOLDER -> {
-            val decks = CardStore.decks(this)
+            val decks = decks()
             val today = decks.mapIndexed { i, d -> Srs.todaysQueue(this, d, i).size }
             val items = mutableListOf(item(TODAY, "Today's cards", "${today.sum()} cards, all decks", MediaItem.FLAG_PLAYABLE))
             decks.forEachIndexed { i, d -> items += item(DECK + i, d.name, "${today[i]} for today", MediaItem.FLAG_PLAYABLE) }
@@ -121,9 +121,12 @@ class PlayerService : MediaBrowserService() {
 
     // ---- Which cards, in which order ----
 
+    /** Sentences are left out: hearing one would give its answer away. They come last, so the other decks keep their numbers. */
+    private fun decks() = CardStore.decks(this).filter { it.bank == null }
+
     /** Today's cards first, then the ones already learned, mixed. */
     private fun load(id: String) {
-        val decks = CardStore.decks(this)
+        val decks = decks()
         val only = id.removePrefix(DECK).toIntOrNull()?.takeIf { it in decks.indices }
         val which = if (only != null) listOf(only) else decks.indices.toList()
         val today = which.flatMap { d -> Srs.todaysQueue(this, decks[d], d).map { CardRef(d, it) } }
@@ -213,7 +216,7 @@ class PlayerService : MediaBrowserService() {
         override fun onPlayFromMediaId(mediaId: String, extras: Bundle?) = start(mediaId)
         /** "Play kanji on Kana Cards". Anything it doesn't know plays today's cards. */
         override fun onPlayFromSearch(query: String?, extras: Bundle?) {
-            val i = CardStore.decks(this@PlayerService).indexOfFirst { query.orEmpty().contains(it.name.substringBefore(' '), ignoreCase = true) }
+            val i = decks().indexOfFirst { query.orEmpty().contains(it.name.substringBefore(' '), ignoreCase = true) }
             start(if (i >= 0) DECK + i else TODAY)
         }
         private fun start(id: String) {

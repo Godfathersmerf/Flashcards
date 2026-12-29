@@ -18,7 +18,8 @@ data class Card(
     /** Has more to show on the answer side than a reading and a note. */
     val rich get() = uses.isNotEmpty() || parts.isNotEmpty() || hint.isNotEmpty()
 }
-data class Deck(val name: String, val key: String, val cards: List<Card>, val newPerDay: Int = Srs.NEW_PER_DAY)
+/** In the Sentences deck, [bank] is set and each card is a rule: its front is the rule's name. */
+data class Deck(val name: String, val key: String, val cards: List<Card>, val newPerDay: Int = Srs.NEW_PER_DAY, val bank: Bank? = null)
 
 /** The decks come from cards.json: a downloaded copy if there is one, otherwise the one built into the app. */
 object CardStore {
@@ -36,11 +37,11 @@ object CardStore {
     }
 
     /**
-     * The decks in use. Words is last in cards.json and must stay last: saved places use a deck's
-     * number, so hiding a deck in the middle would move the ones after it.
+     * The decks in use. Words, then Sentences, come last and must stay last: saved places use a deck's
+     * number, so hiding a deck in the middle would move the ones after it. Sentences uses the words, so they hide together.
      */
     fun decks(context: Context): List<Deck> =
-        if (showsWords(context)) all(context) else all(context).filter { it.name != WORDS }
+        if (showsWords(context)) all(context) else all(context).filter { it.name != WORDS && it.bank == null }
 
     const val WORDS = "Words"
     private fun prefs(context: Context) = context.getSharedPreferences("cards", Context.MODE_PRIVATE)
@@ -62,8 +63,9 @@ object CardStore {
     private fun version(text: String) = runCatching { JSONObject(text).optInt("version", 0) }.getOrDefault(0)
 
     fun parse(text: String): List<Deck> {
-        val decks = JSONObject(text).getJSONArray("decks")
-        return (0 until decks.length()).map { i ->
+        val root = JSONObject(text)
+        val decks = root.getJSONArray("decks")
+        val cardDecks = (0 until decks.length()).map { i ->
             val d = decks.getJSONObject(i)
             val cards = d.getJSONArray("cards")
             Deck(
@@ -92,6 +94,9 @@ object CardStore {
                 },
             )
         }.filter { it.cards.isNotEmpty() }
+        val s = root.optJSONObject("sentences") ?: return cardDecks
+        val bank = Bank(s)
+        return cardDecks + Deck(s.getString("name"), s.getString("key"), bank.rules.map { Card(it.name, "", "", "") }, s.optInt("newPerDay", 5), bank)
     }
 
     /** Downloads the card list. Returns how many cards it has, or throws if it can't. Call off the main thread. */

@@ -30,7 +30,7 @@ class PlayerTest {
         assertTrue(s.children(PlayerService.ROOT).all { it.isBrowsable })
         val items = s.children(PlayerService.FOLDER)
         assertTrue(items.all { it.isPlayable })
-        assertEquals(listOf("Today's cards") + CardStore.decks(app).map { it.name }, items.map { it.description.title.toString() })
+        assertEquals(listOf("Today's cards") + CardStore.decks(app).filter { it.bank == null }.map { it.name }, items.map { it.description.title.toString() })
     }
 
     @Test fun showsTheCardThenTheAnswerAndSkips() {
@@ -70,7 +70,7 @@ class PlayerTest {
             File(dir, "$d-$i-$shown.png").outputStream().use { CarArt.draw(decks[d].cards[i], shown).compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
         // The longest meanings, to see that they still fit.
-        val long = decks.flatMap { it.cards }.maxBy { it.meaning.length }
+        val long = decks.filter { it.bank == null }.flatMap { it.cards }.maxBy { it.meaning.length }
         File(dir, "long.png").outputStream().use { CarArt.draw(long, true).compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 }
