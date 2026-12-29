@@ -38,7 +38,7 @@ object CarArt {
             line(canvas, card.reading, 635f, 210f, "#E4F2A0")
         } else {
             line(canvas, card.front, 250f, 360f, "#FFFFFF")
-            line(canvas, card.reading, 520f, 100f, "#CBCFBB")
+            if (card.reading != card.front) line(canvas, card.reading, 520f, 100f, "#CBCFBB")
             line(canvas, card.meaning, 670f, 120f, "#E4F2A0")
         }
         return bmp
@@ -65,7 +65,7 @@ class ArtProvider : ContentProvider() {
         val context = context ?: throw FileNotFoundException()
         val n = uri.pathSegments.map { it.toIntOrNull() ?: throw FileNotFoundException() }
         if (mode != "r" || n.size != 3) throw FileNotFoundException()
-        val card = CardStore.decks(context).getOrNull(n[0])?.cards?.getOrNull(n[1]) ?: throw FileNotFoundException()
+        val card = CardStore.all(context).getOrNull(n[0])?.cards?.getOrNull(n[1]) ?: throw FileNotFoundException()
         val shown = n[2] == 1
         // Named by what's on the card, so a changed card gets a new picture.
         val dir = File(context.cacheDir, "art").apply { mkdirs() }

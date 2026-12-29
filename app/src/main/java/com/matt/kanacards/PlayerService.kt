@@ -140,7 +140,7 @@ class PlayerService : MediaBrowserService() {
         if (pos + by >= list.size) load(listId) else pos = maxOf(0, pos + by)
     }
 
-    private fun card(): Card = list[pos].let { CardStore.decks(this)[it.deck].cards[it.card] }
+    private fun card(): Card = list[pos].let { CardStore.all(this)[it.deck].cards[it.card] }
 
     // ---- Playing ----
 
@@ -229,8 +229,8 @@ class PlayerService : MediaBrowserService() {
     private fun publish(isPlaying: Boolean = playing) {
         val ref = list[pos]
         val c = card()
-        val deck = CardStore.decks(this)[ref.deck].name
-        title = if (shown) "${c.front}  ${c.reading}" else c.front
+        val deck = CardStore.all(this)[ref.deck].name
+        title = if (shown && c.reading != c.front) "${c.front}  ${c.reading}" else c.front
         val line = when {
             !shown && c.meaning.isEmpty() -> "How do you say it?"
             !shown -> "What does it mean?"
@@ -264,7 +264,7 @@ class PlayerService : MediaBrowserService() {
     private fun foreground() {
         val c = card()
         ServiceCompat.startForeground(
-            this, NOTE_ID, notification(c.front, CardStore.decks(this)[list[pos].deck].name, true),
+            this, NOTE_ID, notification(c.front, CardStore.all(this)[list[pos].deck].name, true),
             if (android.os.Build.VERSION.SDK_INT >= 29) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0,
         )
     }

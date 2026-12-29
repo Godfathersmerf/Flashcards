@@ -19,6 +19,7 @@ import androidx.glance.action.ActionParameters
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.action.ActionCallback
@@ -101,14 +102,14 @@ class KanaWidget : GlanceAppWidget() {
     override val stateDefinition: GlanceStateDefinition<*> = PreferencesGlanceStateDefinition
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val decks = CardStore.decks(context)
-        provideContent { Content(decks) }
+        provideContent { Content() }
     }
 
     @Composable
-    private fun Content(decks: List<Deck>) {
+    private fun Content() {
         val p = currentState<Preferences>()
         val context = LocalContext.current
+        val decks = CardStore.decks(context)
         val size = LocalSize.current
         val d = (p[DeckKey] ?: 0).coerceIn(0, decks.size - 1)
         val deck = decks[d]
@@ -117,6 +118,14 @@ class KanaWidget : GlanceAppWidget() {
         val shown = (p[ShownKey] ?: false) && card != null
         val learned = Srs.learned(context, deck)
         val small = size.width < 200.dp || size.height < 200.dp
+        val fontScale = context.resources.configuration.fontScale
+        // The deck buttons shrink to fit. If that leaves no room for the count beside them, it goes under them.
+        val rowW = size.width.value - (if (small) 20 else 28)
+        val gap = if (rowW < 230) 4 else 6
+        val tab = minOf(if (small) 34f else 40f, rowW / decks.size - gap)
+        val countBeside = rowW - decks.size * (tab + gap) >= 52
+        val countUnder = !countBeside && !small
+        val countText = (if (q.isNotEmpty() && !small) "${q.size} left · " else "") + "$learned/${deck.cards.size}"
 
         Column(
             GlanceModifier.fillMaxSize().background(Ground).cornerRadius(24.dp).padding(if (small) 10.dp else 14.dp),
@@ -126,19 +135,17 @@ class KanaWidget : GlanceAppWidget() {
                 decks.forEachIndexed { i, dk ->
                     val on = i == d
                     Box(
-                        GlanceModifier.size(if (small) 34.dp else 40.dp).cornerRadius(12.dp)
+                        GlanceModifier.width(tab.dp).height(if (small) 34.dp else 40.dp).cornerRadius(12.dp)
                             .background(if (on) Accent else BoxFill)
                             .clickable(actionRunCallback<DeckAction>(actionParametersOf(DeckParam to i))),
                         contentAlignment = Alignment.Center,
-                    ) { Text(dk.key, style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (on) OnAccent else Ink)) }
-                    Spacer(GlanceModifier.width(6.dp))
+                    ) { Text(dk.key, maxLines = 1, style = TextStyle(fontSize = (if (tab < 32) 13 else 16).sp, fontWeight = FontWeight.Bold, color = if (on) OnAccent else Ink)) }
+                    Spacer(GlanceModifier.width(gap.dp))
                 }
                 Spacer(GlanceModifier.defaultWeight())
-                Text(
-                    (if (q.isNotEmpty() && !small) "${q.size} left · " else "") + "$learned/${deck.cards.size}",
-                    style = TextStyle(fontSize = 14.sp, color = Soft), maxLines = 1,
-                )
+                if (countBeside) Text(countText, style = TextStyle(fontSize = 14.sp, color = Soft), maxLines = 1)
             }
+            if (countUnder) Text(countText, style = TextStyle(fontSize = 13.sp, color = Soft), maxLines = 1)
             Spacer(GlanceModifier.height(8.dp))
 
             // The card.
@@ -152,25 +159,25 @@ class KanaWidget : GlanceAppWidget() {
                     val next = Srs.nextDue(context, deck)
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(if (more) "Done for today ✓" else "All learned ✓", style = TextStyle(fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Accent))
-                        if (more) Text("Tap to learn ${Srs.NEW_PER_DAY} more", style = TextStyle(fontSize = 14.sp, color = Soft))
+                        if (more) Text("Tap to learn ${deck.newPerDay} more", style = TextStyle(fontSize = 14.sp, color = Soft))
                         if (next != null) Text(
                             "Next review " + if (next == Stats.today().plusDays(1)) "tomorrow" else next.format(java.time.format.DateTimeFormatter.ofPattern("EEE d MMM")),
                             style = TextStyle(fontSize = 14.sp, color = Soft),
                         )
                     }
                 } else {
-                    val rich = shown && (card.uses.isNotEmpty() || card.parts.isNotEmpty())
-                    val cardH = size.height.value - 140 - (if (showWeek(size.height.value, rich)) 72 else 0)
+                    val rich = shown && card.rich
+                    val cardH = size.height.value - 140 - (if (countUnder) 18 else 0) - (if (showWeek(size.height.value, rich)) 72 else 0)
                     if (rich) {
-                        KanjiAnswer(card, cardH, size.width.value - 50)
+                        KanjiAnswer(card, cardH, size.width.value - 50, fontScale)
                         return@Box
                     }
-                    val big = when {
+                    val big = fit(card.front, when {
                         cardH > 220 -> 84
                         cardH > 150 -> 64
                         cardH > 90 -> 48
                         else -> 34
-                    }
+                    }, size.width.value - 50, fontScale)
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(card.front, style = TextStyle(fontSize = big.sp, color = Ink, textAlign = TextAlign.Center), maxLines = 1)
                         Text(
@@ -187,7 +194,7 @@ class KanaWidget : GlanceAppWidget() {
             Spacer(GlanceModifier.height(8.dp))
 
             // The week: answers per day for the last 7 days, today lit. Only on a tall widget.
-            if (showWeek(size.height.value, shown && card != null && (card.uses.isNotEmpty() || card.parts.isNotEmpty()))) {
+            if (showWeek(size.height.value, shown && card != null && card.rich)) {
                 WeekTracker(p[StatsRevKey] ?: 0)
                 Spacer(GlanceModifier.height(8.dp))
             }
@@ -219,19 +226,25 @@ class KanaWidget : GlanceAppWidget() {
     /** The week tracker only on a tall widget, and not while a kanji's full answer needs the room. */
     private fun showWeek(height: Float, richAnswer: Boolean) = height >= 330 && !richAnswer
 
+    /** The biggest size, up to [max], at which [text] fits on one line. A kanji always gets [max]. */
+    private fun fit(text: String, max: Int, width: Float, fontScale: Float) =
+        if (text.length < 2) max else minOf(max, (width * 0.95f / text.length / fontScale).toInt())
+
     /**
-     * The answer side of a kanji: the kanji, romaji and meaning, a line per reading saying when it's used,
+     * The answer side of a kanji or a word: the kanji, romaji and meaning, a line per reading saying when it's used,
      * the parts it's built from, and a memory hint. On a small widget the hint goes first, then the
      * reading lines, then the parts.
      */
     @Composable
-    private fun KanjiAnswer(card: Card, height: Float, width: Float) {
+    private fun KanjiAnswer(card: Card, height: Float, width: Float, fontScale: Float) {
         var room = height - 16 - 22 // padding and the romaji line
-        val big = when { room > 260 -> 64; room > 200 -> 52; room > 150 -> 44; else -> 34 }
+        val big = fit(card.front, when { room > 260 -> 64; room > 200 -> 52; room > 150 -> 44; else -> 34 }, width, fontScale)
         room -= big * 1.3f
         val partsH = if (card.parts.isEmpty()) 0f else 40f
-        val usesH = card.uses.size * 22f + 6
-        val hintH = if (card.hint.isEmpty()) 0f else 22f
+        val usesH = if (card.uses.isEmpty()) 0f else card.uses.size * 22f + 6
+        // Japanese letters are about twice as wide as English ones; a long hint takes two lines.
+        val hintW = card.hint.sumOf { if (it > '\u2E80') 12.0 else 6.2 } * fontScale
+        val hintH = if (card.hint.isEmpty()) 0f else if (hintW > width) 38f else 22f
         val withParts = partsH > 0 && room >= partsH
         if (withParts) room -= partsH
         val withUses = card.uses.isNotEmpty() && room >= usesH
@@ -249,7 +262,7 @@ class KanaWidget : GlanceAppWidget() {
                         Text(u.reading, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink))
                         Spacer(GlanceModifier.width(6.dp))
                         Text(
-                            (if (narrow) "" else u.whenUsed + ": ") + u.example + " " + u.gloss,
+                            (if (narrow) "" else u.whenUsed + ": ") + listOf(u.example, u.gloss).filter { it.isNotEmpty() }.joinToString(" "),
                             style = TextStyle(fontSize = 12.sp, color = Soft), maxLines = 1,
                         )
                     }
@@ -317,6 +330,14 @@ class KanaWidget : GlanceAppWidget() {
 
 class KanaWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = KanaWidget()
+}
+
+/** Redraws every widget after the decks changed. Changing its state is what makes a widget that is still running redraw. */
+suspend fun redrawAll(context: Context) {
+    for (id in GlanceAppWidgetManager(context).getGlanceIds(KanaWidget::class.java)) change(context, id) { p, decks ->
+        if ((p[DeckKey] ?: 0) >= decks.size) p[DeckKey] = 0
+        p[ShownKey] = false; p[StatsRevKey] = (p[StatsRevKey] ?: 0) + 1
+    }
 }
 
 /** Changes this widget's saved state, then redraws it. */
