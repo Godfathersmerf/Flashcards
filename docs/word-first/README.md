@@ -1,8 +1,16 @@
 # Word-first learning: plan and trial
 
-**Status:** plan only, nothing built. This branch adds this file and changes no app code.
+**Status:** the first step is built: a 語 Words tab in Kana Cards with the 50 starter words. Forms, grammar cards and unlocking are still only planned.
 
-Kana Cards teaches kanji and shows words as examples. This plan reverses that: learn a common word, then its kanji, then its forms, then grammar that uses it. It runs as a separate trial app, so the kanji decks and their review dates aren't touched.
+## What's built, and how to undo it
+
+- Each word shows its reading, meaning, a sentence, its main forms and its kanji. A small widget shows only what fits, the sentence first.
+- Up to 5 new words a day. The other tabs keep their own limit of 10 and their review dates.
+- **Quick undo:** open the app and tap **Words tab: on** to hide it. Your word progress is kept if you turn it back on.
+- **Full undo:** revert the merge on `main` and set `version` in `cards.json` to 5, so a downloaded copy of the word list can't come back. The next build removes the tab. Kana and kanji progress isn't affected, because each card is saved under its deck's name.
+- Words must stay the last deck in `cards.json`, because widgets remember decks by number.
+
+Kana Cards teaches kanji and shows words as examples. This plan reverses that: learn a common word, then its kanji, then its forms, then grammar that uses it. It runs as an extra tab, so the kanji decks and their review dates aren't touched.
 
 ```
 食べる  to eat                          word card
@@ -38,11 +46,10 @@ Going without kanji entirely would be the short-sighted version. Going without a
 
 **Needs work**
 
-- `Srs.NEW_PER_DAY` is 10 *per deck*. It has to become one limit for the whole app.
+- New cards are limited *per deck*. One limit for the whole app would keep the total down.
 - Nothing can lock a card until another is learned. `todaysQueue`, `newLeft` and the widget's "Done for today" text all need that check.
 - A card has one fixed front. Form and grammar cards need to pick a different verb or sentence each time.
 - Android Auto speaks a card *before* the answer, which would give grammar answers away. Leave those cards out of the player.
-- The widget's row of deck buttons has no room for a fifth on small sizes.
 - Some everyday kanji have no card yet: 間 (時間), 好 (好き), 寝 (寝る), 働 (働く), 遊 (遊ぶ).
 
 ## Card designs
@@ -96,7 +103,7 @@ Mix the pair so you have to choose. Skip any blank with two right answers.
 
 ## Starter set: 50 words
 
-These are hand-picked, not taken from a frequency list. Check them against one before building.
+Hand-picked, then checked against the `wordfreq` Japanese list: every one is in its 2,500 most common, counting 友だち under its kanji spelling, 友達.
 
 - **Verbs (15):** する ある いる 食べる 飲む 行く 来る 見る 聞く 話す 読む 書く 買う 会う 帰る
 - **Nouns (20):** 人 今日 明日 今 時間 水 本 家 学校 仕事 会社 電車 駅 店 友だち 朝 夜 名前 お金 車
@@ -107,17 +114,14 @@ Every kanji here except 間 already has a card in the app.
 
 ## Build steps
 
-1. **Separate app, "Kana Words".** Give it its own `applicationId`, name and picture-provider address, and turn off its updater, which would otherwise offer the main app. Without this, installing the trial would replace Kana Cards.
-2. **Word deck.** Add the 50 words, one limit of 5 new cards a day, and tests to match.
-3. **Try it for a week.** Stop here if the cards feel wrong.
-4. **Forms.** Add verb types and the form rules, with a test for every rule.
-5. **Grammar.** Add rotating sentences and unlocking.
-
-Steps 1 and 2 are enough to start the comparison. Pushing this branch doesn't build anything: only `main` builds by itself, and a branch build has to be started by hand in GitHub Actions.
+1. **Word tab.** Done.
+2. **Try it for a week.** Hide the tab if the cards feel wrong.
+3. **Forms.** Add verb types and the form rules, with a test for every rule.
+4. **Grammar.** Add rotating sentences and unlocking.
 
 ## Is it more effective? A fair test
 
-Percent right in the two apps can't be compared, because the cards ask different things. Test both groups the same way instead.
+Percent right in the two tabs can't be compared, because the cards ask different things. Test both groups the same way instead.
 
 1. Pick 60 common words you don't know, using kanji you haven't learned.
 2. Split them at random: 30 **word-first**, 30 **kanji-first** (learn the kanji, and see the word only as an example).
@@ -129,6 +133,6 @@ With 30 words a side, a gap smaller than about 7 words could easily be chance. I
 
 | Result | What to do |
 |---|---|
-| Word-first wins | Move the word deck into Kana Cards. Kanji unlock from words |
-| Kanji-first wins | Close this branch. Keep the example words |
+| Word-first wins | Build forms and grammar, and unlock kanji from words |
+| Kanji-first wins | Undo the tab. Keep the example words |
 | Too close to call | Use words for daily study and kanji cards for the ones you mix up |
