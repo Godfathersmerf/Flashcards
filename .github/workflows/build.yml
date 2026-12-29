@@ -27,7 +27,14 @@ jobs:
         with:
           gradle-version: "8.11.1"
       - name: Build
-        run: gradle :app:assembleRelease --no-daemon
+        run: gradle :app:testReleaseUnitTest :app:assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: car-pictures-and-tests
+          path: |
+            app/build/car
+            app/build/reports/tests
       # Re-signs with the new private key (the old one is public). Must come before version.json, which holds the sha256.
       - name: Sign with the private key
         env:

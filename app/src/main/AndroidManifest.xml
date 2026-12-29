@@ -9,6 +9,10 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- Plays the cards like music, in Android Auto and with the screen off. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
     <!-- Lets the app find the phone's text-to-speech engine on Android 11 and later. -->
     <queries>
         <intent>
@@ -35,6 +39,16 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/kana_widget_info" />
         </receiver>
+
+        <!-- Android Auto finds the app through these: a media app whose cover pictures are the cards. -->
+        <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
+        <meta-data android:name="androidx.car.app.TintableAttributionIcon" android:resource="@drawable/ic_cards" />
+        <service android:name=".PlayerService" android:exported="true" android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+        <provider android:name=".ArtProvider" android:authorities="com.matt.kanacards.art" android:exported="true" />
 
         <receiver android:name=".Updater$Result" android:exported="false" />
         <service android:name=".Updater$Daily" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
