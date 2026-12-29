@@ -16,6 +16,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.appwidget.compose
 import java.io.File
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
@@ -36,8 +37,8 @@ class SentencesTest {
     private val bank get() = deck.bank!!
     private val at = 5
 
-    /** Srs keeps its cards in memory, so each test starts it afresh. */
-    @Before fun forget() {
+    /** Srs keeps its cards in memory, so each test starts and ends with it empty. */
+    @Before @After fun forget() {
         for (name in listOf("cards", "newDone", "extraNew", "rightToday")) {
             val f = Srs::class.java.getDeclaredField(name).apply { isAccessible = true }
             (f.get(Srs) as HashMap<*, *>).clear()
