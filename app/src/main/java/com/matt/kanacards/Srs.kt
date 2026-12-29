@@ -96,6 +96,13 @@ object Srs {
         return deck.cards.count { cards[key(deck, it)]?.let { e -> e.reps > 0 } == true }
     }
 
+    /** The cards got right at their last answer. */
+    @Synchronized
+    fun known(c: Context, deck: Deck): List<Int> {
+        ensure(c)
+        return deck.cards.indices.filter { cards[key(deck, deck.cards[it])]?.let { e -> e.reps > 0 } == true }
+    }
+
     @Synchronized
     fun newLeft(c: Context, deck: Deck): Int {
         ensure(c); rollDay()
