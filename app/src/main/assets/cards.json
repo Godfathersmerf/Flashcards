@@ -1,5 +1,5 @@
 {
- "version": 4,
+ "version": 5,
  "decks": [
   {
    "name": "Hiragana",
@@ -8630,5 +8630,788 @@
     }
    ]
   }
- ]
+ ],
+ "sentences": {
+  "name": "Sentences",
+  "key": "文",
+  "newPerDay": 5,
+  "perDay": 10,
+  "verbs": [
+   {
+    "w": "食べる",
+    "k": "たべる",
+    "t": "i",
+    "en": [
+     "eat",
+     "ate",
+     "eating"
+    ],
+    "skip": [],
+    "s": [
+     [
+      "朝ご飯を",
+      "あさごはんを",
+      "_ breakfast"
+     ],
+     [
+      "魚を",
+      "さかなを",
+      "_ fish"
+     ],
+     [
+      "家で",
+      "いえで",
+      "_ at home"
+     ]
+    ]
+   },
+   {
+    "w": "飲む",
+    "k": "のむ",
+    "t": "g",
+    "en": [
+     "drink",
+     "drank",
+     "drinking"
+    ],
+    "skip": [],
+    "s": [
+     [
+      "水を",
+      "みずを",
+      "_ water"
+     ],
+     [
+      "お茶を",
+      "おちゃを",
+      "_ tea"
+     ],
+     [
+      "コーヒーを",
+      "コーヒーを",
+      "_ coffee"
+     ]
+    ]
+   },
+   {
+    "w": "する",
+    "k": "する",
+    "t": "s",
+    "en": [
+     "do",
+     "did",
+     "doing"
+    ],
+    "skip": [],
+    "s": [
+     [
+      "仕事を",
+      "しごとを",
+      "_ work"
+     ],
+     [
+      "買い物を",
+      "かいものを",
+      "_ the shopping"
+     ],
+     [
+      "料理を",
+      "りょうりを",
+      "_ the cooking"
+     ]
+    ]
+   },
+   {
+    "w": "行く",
+    "k": "いく",
+    "t": "g",
+    "en": [
+     "go",
+     "went",
+     "going"
+    ],
+    "skip": [
+     "ing"
+    ],
+    "s": [
+     [
+      "学校に",
+      "がっこうに",
+      "_ to school"
+     ],
+     [
+      "店に",
+      "みせに",
+      "_ to the shop"
+     ],
+     [
+      "駅に",
+      "えきに",
+      "_ to the station"
+     ]
+    ]
+   },
+   {
+    "w": "見る",
+    "k": "みる",
+    "t": "i",
+    "en": [
+     "watch",
+     "watched",
+     "watching"
+    ],
+    "skip": [],
+    "s": [
+     [
+      "テレビを",
+      "テレビを",
+      "_ TV"
+     ],
+     [
+      "映画を",
+      "えいがを",
+      "_ a movie"
+     ],
+     [
+      "家で映画を",
+      "いえでえいがを",
+      "_ a movie at home"
+     ]
+    ]
+   },
+   {
+    "w": "読む",
+    "k": "よむ",
+    "t": "g",
+    "en": [
+     "read",
+     "read (past)",
+     "reading"
+    ],
+    "skip": [],
+    "s": [
+     [
+      "本を",
+      "ほんを",
+      "_ a book"
+     ],
+     [
+      "新聞を",
+      "しんぶんを",
+      "_ the newspaper"
+     ],
+     [
+      "学校で本を",
+      "がっこうでほんを",
+      "_ a book at school"
+     ]
+    ]
+   },
+   {
+    "w": "聞く",
+    "k": "きく",
+    "t": "g",
+    "en": [
+     "listen to",
+     "listened to",
+     "listening to"
+    ],
+    "skip": [],
+    "s": [
+     [
+      "音楽を",
+      "おんがくを",
+      "_ music"
+     ],
+     [
+      "ラジオを",
+      "ラジオを",
+      "_ the radio"
+     ],
+     [
+      "この話を",
+      "このはなしを",
+      "_ this story"
+     ]
+    ]
+   },
+   {
+    "w": "話す",
+    "k": "はなす",
+    "t": "g",
+    "en": [
+     "speak",
+     "spoke",
+     "speaking"
+    ],
+    "skip": [],
+    "s": [
+     [
+      "日本語を",
+      "にほんごを",
+      "_ Japanese"
+     ],
+     [
+      "英語を",
+      "えいごを",
+      "_ English"
+     ],
+     [
+      "友だちと",
+      "ともだちと",
+      "_ with a friend"
+     ]
+    ]
+   },
+   {
+    "w": "書く",
+    "k": "かく",
+    "t": "g",
+    "en": [
+     "write",
+     "wrote",
+     "writing"
+    ],
+    "skip": [],
+    "s": [
+     [
+      "名前を",
+      "なまえを",
+      "_ the name"
+     ],
+     [
+      "手紙を",
+      "てがみを",
+      "_ a letter"
+     ],
+     [
+      "ここに名前を",
+      "ここになまえを",
+      "_ the name here"
+     ]
+    ]
+   },
+   {
+    "w": "買う",
+    "k": "かう",
+    "t": "g",
+    "en": [
+     "buy",
+     "bought",
+     "buying"
+    ],
+    "skip": [
+     "ing"
+    ],
+    "s": [
+     [
+      "水を",
+      "みずを",
+      "_ water"
+     ],
+     [
+      "車を",
+      "くるまを",
+      "_ a car"
+     ],
+     [
+      "新しい本を",
+      "あたらしいほんを",
+      "_ a new book"
+     ]
+    ]
+   },
+   {
+    "w": "会う",
+    "k": "あう",
+    "t": "g",
+    "en": [
+     "meet",
+     "met",
+     "meeting"
+    ],
+    "skip": [
+     "ing",
+     "please"
+    ],
+    "s": [
+     [
+      "友だちに",
+      "ともだちに",
+      "_ a friend"
+     ],
+     [
+      "駅で友だちに",
+      "えきでともだちに",
+      "_ a friend at the station"
+     ],
+     [
+      "あの人に",
+      "あのひとに",
+      "_ that person"
+     ]
+    ]
+   },
+   {
+    "w": "帰る",
+    "k": "かえる",
+    "t": "g",
+    "en": [
+     "go home",
+     "went home",
+     "going home"
+    ],
+    "skip": [
+     "ing"
+    ],
+    "s": [
+     [
+      "電車で",
+      "でんしゃで",
+      "_ by train"
+     ],
+     [
+      "車で",
+      "くるまで",
+      "_ by car"
+     ],
+     [
+      "友だちと",
+      "ともだちと",
+      "_ with a friend"
+     ]
+    ]
+   },
+   {
+    "w": "来る",
+    "k": "くる",
+    "t": "k",
+    "en": [
+     "come",
+     "came",
+     "coming"
+    ],
+    "skip": [
+     "ing"
+    ],
+    "s": [
+     [
+      "ここに",
+      "ここに",
+      "_ here"
+     ],
+     [
+      "学校に",
+      "がっこうに",
+      "_ to school"
+     ],
+     [
+      "駅に",
+      "えきに",
+      "_ to the station"
+     ]
+    ]
+   },
+   {
+    "w": "ある",
+    "k": "ある",
+    "t": "g",
+    "en": [
+     "have",
+     "had",
+     ""
+    ],
+    "skip": [
+     "want",
+     "dwant",
+     "te",
+     "please",
+     "ing"
+    ],
+    "s": [
+     [
+      "お金が",
+      "おかねが",
+      "_ money"
+     ],
+     [
+      "時間が",
+      "じかんが",
+      "_ time"
+     ],
+     [
+      "仕事が",
+      "しごとが",
+      "_ work"
+     ]
+    ]
+   },
+   {
+    "w": "いる",
+    "k": "いる",
+    "t": "i",
+    "en": {
+     "neg": "am not",
+     "past": "was",
+     "want": "want to be",
+     "pol": "am",
+     "pneg": "wasn't",
+     "dwant": "don't want to be",
+     "please": "be"
+    },
+    "skip": [
+     "te",
+     "ing"
+    ],
+    "s": [
+     [
+      "家に",
+      "いえに",
+      "_ at home"
+     ],
+     [
+      "学校に",
+      "がっこうに",
+      "_ at school"
+     ],
+     [
+      "駅に",
+      "えきに",
+      "_ at the station"
+     ]
+    ]
+   }
+  ],
+  "and": [
+   [
+    "飲む",
+    "水を",
+    "みずを",
+    "帰る",
+    "かえる",
+    "drink water",
+    "go home"
+   ],
+   [
+    "食べる",
+    "朝ご飯を",
+    "あさごはんを",
+    "会社に行く",
+    "かいしゃにいく",
+    "eat breakfast",
+    "go to the office"
+   ],
+   [
+    "行く",
+    "店に",
+    "みせに",
+    "水を買う",
+    "みずをかう",
+    "go to the shop",
+    "buy water"
+   ],
+   [
+    "会う",
+    "友だちに",
+    "ともだちに",
+    "話す",
+    "はなす",
+    "meet a friend",
+    "talk"
+   ],
+   [
+    "見る",
+    "テレビを",
+    "テレビを",
+    "本を読む",
+    "ほんをよむ",
+    "watch TV",
+    "read a book"
+   ],
+   [
+    "する",
+    "仕事を",
+    "しごとを",
+    "帰る",
+    "かえる",
+    "do work",
+    "go home"
+   ],
+   [
+    "書く",
+    "名前を",
+    "なまえを",
+    "帰る",
+    "かえる",
+    "write the name",
+    "go home"
+   ]
+  ],
+  "adjectives": [
+   [
+    "高い",
+    "たかい",
+    "この車は",
+    "このくるまは",
+    "This car _ expensive"
+   ],
+   [
+    "安い",
+    "やすい",
+    "この店は",
+    "このみせは",
+    "This shop _ cheap"
+   ],
+   [
+    "大きい",
+    "おおきい",
+    "その家は",
+    "そのいえは",
+    "That house _ big"
+   ],
+   [
+    "小さい",
+    "ちいさい",
+    "その駅は",
+    "そのえきは",
+    "That station _ small"
+   ],
+   [
+    "新しい",
+    "あたらしい",
+    "この本は",
+    "このほんは",
+    "This book _ new"
+   ],
+   [
+    "いい",
+    "いい",
+    "この水は",
+    "このみずは",
+    "This water _ good"
+   ],
+   [
+    "多い",
+    "おおい",
+    "人が",
+    "ひとが",
+    "There _ many people"
+   ],
+   [
+    "元気",
+    "げんき",
+    "友だちは",
+    "ともだちは",
+    "My friend _ well"
+   ]
+  ],
+  "particles": [
+   {
+    "pre": "店",
+    "post": "買う。",
+    "a": "で",
+    "k": "みせでかう",
+    "en": "I buy it at the shop.",
+    "why": "で: where you do something",
+    "rule": "で, where you do it",
+    "verb": "買う"
+   },
+   {
+    "pre": "店",
+    "post": "行く。",
+    "a": "に",
+    "k": "みせにいく",
+    "en": "I go to the shop.",
+    "why": "に: where you are going",
+    "rule": "に, where you go",
+    "verb": "行く"
+   },
+   {
+    "pre": "水",
+    "post": "飲む。",
+    "a": "を",
+    "k": "みずをのむ",
+    "en": "I drink water.",
+    "why": "を: what you drink, read or buy",
+    "rule": "を, what you act on",
+    "verb": "飲む"
+   },
+   {
+    "pre": "駅",
+    "post": "いる。",
+    "a": "に",
+    "k": "えきにいる",
+    "en": "I'm at the station.",
+    "why": "に: where someone is",
+    "rule": "に, where someone is",
+    "verb": "いる"
+   },
+   {
+    "pre": "駅",
+    "post": "友だちに会う。",
+    "a": "で",
+    "k": "えきでともだちにあう",
+    "en": "I meet a friend at the station.",
+    "why": "で: where you do something",
+    "rule": "で, where you do it",
+    "verb": "会う"
+   },
+   {
+    "pre": "家",
+    "post": "帰る。",
+    "a": "に",
+    "k": "いえにかえる",
+    "en": "I go home.",
+    "why": "に: where you are going",
+    "rule": "に, where you go",
+    "verb": "帰る"
+   },
+   {
+    "pre": "家",
+    "post": "本を読む。",
+    "a": "で",
+    "k": "いえでほんをよむ",
+    "en": "I read a book at home.",
+    "why": "で: where you do something",
+    "rule": "で, where you do it",
+    "verb": "読む"
+   },
+   {
+    "pre": "本",
+    "post": "買う。",
+    "a": "を",
+    "k": "ほんをかう",
+    "en": "I buy a book.",
+    "why": "を: what you drink, read or buy",
+    "rule": "を, what you act on",
+    "verb": "買う"
+   },
+   {
+    "pre": "電車",
+    "post": "行く。",
+    "a": "で",
+    "k": "でんしゃでいく",
+    "en": "I go by train.",
+    "why": "で: what you use to do it",
+    "rule": "で, what you use",
+    "verb": "行く"
+   },
+   {
+    "pre": "友だち",
+    "post": "会う。",
+    "a": "に",
+    "k": "ともだちにあう",
+    "en": "I meet a friend.",
+    "why": "会う takes に for the person",
+    "rule": "に, who you meet",
+    "verb": "会う"
+   }
+  ],
+  "intros": {
+   "neg": {
+    "title": "New form: negative",
+    "x": "飲む → 飲まない",
+    "lines": [
+     "Most verbs: the last sound turns to “a”, then add ない",
+     "Verbs like 食べる: swap る for ない"
+    ]
+   },
+   "past": {
+    "title": "New form: past",
+    "x": "飲む → 飲んだ",
+    "lines": [
+     "む → んだ, く → いた, す → した, う and る → った",
+     "Verbs like 食べる: swap る for た"
+    ]
+   },
+   "want": {
+    "title": "New form: want to",
+    "x": "飲む → 飲みたい",
+    "lines": [
+     "Most verbs: the last sound turns to “i”, then add たい",
+     "Verbs like 食べる: swap る for たい"
+    ]
+   },
+   "pol": {
+    "title": "New form: polite",
+    "x": "飲む → 飲みます",
+    "lines": [
+     "Most verbs: the last sound turns to “i”, then add ます",
+     "Verbs like 食べる: swap る for ます"
+    ]
+   },
+   "pneg": {
+    "title": "New form: past negative",
+    "x": "飲む → 飲まなかった",
+    "lines": [
+     "Make the negative first: 飲まない",
+     "Then swap ない for なかった"
+    ]
+   },
+   "dwant": {
+    "title": "New form: don't want to",
+    "x": "飲む → 飲みたくない",
+    "lines": [
+     "Start from want to: 飲みたい",
+     "Then swap たい for たくない"
+    ]
+   },
+   "te": {
+    "title": "New form: and then",
+    "x": "飲む → 飲んで",
+    "lines": [
+     "Start from the past: 飲んだ",
+     "Then swap た for て, or だ for で"
+    ]
+   },
+   "please": {
+    "title": "New form: please do",
+    "x": "飲む → 飲んでください",
+    "lines": [
+     "Start from the て form: 飲んで",
+     "Then add ください"
+    ]
+   },
+   "ing": {
+    "title": "New form: doing now",
+    "x": "飲む → 飲んでいる",
+    "lines": [
+     "Start from the て form: 飲んで",
+     "Then add いる"
+    ]
+   },
+   "adjneg": {
+    "title": "New: adjective negative",
+    "x": "高い → 高くない",
+    "lines": [
+     "Swap the last い for くない",
+     "いい → よくない, 元気 → 元気じゃない"
+    ]
+   },
+   "adjpast": {
+    "title": "New: adjective past",
+    "x": "高い → 高かった",
+    "lines": [
+     "Swap the last い for かった",
+     "いい → よかった, 元気 → 元気だった"
+    ]
+   },
+   "adjpneg": {
+    "title": "New: adjective past negative",
+    "x": "高い → 高くなかった",
+    "lines": [
+     "Swap the last い for くなかった",
+     "いい → よくなかった, 元気 → 元気じゃなかった"
+    ]
+   },
+   "part": {
+    "title": "New: を, で and に",
+    "x": "店で買う / 店に行く",
+    "lines": [
+     "を: what you act on. で: where you do it.",
+     "に: where you go, or where someone is"
+    ]
+   }
+  }
+ }
 }

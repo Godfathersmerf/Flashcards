@@ -1,14 +1,16 @@
 # Word-first learning: plan and trial
 
-**Status:** the first step is built: a 語 Words tab in Kana Cards with the 50 starter words. Forms, grammar cards and unlocking are still only planned.
+**Status:** built: a 語 Words tab with the 50 starter words, and a 文 Sentences tab that uses them in different forms. Kanji that unlock from words are still only planned.
 
 ## What's built, and how to undo it
 
 - Each word shows its reading, meaning, a sentence, its main forms and its kanji. A small widget shows only what fits, the sentence first.
 - Up to 5 new words a day. The other tabs keep their own limit of 10 and their review dates.
-- **Quick undo:** open the app and tap **Words tab: on** to hide it. Your word progress is kept if you turn it back on.
-- **Full undo:** revert the merge on `main` and set `version` in `cards.json` to 5, so a downloaded copy of the word list can't come back. The next build removes the tab. Kana and kanji progress isn't affected, because each card is saved under its deck's name.
-- Words must stay the last deck in `cards.json`, because widgets remember decks by number.
+- **Sentences (文):** fills a gap with a verb form, an adjective form or a particle, up to 10 a day. It opens after 5 verbs have been studied in 語. What gets reviewed is a rule, such as "Past (む verbs)", so the verb or the sentence changes each time. Before a form's first card comes a short explanation. The speaker stays off until the answer shows. Android Auto leaves these cards out.
+- The sentences, verb types and explanations are under `sentences` in `cards.json`; `Sentences.kt` makes the forms and the cards. A new verb needs one entry there and a card in Words. `skip` lists forms that would mean something else, such as 行っている ("has gone").
+- **Quick undo:** open the app and tap **語 and 文 tabs: on** to hide them. Your word progress is kept if you turn it back on.
+- **Full undo:** revert the merge on `main` and set `version` in `cards.json` to 6, so a downloaded copy of the word list can't come back. The next build removes the tab. Kana and kanji progress isn't affected, because each card is saved under its deck's name.
+- Words must stay the last deck in `cards.json`, with Sentences added after it, because widgets remember decks by number.
 
 Kana Cards teaches kanji and shows words as examples. This plan reverses that: learn a common word, then its kanji, then its forms, then grammar that uses it. It runs as an extra tab, so the kanji decks and their review dates aren't touched.
 
@@ -116,8 +118,8 @@ Every kanji here except 間 already has a card in the app.
 
 1. **Word tab.** Done.
 2. **Try it for a week.** Hide the tab if the cards feel wrong.
-3. **Forms.** Add verb types and the form rules, with a test for every rule.
-4. **Grammar.** Add rotating sentences and unlocking.
+3. **Forms.** Done, in the 文 tab.
+4. **Grammar.** Particles are done, in the 文 tab. More patterns and unlocking kanji from words are not.
 
 ## Is it more effective? A fair test
 

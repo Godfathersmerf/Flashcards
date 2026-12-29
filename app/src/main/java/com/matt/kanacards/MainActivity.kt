@@ -25,6 +25,7 @@ class MainActivity : Activity() {
     private lateinit var voiceStatus: TextView
     private lateinit var cardStatus: TextView
     private lateinit var statsText: TextView
+    private lateinit var formBars: LinearLayout
     private lateinit var voiceChoice: Button
     private lateinit var clipStatus: TextView
     private lateinit var wordsChoice: Button
@@ -75,9 +76,10 @@ class MainActivity : Activity() {
             if (mgr.isRequestPinAppWidgetSupported) mgr.requestPinAppWidget(ComponentName(this, KanaWidgetReceiver::class.java), null, null)
         }
 
-        text("Words (trial)", 20f)
+        text("Words and sentences", 20f)
         text("The 語 tab teaches common words, with their forms, their kanji and a sentence: up to 5 new words a day. " +
-            "Turn it off to go back to only kana and kanji. Your progress in every tab is kept either way.", 15f, "#CBCFBB")
+            "The 文 tab uses those words in sentences: you fill in a verb form, an adjective or a particle, up to 10 a day. It opens once you've studied ${Sentences.VERBS_NEEDED} verbs in 語. " +
+            "Turn both off to go back to only kana and kanji. Your progress in every tab is kept either way.", 15f, "#CBCFBB")
         wordsChoice = button("") {
             CardStore.setShowsWords(this, !CardStore.showsWords(this))
             showWordsChoice()
@@ -98,6 +100,7 @@ class MainActivity : Activity() {
 
         text("Progress", 20f)
         statsText = text("", 15f, "#FFFFFF")
+        formBars = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also { col.addView(it) }
         text("The app keeps these stats by itself, inside the app. Nothing to save by hand. Updates keep them.", 14f, "#CBCFBB")
         button("Export a copy of the stats file (optional)") {
             startActivityForResult(
@@ -130,7 +133,7 @@ class MainActivity : Activity() {
     }
 
     private fun showWordsChoice() {
-        wordsChoice.text = if (CardStore.showsWords(this)) "Words tab: on (tap to hide it)" else "Words tab: off (tap to show it)"
+        wordsChoice.text = if (CardStore.showsWords(this)) "語 and 文 tabs: on (tap to hide them)" else "語 and 文 tabs: off (tap to show them)"
     }
 
     override fun onPause() { Updater.listener = null; super.onPause() }
@@ -168,7 +171,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun allSpeech() = CardStore.decks(this).flatMap { d -> d.cards.map { it.speak } }.distinct()
+    private fun allSpeech() = CardStore.decks(this).filter { it.bank == null }.flatMap { d -> d.cards.map { it.speak } }.distinct()
 
     private fun showClipStatus(extra: String? = null) {
         val all = allSpeech()
@@ -184,7 +187,8 @@ class MainActivity : Activity() {
     /** Saves Google's clip for every card while the app is open, so the widget never needs the internet. */
     private fun downloadClips() {
         if (downloading) return
-        val all = allSpeech()
+        // Sentences change every time, so only the ones coming up today are saved.
+        val all = allSpeech() + Sentences.upcoming(this)
         if (all.all { Speaker.hasClip(this, it) }) return
         downloading = true
         scope.launch {
@@ -213,6 +217,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         statsText.text = Stats.summary(this)
+        showForms()
         cardStatus.text = countText()
         showClipStatus()
         if (Speaker.usesGoogle(this)) downloadClips()
@@ -228,9 +233,31 @@ class MainActivity : Activity() {
         }
     }
 
+    /** This week's sentence results: a bar for each form, and the rule to work on. */
+    private fun showForms() {
+        formBars.removeAllViews()
+        val deck = CardStore.decks(this).firstOrNull { it.bank != null } ?: return
+        val results = Stats.formResults(this, deck)
+        if (results.forms.isEmpty()) return
+        val dp = resources.displayMetrics.density
+        fun line(s: String, size: Float) = TextView(this).apply { text = s; textSize = size; setTextColor(Color.WHITE); setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt()) }
+        formBars.addView(line("Sentences this week, right by form", 16f))
+        for ((form, percent) in results.forms) {
+            val color = Color.parseColor(if (percent < 70) "#E4F2A0" else "#CBCFBB")
+            val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+            row.addView(TextView(this).apply { text = form; textSize = 14f; setTextColor(color) }, LinearLayout.LayoutParams((130 * dp).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT))
+            val track = LinearLayout(this).apply { weightSum = 100f }
+            track.addView(android.view.View(this).apply { setBackgroundColor(color) }, LinearLayout.LayoutParams(0, (10 * dp).toInt(), maxOf(2, percent).toFloat()))
+            row.addView(track, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(TextView(this).apply { text = "$percent%"; textSize = 14f; setTextColor(color); gravity = Gravity.END }, LinearLayout.LayoutParams((48 * dp).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT))
+            formBars.addView(row)
+        }
+        results.weakest?.let { formBars.addView(line("Work on: $it", 14f)) }
+    }
+
     private fun countText(): String {
         val decks = CardStore.decks(this)
-        return decks.joinToString("\n") { "${it.name}: ${Srs.learned(this, it)} of ${it.cards.size} learned, up to ${it.newPerDay} new a day" } +
+        return decks.joinToString("\n") { if (it.bank != null) "${it.name}: ${Srs.learned(this, it)} of ${it.cards.size} rules learned, up to ${it.bank.perDay} sentences a day" else "${it.name}: ${Srs.learned(this, it)} of ${it.cards.size} learned, up to ${it.newPerDay} new a day" } +
             "\nCards you know come back after 1 day, then about 3, 8, 20 days and so on."
     }
 

@@ -159,6 +159,27 @@ object Stats {
         }
     }
 
+    /** Percent right for each sentence form over the last 7 days, best first, and the weakest rule. */
+    class FormResults(val forms: List<Pair<String, Int>>, val weakest: String?)
+
+    fun formResults(context: Context, deck: Deck): FormResults {
+        val log = read(context).optJSONArray("log") ?: return FormResults(emptyList(), null)
+        val from = today().minusDays(6).toString()
+        val byRule = HashMap<String, IntArray>()
+        for (i in log.length() - 1 downTo 0) {
+            val e = log.getJSONObject(i)
+            if (e.optString("at") < from) break
+            if (e.optString("deck") != deck.name) continue
+            byRule.getOrPut(e.optString("card")) { IntArray(2) }.let { it[1]++; if (e.optBoolean("right")) it[0]++ }
+        }
+        fun percent(n: IntArray) = Math.round(n[0] * 100.0 / n[1]).toInt()
+        val forms = byRule.entries.groupBy { it.key.substringBefore(" (") }
+            .map { (form, rules) -> form to percent(intArrayOf(rules.sumOf { it.value[0] }, rules.sumOf { it.value[1] })) }
+            .sortedWith(compareByDescending<Pair<String, Int>> { it.second }.thenBy { it.first })
+        val weakest = byRule.entries.filter { it.value[1] >= 2 && percent(it.value) < 80 }.minByOrNull { percent(it.value) }?.key
+        return FormResults(forms, weakest)
+    }
+
     /** A few plain lines for the app screen: this week, recent weeks, and the most missed cards. */
     fun summary(context: Context): String {
         val root = read(context)
