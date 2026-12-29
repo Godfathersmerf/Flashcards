@@ -14,8 +14,11 @@ data class Part(val char: String, val name: String)
 data class Card(
     val front: String, val reading: String, val note: String, val speak: String,
     val uses: List<Use> = emptyList(), val parts: List<Part> = emptyList(), val hint: String = "",
-)
-data class Deck(val name: String, val key: String, val cards: List<Card>)
+) {
+    /** Has more to show on the answer side than a reading and a note. */
+    val rich get() = uses.isNotEmpty() || parts.isNotEmpty() || hint.isNotEmpty()
+}
+data class Deck(val name: String, val key: String, val cards: List<Card>, val newPerDay: Int = Srs.NEW_PER_DAY)
 
 /** The decks come from cards.json: a downloaded copy if there is one, otherwise the one built into the app. */
 object CardStore {
@@ -27,9 +30,23 @@ object CardStore {
 
     private fun downloaded(context: Context) = File(context.filesDir, "cards.json")
 
-    fun decks(context: Context): List<Deck> = cached ?: synchronized(this) {
+    /** Every deck, also a hidden one. */
+    fun all(context: Context): List<Deck> = cached ?: synchronized(this) {
         cached ?: load(context).also { cached = it }
     }
+
+    /**
+     * The decks in use. Words is last in cards.json and must stay last: saved places use a deck's
+     * number, so hiding a deck in the middle would move the ones after it.
+     */
+    fun decks(context: Context): List<Deck> =
+        if (showsWords(context)) all(context) else all(context).filter { it.name != WORDS }
+
+    const val WORDS = "Words"
+    private fun prefs(context: Context) = context.getSharedPreferences("cards", Context.MODE_PRIVATE)
+    fun showsWords(context: Context) = prefs(context).getBoolean("showWords", true)
+    /** Hiding the words keeps their review dates, so they carry on when shown again. */
+    fun setShowsWords(context: Context, on: Boolean) = prefs(context).edit().putBoolean("showWords", on).apply()
 
     /** The newer of the built-in list and a downloaded one, by their "version" number. */
     private fun load(context: Context): List<Deck> {
@@ -52,6 +69,7 @@ object CardStore {
             Deck(
                 name = d.getString("name"),
                 key = d.optString("key", d.getString("name").take(1)),
+                newPerDay = d.optInt("newPerDay", Srs.NEW_PER_DAY),
                 cards = (0 until cards.length()).map { j ->
                     val c = cards.getJSONObject(j)
                     val uses = c.optJSONArray("uses")

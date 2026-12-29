@@ -9,7 +9,7 @@ import kotlin.random.Random
 /**
  * When each card comes back. A card you get right comes back after 1 day, then about 2.5 times
  * longer each time (1, 3, 8, 20 days...). A card you miss starts again at 1 day. New cards are
- * introduced in deck order, [NEW_PER_DAY] a day per deck, and "Learn more" adds another batch.
+ * introduced in deck order, [NEW_PER_DAY] a day per deck unless the deck sets its own, and "Learn more" adds another batch.
  * Kept in srs.json, shared by every widget.
  */
 object Srs {
@@ -107,7 +107,7 @@ object Srs {
     fun newLeft(c: Context, deck: Deck): Int {
         ensure(c); rollDay()
         val unseen = deck.cards.count { key(deck, it) !in cards }
-        return minOf(unseen, maxOf(0, NEW_PER_DAY + (extraNew[deck.name] ?: 0) - (newDone[deck.name] ?: 0)))
+        return minOf(unseen, maxOf(0, deck.newPerDay + (extraNew[deck.name] ?: 0) - (newDone[deck.name] ?: 0)))
     }
 
     /** The day's cards: reviews due (shuffled, the same way all day), then new cards in deck order. */
@@ -131,7 +131,7 @@ object Srs {
     @Synchronized
     fun learnMore(c: Context, deck: Deck) {
         ensure(c); rollDay()
-        extraNew[deck.name] = (extraNew[deck.name] ?: 0) + NEW_PER_DAY
+        extraNew[deck.name] = (extraNew[deck.name] ?: 0) + deck.newPerDay
         save(c)
     }
 

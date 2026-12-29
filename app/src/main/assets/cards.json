@@ -1,5 +1,5 @@
 {
- "version": 3,
+ "version": 4,
  "decks": [
   {
    "name": "Hiragana",
@@ -7510,6 +7510,1123 @@
       }
      ],
      "hint": "The Han river: China"
+    }
+   ]
+  },
+  {
+   "name": "Words",
+   "key": "語",
+   "newPerDay": 5,
+   "cards": [
+    {
+     "front": "人",
+     "reading": "ひと",
+     "note": "ひと · hito: person",
+     "speak": "ひと",
+     "uses": [],
+     "parts": [],
+     "hint": "あの人は先生です。 That person is a teacher."
+    },
+    {
+     "front": "これ",
+     "reading": "これ",
+     "note": "kore: this",
+     "speak": "これ",
+     "uses": [],
+     "parts": [],
+     "hint": "これは本です。 This is a book."
+    },
+    {
+     "front": "する",
+     "reading": "する",
+     "note": "suru: to do",
+     "speak": "する",
+     "uses": [
+      {
+       "r": "します",
+       "when": "polite",
+       "ex": "",
+       "gloss": "do"
+      },
+      {
+       "r": "しない",
+       "when": "negative",
+       "ex": "",
+       "gloss": "don't do"
+      },
+      {
+       "r": "した",
+       "when": "past",
+       "ex": "",
+       "gloss": "did"
+      },
+      {
+       "r": "したい",
+       "when": "want to",
+       "ex": "",
+       "gloss": "want to do"
+      }
+     ],
+     "parts": [],
+     "hint": "仕事をする。 I work."
+    },
+    {
+     "front": "食べる",
+     "reading": "たべる",
+     "note": "たべる · taberu: to eat",
+     "speak": "食べる",
+     "uses": [
+      {
+       "r": "たべます",
+       "when": "polite",
+       "ex": "食べます",
+       "gloss": "eat"
+      },
+      {
+       "r": "たべない",
+       "when": "negative",
+       "ex": "食べない",
+       "gloss": "don't eat"
+      },
+      {
+       "r": "たべた",
+       "when": "past",
+       "ex": "食べた",
+       "gloss": "ate"
+      },
+      {
+       "r": "たべたい",
+       "when": "want to",
+       "ex": "食べたい",
+       "gloss": "want to eat"
+      }
+     ],
+     "parts": [
+      {
+       "c": "食",
+       "n": "eat"
+      }
+     ],
+     "hint": "朝ご飯を食べる。 I eat breakfast."
+    },
+    {
+     "front": "水",
+     "reading": "みず",
+     "note": "みず · mizu: water",
+     "speak": "みず",
+     "uses": [],
+     "parts": [],
+     "hint": "水を飲む。 I drink water."
+    },
+    {
+     "front": "ある",
+     "reading": "ある",
+     "note": "aru: to be, to have (things)",
+     "speak": "ある",
+     "uses": [
+      {
+       "r": "あります",
+       "when": "polite",
+       "ex": "",
+       "gloss": "there is"
+      },
+      {
+       "r": "ない",
+       "when": "negative",
+       "ex": "",
+       "gloss": "there isn't"
+      },
+      {
+       "r": "あった",
+       "when": "past",
+       "ex": "",
+       "gloss": "there was"
+      }
+     ],
+     "parts": [],
+     "hint": "お金がある。 I have money."
+    },
+    {
+     "front": "いる",
+     "reading": "いる",
+     "note": "iru: to be (people, animals)",
+     "speak": "いる",
+     "uses": [
+      {
+       "r": "います",
+       "when": "polite",
+       "ex": "",
+       "gloss": "am, is"
+      },
+      {
+       "r": "いない",
+       "when": "negative",
+       "ex": "",
+       "gloss": "am not, isn't"
+      },
+      {
+       "r": "いた",
+       "when": "past",
+       "ex": "",
+       "gloss": "was"
+      },
+      {
+       "r": "いたい",
+       "when": "want to",
+       "ex": "",
+       "gloss": "want to be"
+      }
+     ],
+     "parts": [],
+     "hint": "駅にいる。 I'm at the station."
+    },
+    {
+     "front": "今",
+     "reading": "いま",
+     "note": "いま · ima: now",
+     "speak": "いま",
+     "uses": [],
+     "parts": [],
+     "hint": "今、家にいる。 I'm at home now."
+    },
+    {
+     "front": "行く",
+     "reading": "いく",
+     "note": "いく · iku: to go",
+     "speak": "行く",
+     "uses": [
+      {
+       "r": "いきます",
+       "when": "polite",
+       "ex": "行きます",
+       "gloss": "go"
+      },
+      {
+       "r": "いかない",
+       "when": "negative",
+       "ex": "行かない",
+       "gloss": "don't go"
+      },
+      {
+       "r": "いった",
+       "when": "past",
+       "ex": "行った",
+       "gloss": "went"
+      },
+      {
+       "r": "いきたい",
+       "when": "want to",
+       "ex": "行きたい",
+       "gloss": "want to go"
+      }
+     ],
+     "parts": [
+      {
+       "c": "行",
+       "n": "go"
+      }
+     ],
+     "hint": "学校に行く。 I go to school."
+    },
+    {
+     "front": "いい",
+     "reading": "いい",
+     "note": "ii: good",
+     "speak": "いい",
+     "uses": [
+      {
+       "r": "よくない",
+       "when": "negative",
+       "ex": "",
+       "gloss": "not good"
+      },
+      {
+       "r": "よかった",
+       "when": "past",
+       "ex": "",
+       "gloss": "was good"
+      }
+     ],
+     "parts": [],
+     "hint": "これはいい本です。 This is a good book."
+    },
+    {
+     "front": "飲む",
+     "reading": "のむ",
+     "note": "のむ · nomu: to drink",
+     "speak": "飲む",
+     "uses": [
+      {
+       "r": "のみます",
+       "when": "polite",
+       "ex": "飲みます",
+       "gloss": "drink"
+      },
+      {
+       "r": "のまない",
+       "when": "negative",
+       "ex": "飲まない",
+       "gloss": "don't drink"
+      },
+      {
+       "r": "のんだ",
+       "when": "past",
+       "ex": "飲んだ",
+       "gloss": "drank"
+      },
+      {
+       "r": "のみたい",
+       "when": "want to",
+       "ex": "飲みたい",
+       "gloss": "want to drink"
+      }
+     ],
+     "parts": [
+      {
+       "c": "飲",
+       "n": "drink"
+      }
+     ],
+     "hint": "朝、水を飲む。 I drink water in the morning."
+    },
+    {
+     "front": "家",
+     "reading": "いえ",
+     "note": "いえ · ie: house, home",
+     "speak": "いえ",
+     "uses": [],
+     "parts": [],
+     "hint": "家に帰る。 I go home."
+    },
+    {
+     "front": "来る",
+     "reading": "くる",
+     "note": "くる · kuru: to come",
+     "speak": "来る",
+     "uses": [
+      {
+       "r": "きます",
+       "when": "polite",
+       "ex": "来ます",
+       "gloss": "come"
+      },
+      {
+       "r": "こない",
+       "when": "negative",
+       "ex": "来ない",
+       "gloss": "don't come"
+      },
+      {
+       "r": "きた",
+       "when": "past",
+       "ex": "来た",
+       "gloss": "came"
+      },
+      {
+       "r": "きたい",
+       "when": "want to",
+       "ex": "来たい",
+       "gloss": "want to come"
+      }
+     ],
+     "parts": [
+      {
+       "c": "来",
+       "n": "come"
+      }
+     ],
+     "hint": "友だちが来る。 A friend is coming."
+    },
+    {
+     "front": "それ",
+     "reading": "それ",
+     "note": "sore: that (near you)",
+     "speak": "それ",
+     "uses": [],
+     "parts": [],
+     "hint": "それは何ですか。 What is that?"
+    },
+    {
+     "front": "でも",
+     "reading": "でも",
+     "note": "demo: but",
+     "speak": "でも",
+     "uses": [],
+     "parts": [],
+     "hint": "高い。でも、いい。 It's expensive. But it's good."
+    },
+    {
+     "front": "見る",
+     "reading": "みる",
+     "note": "みる · miru: to see, to watch",
+     "speak": "見る",
+     "uses": [
+      {
+       "r": "みます",
+       "when": "polite",
+       "ex": "見ます",
+       "gloss": "see"
+      },
+      {
+       "r": "みない",
+       "when": "negative",
+       "ex": "見ない",
+       "gloss": "don't see"
+      },
+      {
+       "r": "みた",
+       "when": "past",
+       "ex": "見た",
+       "gloss": "saw"
+      },
+      {
+       "r": "みたい",
+       "when": "want to",
+       "ex": "見たい",
+       "gloss": "want to see"
+      }
+     ],
+     "parts": [
+      {
+       "c": "見",
+       "n": "see"
+      }
+     ],
+     "hint": "テレビを見る。 I watch TV."
+    },
+    {
+     "front": "今日",
+     "reading": "きょう",
+     "note": "きょう · kyou: today",
+     "speak": "きょう",
+     "uses": [],
+     "parts": [
+      {
+       "c": "今",
+       "n": "now"
+      },
+      {
+       "c": "日",
+       "n": "day"
+      }
+     ],
+     "hint": "今日は仕事がない。 I have no work today."
+    },
+    {
+     "front": "時間",
+     "reading": "じかん",
+     "note": "じかん · jikan: time",
+     "speak": "時間",
+     "uses": [],
+     "parts": [
+      {
+       "c": "時",
+       "n": "time"
+      },
+      {
+       "c": "間",
+       "n": "between"
+      }
+     ],
+     "hint": "時間がない。 I don't have time."
+    },
+    {
+     "front": "大きい",
+     "reading": "おおきい",
+     "note": "おおきい · ookii: big",
+     "speak": "大きい",
+     "uses": [
+      {
+       "r": "おおきくない",
+       "when": "negative",
+       "ex": "大きくない",
+       "gloss": "not big"
+      },
+      {
+       "r": "おおきかった",
+       "when": "past",
+       "ex": "大きかった",
+       "gloss": "was big"
+      }
+     ],
+     "parts": [
+      {
+       "c": "大",
+       "n": "big"
+      }
+     ],
+     "hint": "大きい家です。 It's a big house."
+    },
+    {
+     "front": "もう",
+     "reading": "もう",
+     "note": "mou: already",
+     "speak": "もう",
+     "uses": [],
+     "parts": [],
+     "hint": "もう食べた。 I already ate."
+    },
+    {
+     "front": "聞く",
+     "reading": "きく",
+     "note": "きく · kiku: to listen, to ask",
+     "speak": "聞く",
+     "uses": [
+      {
+       "r": "ききます",
+       "when": "polite",
+       "ex": "聞きます",
+       "gloss": "listen"
+      },
+      {
+       "r": "きかない",
+       "when": "negative",
+       "ex": "聞かない",
+       "gloss": "don't listen"
+      },
+      {
+       "r": "きいた",
+       "when": "past",
+       "ex": "聞いた",
+       "gloss": "listened"
+      },
+      {
+       "r": "ききたい",
+       "when": "want to",
+       "ex": "聞きたい",
+       "gloss": "want to listen"
+      }
+     ],
+     "parts": [
+      {
+       "c": "聞",
+       "n": "hear"
+      }
+     ],
+     "hint": "名前を聞く。 I ask the name."
+    },
+    {
+     "front": "本",
+     "reading": "ほん",
+     "note": "ほん · hon: book",
+     "speak": "ほん",
+     "uses": [],
+     "parts": [],
+     "hint": "本を読む。 I read a book."
+    },
+    {
+     "front": "友だち",
+     "reading": "ともだち",
+     "note": "ともだち · tomodachi: friend",
+     "speak": "友だち",
+     "uses": [],
+     "parts": [
+      {
+       "c": "友",
+       "n": "friend"
+      }
+     ],
+     "hint": "友だちと話す。 I talk with a friend."
+    },
+    {
+     "front": "ここ",
+     "reading": "ここ",
+     "note": "koko: here",
+     "speak": "ここ",
+     "uses": [],
+     "parts": [],
+     "hint": "ここに名前を書く。 I write my name here."
+    },
+    {
+     "front": "小さい",
+     "reading": "ちいさい",
+     "note": "ちいさい · chiisai: small",
+     "speak": "小さい",
+     "uses": [
+      {
+       "r": "ちいさくない",
+       "when": "negative",
+       "ex": "小さくない",
+       "gloss": "not small"
+      },
+      {
+       "r": "ちいさかった",
+       "when": "past",
+       "ex": "小さかった",
+       "gloss": "was small"
+      }
+     ],
+     "parts": [
+      {
+       "c": "小",
+       "n": "small"
+      }
+     ],
+     "hint": "小さい店です。 It's a small shop."
+    },
+    {
+     "front": "話す",
+     "reading": "はなす",
+     "note": "はなす · hanasu: to speak, to talk",
+     "speak": "話す",
+     "uses": [
+      {
+       "r": "はなします",
+       "when": "polite",
+       "ex": "話します",
+       "gloss": "speak"
+      },
+      {
+       "r": "はなさない",
+       "when": "negative",
+       "ex": "話さない",
+       "gloss": "don't speak"
+      },
+      {
+       "r": "はなした",
+       "when": "past",
+       "ex": "話した",
+       "gloss": "spoke"
+      },
+      {
+       "r": "はなしたい",
+       "when": "want to",
+       "ex": "話したい",
+       "gloss": "want to speak"
+      }
+     ],
+     "parts": [
+      {
+       "c": "話",
+       "n": "talk"
+      }
+     ],
+     "hint": "日本語を話す。 I speak Japanese."
+    },
+    {
+     "front": "明日",
+     "reading": "あした",
+     "note": "あした · ashita: tomorrow",
+     "speak": "あした",
+     "uses": [],
+     "parts": [
+      {
+       "c": "明",
+       "n": "bright"
+      },
+      {
+       "c": "日",
+       "n": "day"
+      }
+     ],
+     "hint": "明日も来る。 I'm coming tomorrow too."
+    },
+    {
+     "front": "学校",
+     "reading": "がっこう",
+     "note": "がっこう · gakkou: school",
+     "speak": "学校",
+     "uses": [],
+     "parts": [
+      {
+       "c": "学",
+       "n": "study"
+      },
+      {
+       "c": "校",
+       "n": "school"
+      }
+     ],
+     "hint": "学校で本を読む。 I read a book at school."
+    },
+    {
+     "front": "とても",
+     "reading": "とても",
+     "note": "totemo: very",
+     "speak": "とても",
+     "uses": [],
+     "parts": [],
+     "hint": "とても安い。 It's very cheap."
+    },
+    {
+     "front": "読む",
+     "reading": "よむ",
+     "note": "よむ · yomu: to read",
+     "speak": "読む",
+     "uses": [
+      {
+       "r": "よみます",
+       "when": "polite",
+       "ex": "読みます",
+       "gloss": "read"
+      },
+      {
+       "r": "よまない",
+       "when": "negative",
+       "ex": "読まない",
+       "gloss": "don't read"
+      },
+      {
+       "r": "よんだ",
+       "when": "past",
+       "ex": "読んだ",
+       "gloss": "read (past)"
+      },
+      {
+       "r": "よみたい",
+       "when": "want to",
+       "ex": "読みたい",
+       "gloss": "want to read"
+      }
+     ],
+     "parts": [
+      {
+       "c": "読",
+       "n": "read"
+      }
+     ],
+     "hint": "夜、本を読む。 I read books at night."
+    },
+    {
+     "front": "仕事",
+     "reading": "しごと",
+     "note": "しごと · shigoto: work, job",
+     "speak": "仕事",
+     "uses": [],
+     "parts": [
+      {
+       "c": "仕",
+       "n": "doing"
+      },
+      {
+       "c": "事",
+       "n": "action"
+      }
+     ],
+     "hint": "今日は仕事がある。 I have work today."
+    },
+    {
+     "front": "高い",
+     "reading": "たかい",
+     "note": "たかい · takai: expensive, tall",
+     "speak": "高い",
+     "uses": [
+      {
+       "r": "たかくない",
+       "when": "negative",
+       "ex": "高くない",
+       "gloss": "not expensive"
+      },
+      {
+       "r": "たかかった",
+       "when": "past",
+       "ex": "高かった",
+       "gloss": "was expensive"
+      }
+     ],
+     "parts": [
+      {
+       "c": "高",
+       "n": "tall"
+      }
+     ],
+     "hint": "車は高い。 Cars are expensive."
+    },
+    {
+     "front": "店",
+     "reading": "みせ",
+     "note": "みせ · mise: shop",
+     "speak": "みせ",
+     "uses": [],
+     "parts": [],
+     "hint": "この店は安い。 This shop is cheap."
+    },
+    {
+     "front": "まだ",
+     "reading": "まだ",
+     "note": "mada: still, not yet",
+     "speak": "まだ",
+     "uses": [],
+     "parts": [],
+     "hint": "まだ食べていない。 I haven't eaten yet."
+    },
+    {
+     "front": "買う",
+     "reading": "かう",
+     "note": "かう · kau: to buy",
+     "speak": "買う",
+     "uses": [
+      {
+       "r": "かいます",
+       "when": "polite",
+       "ex": "買います",
+       "gloss": "buy"
+      },
+      {
+       "r": "かわない",
+       "when": "negative",
+       "ex": "買わない",
+       "gloss": "don't buy"
+      },
+      {
+       "r": "かった",
+       "when": "past",
+       "ex": "買った",
+       "gloss": "bought"
+      },
+      {
+       "r": "かいたい",
+       "when": "want to",
+       "ex": "買いたい",
+       "gloss": "want to buy"
+      }
+     ],
+     "parts": [
+      {
+       "c": "買",
+       "n": "buy"
+      }
+     ],
+     "hint": "水を買う。 I buy water."
+    },
+    {
+     "front": "電車",
+     "reading": "でんしゃ",
+     "note": "でんしゃ · densha: train",
+     "speak": "電車",
+     "uses": [],
+     "parts": [
+      {
+       "c": "電",
+       "n": "electricity"
+      },
+      {
+       "c": "車",
+       "n": "car"
+      }
+     ],
+     "hint": "電車で行く。 I go by train."
+    },
+    {
+     "front": "新しい",
+     "reading": "あたらしい",
+     "note": "あたらしい · atarashii: new",
+     "speak": "新しい",
+     "uses": [
+      {
+       "r": "あたらしくない",
+       "when": "negative",
+       "ex": "新しくない",
+       "gloss": "not new"
+      },
+      {
+       "r": "あたらしかった",
+       "when": "past",
+       "ex": "新しかった",
+       "gloss": "was new"
+      }
+     ],
+     "parts": [
+      {
+       "c": "新",
+       "n": "new"
+      }
+     ],
+     "hint": "新しい車を買う。 I buy a new car."
+    },
+    {
+     "front": "書く",
+     "reading": "かく",
+     "note": "かく · kaku: to write",
+     "speak": "書く",
+     "uses": [
+      {
+       "r": "かきます",
+       "when": "polite",
+       "ex": "書きます",
+       "gloss": "write"
+      },
+      {
+       "r": "かかない",
+       "when": "negative",
+       "ex": "書かない",
+       "gloss": "don't write"
+      },
+      {
+       "r": "かいた",
+       "when": "past",
+       "ex": "書いた",
+       "gloss": "wrote"
+      },
+      {
+       "r": "かきたい",
+       "when": "want to",
+       "ex": "書きたい",
+       "gloss": "want to write"
+      }
+     ],
+     "parts": [
+      {
+       "c": "書",
+       "n": "write"
+      }
+     ],
+     "hint": "名前を書く。 I write my name."
+    },
+    {
+     "front": "駅",
+     "reading": "えき",
+     "note": "えき · eki: station",
+     "speak": "えき",
+     "uses": [],
+     "parts": [],
+     "hint": "駅で友だちに会う。 I meet a friend at the station."
+    },
+    {
+     "front": "朝",
+     "reading": "あさ",
+     "note": "あさ · asa: morning",
+     "speak": "あさ",
+     "uses": [],
+     "parts": [],
+     "hint": "朝、仕事に行く。 I go to work in the morning."
+    },
+    {
+     "front": "会う",
+     "reading": "あう",
+     "note": "あう · au: to meet",
+     "speak": "会う",
+     "uses": [
+      {
+       "r": "あいます",
+       "when": "polite",
+       "ex": "会います",
+       "gloss": "meet"
+      },
+      {
+       "r": "あわない",
+       "when": "negative",
+       "ex": "会わない",
+       "gloss": "don't meet"
+      },
+      {
+       "r": "あった",
+       "when": "past",
+       "ex": "会った",
+       "gloss": "met"
+      },
+      {
+       "r": "あいたい",
+       "when": "want to",
+       "ex": "会いたい",
+       "gloss": "want to meet"
+      }
+     ],
+     "parts": [
+      {
+       "c": "会",
+       "n": "meet"
+      }
+     ],
+     "hint": "明日、友だちに会う。 I'm meeting a friend tomorrow."
+    },
+    {
+     "front": "安い",
+     "reading": "やすい",
+     "note": "やすい · yasui: cheap",
+     "speak": "安い",
+     "uses": [
+      {
+       "r": "やすくない",
+       "when": "negative",
+       "ex": "安くない",
+       "gloss": "not cheap"
+      },
+      {
+       "r": "やすかった",
+       "when": "past",
+       "ex": "安かった",
+       "gloss": "was cheap"
+      }
+     ],
+     "parts": [
+      {
+       "c": "安",
+       "n": "cheap"
+      }
+     ],
+     "hint": "安い店で買う。 I buy it at a cheap shop."
+    },
+    {
+     "front": "会社",
+     "reading": "かいしゃ",
+     "note": "かいしゃ · kaisha: company, office",
+     "speak": "会社",
+     "uses": [],
+     "parts": [
+      {
+       "c": "会",
+       "n": "meet"
+      },
+      {
+       "c": "社",
+       "n": "company"
+      }
+     ],
+     "hint": "会社で仕事をする。 I work at the office."
+    },
+    {
+     "front": "夜",
+     "reading": "よる",
+     "note": "よる · yoru: night",
+     "speak": "よる",
+     "uses": [],
+     "parts": [],
+     "hint": "夜、家にいる。 I'm at home at night."
+    },
+    {
+     "front": "帰る",
+     "reading": "かえる",
+     "note": "かえる · kaeru: to go home",
+     "speak": "帰る",
+     "uses": [
+      {
+       "r": "かえります",
+       "when": "polite",
+       "ex": "帰ります",
+       "gloss": "go home"
+      },
+      {
+       "r": "かえらない",
+       "when": "negative",
+       "ex": "帰らない",
+       "gloss": "don't go home"
+      },
+      {
+       "r": "かえった",
+       "when": "past",
+       "ex": "帰った",
+       "gloss": "went home"
+      },
+      {
+       "r": "かえりたい",
+       "when": "want to",
+       "ex": "帰りたい",
+       "gloss": "want to go home"
+      }
+     ],
+     "parts": [
+      {
+       "c": "帰",
+       "n": "return"
+      }
+     ],
+     "hint": "もう帰る。 I'm going home now."
+    },
+    {
+     "front": "名前",
+     "reading": "なまえ",
+     "note": "なまえ · namae: name",
+     "speak": "名前",
+     "uses": [],
+     "parts": [
+      {
+       "c": "名",
+       "n": "name"
+      },
+      {
+       "c": "前",
+       "n": "before"
+      }
+     ],
+     "hint": "お名前は？ What's your name?"
+    },
+    {
+     "front": "多い",
+     "reading": "おおい",
+     "note": "おおい · ooi: many, a lot",
+     "speak": "多い",
+     "uses": [
+      {
+       "r": "おおくない",
+       "when": "negative",
+       "ex": "多くない",
+       "gloss": "not many"
+      },
+      {
+       "r": "おおかった",
+       "when": "past",
+       "ex": "多かった",
+       "gloss": "were many"
+      }
+     ],
+     "parts": [
+      {
+       "c": "多",
+       "n": "many"
+      }
+     ],
+     "hint": "人が多い。 There are a lot of people."
+    },
+    {
+     "front": "お金",
+     "reading": "おかね",
+     "note": "おかね · okane: money",
+     "speak": "お金",
+     "uses": [],
+     "parts": [
+      {
+       "c": "金",
+       "n": "gold"
+      }
+     ],
+     "hint": "お金がない。 I have no money."
+    },
+    {
+     "front": "車",
+     "reading": "くるま",
+     "note": "くるま · kuruma: car",
+     "speak": "くるま",
+     "uses": [],
+     "parts": [],
+     "hint": "車で行く。 I go by car."
+    },
+    {
+     "front": "元気",
+     "reading": "げんき",
+     "note": "げんき · genki: healthy, lively",
+     "speak": "元気",
+     "uses": [
+      {
+       "r": "げんきな",
+       "when": "before a noun",
+       "ex": "元気な人",
+       "gloss": "lively person"
+      },
+      {
+       "r": "げんきじゃない",
+       "when": "negative",
+       "ex": "元気じゃない",
+       "gloss": "not well"
+      },
+      {
+       "r": "げんきだった",
+       "when": "past",
+       "ex": "元気だった",
+       "gloss": "was well"
+      }
+     ],
+     "parts": [
+      {
+       "c": "元",
+       "n": "origin"
+      },
+      {
+       "c": "気",
+       "n": "spirit"
+      }
+     ],
+     "hint": "元気ですか。 How are you?"
     }
    ]
   }

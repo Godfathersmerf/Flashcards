@@ -12,7 +12,6 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -28,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var statsText: TextView
     private lateinit var voiceChoice: Button
     private lateinit var clipStatus: TextView
+    private lateinit var wordsChoice: Button
     private var downloading = false
     private lateinit var updateStatus: TextView
     private lateinit var updateButton: Button
@@ -49,7 +49,7 @@ class MainActivity : Activity() {
         }.also { col.addView(it) }
 
         text("Kana Cards", 28f)
-        text("Hiragana, katakana and N5 kanji on your home screen. Tap 🔊 on a card to hear it in Google Translate's voice. Clips are saved, so cards you've heard play offline.", 16f, "#CBCFBB")
+        text("Hiragana, katakana, kanji and common words on your home screen. Tap 🔊 on a card to hear it in Google Translate's voice. Clips are saved, so cards you've heard play offline.", 16f, "#CBCFBB")
 
         text("Voice", 20f)
         voiceStatus = text("Checking the Japanese voice…", 15f, "#CBCFBB")
@@ -74,6 +74,19 @@ class MainActivity : Activity() {
             val mgr = AppWidgetManager.getInstance(this)
             if (mgr.isRequestPinAppWidgetSupported) mgr.requestPinAppWidget(ComponentName(this, KanaWidgetReceiver::class.java), null, null)
         }
+
+        text("Words (trial)", 20f)
+        text("The 語 tab teaches common words, with their forms, their kanji and a sentence: up to 5 new words a day. " +
+            "Turn it off to go back to only kana and kanji. Your progress in every tab is kept either way.", 15f, "#CBCFBB")
+        wordsChoice = button("") {
+            CardStore.setShowsWords(this, !CardStore.showsWords(this))
+            showWordsChoice()
+            cardStatus.text = countText()
+            showClipStatus()
+            if (Speaker.usesGoogle(this)) downloadClips()
+            scope.launch { redrawAll(this@MainActivity) }
+        }
+        showWordsChoice()
 
         text("In the car", 20f)
         text("Kana Cards shows up in Android Auto as a music app: the card fills the player, then the answer is spoken. " +
@@ -114,6 +127,10 @@ class MainActivity : Activity() {
     private fun showVoiceChoice() {
         voiceChoice.text = if (Speaker.usesGoogle(this)) "Voice: Google Translate (tap to use the phone's voice)"
         else "Voice: phone's voice (tap to use Google Translate)"
+    }
+
+    private fun showWordsChoice() {
+        wordsChoice.text = if (CardStore.showsWords(this)) "Words tab: on (tap to hide it)" else "Words tab: off (tap to show it)"
     }
 
     override fun onPause() { Updater.listener = null; super.onPause() }
@@ -213,8 +230,8 @@ class MainActivity : Activity() {
 
     private fun countText(): String {
         val decks = CardStore.decks(this)
-        return decks.joinToString("\n") { "${it.name}: ${Srs.learned(this, it)} of ${it.cards.size} learned" } +
-            "\nUp to ${Srs.NEW_PER_DAY} new cards a day per deck. Cards you know come back after 1 day, then about 3, 8, 20 days and so on."
+        return decks.joinToString("\n") { "${it.name}: ${Srs.learned(this, it)} of ${it.cards.size} learned, up to ${it.newPerDay} new a day" } +
+            "\nCards you know come back after 1 day, then about 3, 8, 20 days and so on."
     }
 
     private fun refresh() {
@@ -222,7 +239,7 @@ class MainActivity : Activity() {
         scope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { CardStore.refresh(this@MainActivity) } }
             result.onSuccess {
-                KanaWidget().updateAll(this@MainActivity)
+                redrawAll(this@MainActivity)
                 cardStatus.text = "Updated ✓  " + countText()
             }.onFailure {
                 cardStatus.text = "Couldn't get new cards (${it.message}). New cards also come with each app update.\n" + countText()
