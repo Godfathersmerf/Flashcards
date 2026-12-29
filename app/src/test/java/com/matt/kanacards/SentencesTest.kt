@@ -182,7 +182,7 @@ class SentencesTest {
             val s = Sentences.now(app, deck, deck.cards[i])
             assertEquals("$w $n $shown", shown, s.answer in t)
             assertTrue(t.contains(if (shown) "🔊" else "🔇"))
-            assertTrue(t.contains(if (shown) s.english else s.cue))
+            assertTrue(t.contains(if (shown) s.english else if (w == 160 && n == "and") "食べる → and then…" else s.cue))
             if (w == 160) assertTrue("文 ›" in t) else assertTrue(t.containsAll(listOf("あ", "ア", "N5", "N4", "語", "文")))
         }
         runBlocking {

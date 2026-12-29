@@ -321,29 +321,36 @@ class KanaWidget : GlanceAppWidget() {
     /** A sentence with a gap, the verb and the meaning to say. The answer side fills the gap. */
     @Composable
     private fun SentenceCard(s: Sentence, shown: Boolean, height: Float, width: Float, fontScale: Float) {
-        var room = height
+        var room = height - 8
+        val low = height < 60
         val middle = if (shown) s.answer else "＿＿＿"
+        // The smallest widget has no room for all of "eat breakfast, and then…"; the sentence itself says the rest.
+        val main = if (shown) s.english else if (low && s.cue.endsWith("and then…")) s.cue.substringBefore("→") + "→ and then…" else s.cue
         val most = when { room > 150 -> 32; room > 100 -> 26; room > 60 -> 20; else -> 14 }
         val whole = fit(s.pre + middle + s.post, most, width, fontScale)
-        // A long ending ("、会社に行く。") goes on a second line when one line would be small.
-        val split = s.post.length > 4 && whole < 20 && room > 90
-        val big = if (split) fit(s.pre + middle, most, width, fontScale) else whole
+        // A long ending ("、会社に行く。") goes on a second line when one line would be small. The comma stays on the first.
+        val split = s.post.length > 4 && whole < 20 && !low
+        val first = if (split) s.post.take(1) else s.post
+        val big = if (split) fit(s.pre + middle + first, if (room < 130) minOf(most, 17) else most, width, fontScale) else whole
         room -= big * 1.4f * fontScale * (if (split) 2 else 1)
-        fun take(sp: Int, always: Boolean = false) = (always || room >= sp * 1.45f * fontScale).also { if (it) room -= sp * 1.45f * fontScale }
-        val low = height < 60
-        val mainSize = if (low) 12 else if (shown) 15 else fit(s.cue, 18, width * 1.7f, fontScale).coerceAtLeast(13)
-        val withMain = take(mainSize, always = true)
-        val withKana = take(13)
-        val withWhy = shown && take(13)
+        // English letters are about half as wide as Japanese ones.
+        val mainWide = main.sumOf { if (it > '\u2E80') 1.0 else 0.56 }.toFloat() * fontScale
+        val mainMost = if (low) 12 else if (shown) 15 else 18
+        val mainSize = (width / mainWide).toInt().coerceIn(if (low) 9 else 13, mainMost)
+        val mainLines = if (!low && mainWide * mainSize > width) 2 else 1
+        fun take(sp: Int, lines: Int = 1) = (room >= sp * 1.5f * fontScale * lines).also { if (it) room -= sp * 1.5f * fontScale * lines }
+        take(mainSize, mainLines)
+        val withKana = !low && take(13)
+        val withWhy = !low && shown && take(13)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Row {
                 Text(s.pre, style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
                 Text(middle, style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Accent), maxLines = 1)
-                if (!split) Text(s.post, style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
+                Text(first, style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
             }
-            if (split) Text(s.post, style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
+            if (split) Text(s.post.drop(1), style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
             if (shown && withKana) Text(s.kana, style = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
-            if (withMain) Text(if (shown) s.english else s.cue, style = TextStyle(fontSize = mainSize.sp, fontWeight = FontWeight.Bold, color = Ink, textAlign = TextAlign.Center), maxLines = if (low) 1 else 2)
+            Text(main, style = TextStyle(fontSize = mainSize.sp, fontWeight = FontWeight.Bold, color = Ink, textAlign = TextAlign.Center), maxLines = mainLines)
             if (!shown && withKana) Text(s.help, style = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
             if (withWhy) Text(s.why, style = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
         }
