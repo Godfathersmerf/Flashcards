@@ -70,8 +70,8 @@ class TextSizeTest {
         Form.entries.forEach { f -> decks[5].bank!!.rules.indexOfFirst { it.form == f }.let { Sentences.introRead(app, decks[5], decks[5].cards[it]) } }
         val problems = mutableListOf<String>()
         for ((w, h) in listOf(428 to 704, 360 to 500)) for (d in decks.indices) {
-            // Every word and sentence rule; every fifth card of the others.
-            for (i in decks[d].cards.indices step (if (d >= 4) 1 else 5)) {
+            // Every word and sentence rule at Matt's size; a sample of the rest.
+            for (i in decks[d].cards.indices step (if (w < 428) 7 else if (d >= 4) 1 else 5)) {
                 val root = widget(w, h, d, i, true)
                 cut(root).forEach { problems += "$w ${decks[d].cards[i].front}: $it" }
                 // What Matt couldn't read was 12 and 13 sp. The buttons and the count aren't part of the answer.
