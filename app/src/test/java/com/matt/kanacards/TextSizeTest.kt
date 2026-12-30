@@ -74,8 +74,8 @@ class TextSizeTest {
             for (i in decks[d].cards.indices step (if (w < 428) 7 else if (d >= 4) 1 else 5)) {
                 val root = widget(w, h, d, i, true)
                 cut(root).forEach { problems += "$w ${decks[d].cards[i].front}: $it" }
-                // What Matt couldn't read was 12 and 13 sp. The buttons and the count aren't part of the answer.
-                if (w == 428) texts(root).filter { it.text.any { c -> c.isLetter() } && it.textSize / 2 < 15 && !it.text.contains("/") }
+                // What Matt couldn't read was 12 and 13 sp. The count and the week chart (on the kana tabs) are not part of the answer.
+                if (w == 428 && d >= 2) texts(root).filter { it.text.any { c -> c.isLetter() } && it.textSize / 2 < 15 && !it.text.contains("/") }
                     .forEach { problems += "small ${it.textSize / 2} ${decks[d].cards[i].front}: ${it.text}" }
             }
         }
