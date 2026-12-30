@@ -193,7 +193,10 @@ class KanaWidget : GlanceAppWidget() {
                         KanjiAnswer(card, cardH, size.width.value - 50, fontScale, isWord = deck.name == CardStore.WORDS)
                         return@Box
                     }
+                    // On a tall widget the reading and the note grow too.
+                    val k = if (small) 1f else when { cardH > 340 -> 1.6f; cardH > 240 -> 1.3f; else -> 1f }
                     val big = fit(card.front, when {
+                        cardH > 340 -> 120
                         cardH > 220 -> 84
                         cardH > 150 -> 64
                         cardH > 100 -> 48
@@ -204,11 +207,11 @@ class KanaWidget : GlanceAppWidget() {
                         Text(card.front, style = TextStyle(fontSize = big.sp, color = Ink, textAlign = TextAlign.Center), maxLines = 1)
                         Text(
                             if (shown) card.reading else "?",
-                            style = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold, color = if (shown) Ink else Soft, textAlign = TextAlign.Center),
+                            style = TextStyle(fontSize = (20 * k).sp, fontWeight = FontWeight.Bold, color = if (shown) Ink else Soft, textAlign = TextAlign.Center),
                             maxLines = 2,
                         )
                         if (shown && !small && card.note.isNotEmpty()) {
-                            Text(card.note, style = TextStyle(fontSize = 14.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 2)
+                            Text(card.note, style = TextStyle(fontSize = (14 * k).sp, color = Soft, textAlign = TextAlign.Center), maxLines = 3)
                         }
                     }
                 }
@@ -256,6 +259,24 @@ class KanaWidget : GlanceAppWidget() {
     private fun fit(text: String, max: Int, width: Float, fontScale: Float) =
         if (text.length < 2) max else minOf(max, (width * 0.95f / text.length / fontScale).toInt())
 
+    /** How wide [text] is next to one Japanese letter. English letters are about half as wide. */
+    private fun wide(text: String, fontScale: Float) = text.sumOf { if (it > '\u2E80') 1.0 else 0.56 }.toFloat().coerceAtLeast(0.5f) * fontScale
+
+    /** [base] grown by [k], but no wider than the card and never under [base]. */
+    private fun line(text: String, base: Float, k: Float, width: Float, fontScale: Float) =
+        minOf(base * k, width * 0.96f / wide(text, fontScale)).coerceAtLeast(base)
+
+    /** Lines that [text] takes at [size]. Words don't fill a line to its end, so it counts on a little less width. */
+    private fun lines(text: String, size: Float, width: Float, fontScale: Float) =
+        wide(text, fontScale).let { if (it * size <= width * 0.96f) 1 else kotlin.math.ceil(it * size / (width * 0.88f)).toInt().coerceAtLeast(2) }
+
+    /** The biggest factor, from 1 to 2, at which [heightAt] still fits in [room]. */
+    private fun grow(room: Float, heightAt: (Float) -> Float): Float {
+        var k = 2f
+        while (k > 1f && heightAt(k) > room) k -= 0.05f
+        return maxOf(1f, k)
+    }
+
     /**
      * The answer side of a kanji or a word: the kanji, romaji and meaning, a line per reading saying when it's used,
      * the parts it's built from, and a memory hint. On a small widget the hint goes first, then the
@@ -277,43 +298,63 @@ class KanaWidget : GlanceAppWidget() {
         else { withParts = take(partsH); withUses = take(usesH); withHint = take(hintH) }
         val narrow = width < 260
 
+        // Whatever is shown grows to fill the card, up to twice the size, each line no wider than the card.
+        val usesText = card.uses.map { u -> (if (narrow) "" else u.whenUsed + ": ") + listOf(u.example, u.gloss).filter { it.isNotEmpty() }.joinToString(" ") }
+        val usesWide = card.uses.indices.maxOfOrNull { wide(card.uses[it].reading, fontScale) * 15 + wide(usesText[it], fontScale) * 12 + 6 } ?: 1f
+        val showNames = !narrow || card.parts.size <= 2
+        val partsWide = card.parts.sumOf { (wide(it.char, fontScale) * 17 + (if (showNames) wide(it.name, fontScale) * 12 + 3 else 0f) + 24).toDouble() }.toFloat().coerceAtLeast(1f)
+        // A word's sentence and its English get a line each once there's room.
+        val cut = card.hint.indices.firstOrNull { it > 0 && card.hint[it] == ' ' && card.hint[it - 1] > '\u2E80' }
+        fun hints(k: Float) = if (isWord && cut != null && k >= 1.2f) listOf(card.hint.take(cut), card.hint.drop(cut + 1)) else listOf(card.hint)
+        fun bigAt(k: Float) = fit(card.front, (big * k).toInt(), width, fontScale)
+        fun noteAt(k: Float) = line(card.note, 13f, k, width, fontScale)
+        fun usesAt(k: Float) = minOf(k, width * 0.96f / usesWide).coerceAtLeast(1f)
+        fun partsAt(k: Float) = minOf(k, width * 0.96f / partsWide).coerceAtLeast(1f)
+        fun hintAt(k: Float) = 12f * k
+        fun hintLines(s: String, k: Float) = lines(s, hintAt(k), width, fontScale)
+        val k = grow(height - 16) { k ->
+            fontScale * (bigAt(k) * 1.35f + noteAt(k) * 1.45f +
+                (if (withUses) card.uses.size * 15 * usesAt(k) * 1.45f else 0f) +
+                (if (withParts) 17 * partsAt(k) * 1.45f else 0f) +
+                (if (withHint) hints(k).sumOf { (hintLines(it, k) * hintAt(k) * 1.45f).toDouble() }.toFloat() else 0f)) + 22 * k
+        }
+        val ku = usesAt(k); val kp = partsAt(k)
+
+        // Lists sit in columns of their own: Glance drops everything after a column's tenth child.
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(card.front, style = TextStyle(fontSize = big.sp, color = Ink, textAlign = TextAlign.Center), maxLines = 1)
-            Text(card.note, style = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
-            if (withUses) {
-                Spacer(GlanceModifier.height(6.dp))
-                card.uses.forEach { u ->
+            Text(card.front, style = TextStyle(fontSize = bigAt(k).sp, color = Ink, textAlign = TextAlign.Center), maxLines = 1)
+            Text(card.note, style = TextStyle(fontSize = noteAt(k).sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
+            if (withUses) Column(GlanceModifier.padding(top = (6 * k).dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                card.uses.forEachIndexed { i, u ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(u.reading, style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink))
+                        Text(u.reading, style = TextStyle(fontSize = (15 * ku).sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
                         Spacer(GlanceModifier.width(6.dp))
-                        Text(
-                            (if (narrow) "" else u.whenUsed + ": ") + listOf(u.example, u.gloss).filter { it.isNotEmpty() }.joinToString(" "),
-                            style = TextStyle(fontSize = 12.sp, color = Soft), maxLines = 1,
-                        )
+                        Text(usesText[i], style = TextStyle(fontSize = (12 * ku).sp, color = Soft), maxLines = 1)
                     }
                 }
             }
             if (withParts) {
-                Spacer(GlanceModifier.height(6.dp))
+                Spacer(GlanceModifier.height((6 * k).dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     card.parts.forEachIndexed { i, part ->
-                        if (i > 0) Text(" + ", style = TextStyle(fontSize = 12.sp, color = Soft))
+                        if (i > 0) Text(" + ", style = TextStyle(fontSize = (12 * kp).sp, color = Soft))
                         Row(
                             GlanceModifier.background(Ground).cornerRadius(10.dp).padding(horizontal = 6.dp, vertical = 2.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(part.char, style = TextStyle(fontSize = 17.sp, color = Ink))
-                            if (!narrow || card.parts.size <= 2) {
+                            Text(part.char, style = TextStyle(fontSize = (17 * kp).sp, color = Ink))
+                            if (showNames) {
                                 Spacer(GlanceModifier.width(3.dp))
-                                Text(part.name, style = TextStyle(fontSize = 12.sp, color = Ink), maxLines = 1)
+                                Text(part.name, style = TextStyle(fontSize = (12 * kp).sp, color = Ink), maxLines = 1)
                             }
                         }
                     }
                 }
             }
-            if (withHint) {
-                Spacer(GlanceModifier.height(4.dp))
-                Text(card.hint, style = TextStyle(fontSize = 12.sp, fontStyle = if (isWord) FontStyle.Normal else FontStyle.Italic, color = if (isWord) Ink else Soft, textAlign = TextAlign.Center), maxLines = 2)
+            if (withHint) Column(GlanceModifier.padding(top = (4 * k).dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                hints(k).forEach {
+                    Text(it, style = TextStyle(fontSize = hintAt(k).sp, fontStyle = if (isWord) FontStyle.Normal else FontStyle.Italic, color = if (isWord) Ink else Soft, textAlign = TextAlign.Center), maxLines = maxOf(2, hintLines(it, k)))
+                }
             }
         }
     }
@@ -329,7 +370,7 @@ class KanaWidget : GlanceAppWidget() {
         val most = when { room > 150 -> 32; room > 100 -> 26; room > 60 -> 20; else -> 14 }
         val whole = fit(s.pre + middle + s.post, most, width, fontScale)
         // A long ending ("、会社に行く。") goes on a second line when one line would be small. The comma stays on the first.
-        val split = s.post.length > 4 && whole < 20 && !low
+        val split = s.post.length > 4 && (whole < 20 || height > 200) && !low
         val first = if (split) s.post.take(1) else s.post
         val big = if (split) fit(s.pre + middle + first, if (room < 130) minOf(most, 17) else most, width, fontScale) else whole
         room -= big * 1.4f * fontScale * (if (split) 2 else 1)
@@ -342,29 +383,52 @@ class KanaWidget : GlanceAppWidget() {
         take(mainSize, mainLines)
         val withKana = !low && take(13)
         val withWhy = !low && shown && take(13)
+        // On a taller card everything grows to fill it, as on the word cards.
+        val longest = s.pre + middle + first
+        fun bigAt(k: Float) = maxOf(big, fit(if (split && s.post.length > longest.length) s.post else longest, (big * k).toInt(), width, fontScale))
+        val oneLine = width * 0.96f / mainWide
+        fun mainTwo(k: Float) = mainLines == 2 || (k > 1f && oneLine < mainSize * k * 0.75f)
+        fun mainAt(k: Float) = if (mainTwo(k)) mainSize * k else minOf(mainSize * k, oneLine).coerceAtLeast(mainSize.toFloat())
+        fun small(text: String, k: Float) = line(text, 13f, k, width, fontScale)
+        val second = if (shown) s.kana else s.help
+        val k = if (low) 1f else grow(height - 16) { k ->
+            fontScale * (bigAt(k) * 1.4f * (if (split) 2 else 1) + mainAt(k) * 1.45f * (if (mainTwo(k)) lines(main, mainAt(k), width, fontScale) else 1) +
+                (if (withKana) small(second, k) * 1.45f else 0f) + (if (withWhy) small(s.why, k) * 1.45f else 0f)) + 24 * (k - 1)
+        }
+        val gap = (8 * (k - 1)).dp
+        val bold = TextStyle(fontSize = bigAt(k).sp, fontWeight = FontWeight.Bold, color = Ink)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Row {
-                Text(s.pre, style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
-                Text(middle, style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Accent), maxLines = 1)
-                Text(first, style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
+                Text(s.pre, style = bold, maxLines = 1)
+                Text(middle, style = TextStyle(fontSize = bigAt(k).sp, fontWeight = FontWeight.Bold, color = Accent), maxLines = 1)
+                Text(first, style = bold, maxLines = 1)
             }
-            if (split) Text(s.post.drop(1), style = TextStyle(fontSize = big.sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
-            if (shown && withKana) Text(s.kana, style = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
-            Text(main, style = TextStyle(fontSize = mainSize.sp, fontWeight = FontWeight.Bold, color = Ink, textAlign = TextAlign.Center), maxLines = mainLines)
-            if (!shown && withKana) Text(s.help, style = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
-            if (withWhy) Text(s.why, style = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
+            if (split) Text(s.post.drop(1), style = bold, maxLines = 1)
+            if (shown && withKana) Text(s.kana, style = TextStyle(fontSize = small(s.kana, k).sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
+            Spacer(GlanceModifier.height(gap))
+            Text(main, style = TextStyle(fontSize = mainAt(k).sp, fontWeight = FontWeight.Bold, color = Ink, textAlign = TextAlign.Center), maxLines = if (mainTwo(k)) 3 else 1)
+            Spacer(GlanceModifier.height(gap))
+            if (!shown && withKana) Text(s.help, style = TextStyle(fontSize = small(s.help, k).sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
+            if (withWhy) Text(s.why, style = TextStyle(fontSize = small(s.why, k).sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
         }
     }
 
     /** What a form is and how it's made, before its first card. */
     @Composable
     private fun IntroCard(intro: Intro, height: Float, width: Float, fontScale: Float) {
+        val title = if (height < 60) 12f else 16f
+        val example = if (height < 60) 14 else if (height < 110) 20 else 26
+        val withLines = height >= 100 * fontScale
+        fun exampleAt(k: Float) = fit(intro.example, (example * k).toInt(), width, fontScale)
+        val k = if (!withLines) 1f else grow(height - 16) { k ->
+            fontScale * (line(intro.title, title, k, width, fontScale) * 1.45f + exampleAt(k) * 1.4f + intro.lines.sumOf { (lines(it, 13 * k, width, fontScale) * 13 * k * 1.45f).toDouble() }.toFloat()) + 12 * k
+        }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(intro.title, style = TextStyle(fontSize = (if (height < 60) 12 else 16).sp, fontWeight = FontWeight.Bold, color = Accent, textAlign = TextAlign.Center), maxLines = 1)
-            Text(intro.example, style = TextStyle(fontSize = fit(intro.example, if (height < 60) 14 else if (height < 110) 20 else 26, width, fontScale).sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
-            if (height >= 100 * fontScale) {
-                Spacer(GlanceModifier.height(4.dp))
-                intro.lines.forEach { Text(it, style = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center), maxLines = 2) }
+            Text(intro.title, style = TextStyle(fontSize = line(intro.title, title, k, width, fontScale).sp, fontWeight = FontWeight.Bold, color = Accent, textAlign = TextAlign.Center), maxLines = 1)
+            Text(intro.example, style = TextStyle(fontSize = exampleAt(k).sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
+            if (withLines) intro.lines.forEach {
+                Spacer(GlanceModifier.height((4 * k).dp))
+                Text(it, style = TextStyle(fontSize = (13 * k).sp, color = Soft, textAlign = TextAlign.Center), maxLines = 3)
             }
         }
     }
@@ -373,8 +437,9 @@ class KanaWidget : GlanceAppWidget() {
     @Composable
     private fun SentencesDone(deck: Deck, bank: Bank, height: Float, width: Float) {
         val context = LocalContext.current
-        val title = TextStyle(fontSize = (if (height < 60 || width < 160) 15 else 20).sp, fontWeight = FontWeight.Bold, color = Accent, textAlign = TextAlign.Center)
-        val soft = TextStyle(fontSize = 13.sp, color = Soft, textAlign = TextAlign.Center)
+        val k = if (height > 250 && width > 280) 1.35f else 1f
+        val title = TextStyle(fontSize = (if (height < 60 || width < 160) 15f else 20 * k).sp, fontWeight = FontWeight.Bold, color = Accent, textAlign = TextAlign.Center)
+        val soft = TextStyle(fontSize = (13 * k).sp, color = Soft, textAlign = TextAlign.Center)
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (Sentences.locked(context, bank)) {
                 Text("Study ${Sentences.VERBS_NEEDED} verbs in 語 first", style = title, maxLines = 2)
@@ -384,25 +449,25 @@ class KanaWidget : GlanceAppWidget() {
             Text("Done for today ✓", style = title, maxLines = 1)
             if (Srs.moreSentences(context, deck)) Text("Tap for ${deck.newPerDay} more", style = soft, maxLines = 1)
             val results = Stats.formResults(context, deck)
-            val rows = ((height - 90) / 20).toInt().coerceIn(0, 5)
+            val rows = ((height - 90 * k) / (20 * k)).toInt().coerceIn(0, 5)
             if (rows < 2 || width < 200) return@Column
             Spacer(GlanceModifier.height(6.dp))
             // The weakest forms are the ones worth seeing, so they stay when there isn't room for all.
-            Column { results.forms.takeLast(rows).forEach { (form, percent) -> FormBar(form, percent, width) } }
-            results.weakest?.let { Text("Work on: $it", style = TextStyle(fontSize = 13.sp, color = Ink), maxLines = 1) }
+            Column { results.forms.takeLast(rows).forEach { (form, percent) -> FormBar(form, percent, width, k) } }
+            results.weakest?.let { Text("Work on: $it", style = TextStyle(fontSize = (13 * k).sp, color = Ink), maxLines = 1) }
         }
     }
 
     @Composable
-    private fun FormBar(form: String, percent: Int, width: Float) {
+    private fun FormBar(form: String, percent: Int, width: Float, k: Float) {
         val color = if (percent < 70) Accent else Soft
-        val full = width - 190
-        Row(GlanceModifier.height(20.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(form, style = TextStyle(fontSize = 12.sp, color = color), maxLines = 1, modifier = GlanceModifier.width(140.dp))
+        val full = width - 190 * k
+        Row(GlanceModifier.height((20 * k).dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(form, style = TextStyle(fontSize = (12 * k).sp, color = color), maxLines = 1, modifier = GlanceModifier.width((140 * k).dp))
             if (full > 20) Box(GlanceModifier.width(full.dp)) {
-                Box(GlanceModifier.width(maxOf(4f, full * percent / 100).dp).height(10.dp).cornerRadius(5.dp).background(color)) {}
+                Box(GlanceModifier.width(maxOf(4f, full * percent / 100).dp).height((10 * k).dp).cornerRadius(5.dp).background(color)) {}
             }
-            Text(" $percent%", style = TextStyle(fontSize = 12.sp, color = color), maxLines = 1)
+            Text(" $percent%", style = TextStyle(fontSize = (12 * k).sp, color = color), maxLines = 1)
         }
     }
 
