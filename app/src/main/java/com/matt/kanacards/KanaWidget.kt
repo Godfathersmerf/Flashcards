@@ -301,6 +301,9 @@ class KanaWidget : GlanceAppWidget() {
         // Whatever is shown grows to fill the card, up to twice the size, each line no wider than the card.
         val usesText = card.uses.map { u -> (if (narrow) "" else u.whenUsed + ": ") + listOf(u.example, u.gloss).filter { it.isNotEmpty() }.joinToString(" ") }
         val usesWide = card.uses.indices.maxOfOrNull { wide(card.uses[it].reading, fontScale) * 15 + wide(usesText[it], fontScale) * 12 + 6 } ?: 1f
+        // On a tall card a form can take two lines: the form and when it's used, then the example and its meaning.
+        val usesExample = card.uses.map { u -> listOf(u.example, u.gloss).filter { it.isNotEmpty() }.joinToString(" ") }
+        val stackedWide = card.uses.indices.maxOfOrNull { maxOf(wide(card.uses[it].reading, fontScale) * 15 + wide(card.uses[it].whenUsed, fontScale) * 12 + 6, wide(usesExample[it], fontScale) * 12) } ?: 1f
         val showNames = !narrow || card.parts.size <= 2
         val partsWide = card.parts.sumOf { (wide(it.char, fontScale) * 17 + (if (showNames) wide(it.name, fontScale) * 12 + 3 else 0f) + 24).toDouble() }.toFloat().coerceAtLeast(1f)
         // A word's sentence and its English get a line each once there's room.
@@ -308,30 +311,33 @@ class KanaWidget : GlanceAppWidget() {
         fun hints(k: Float) = if (isWord && cut != null && k >= 1.2f) listOf(card.hint.take(cut), card.hint.drop(cut + 1)) else listOf(card.hint)
         fun bigAt(k: Float) = fit(card.front, (big * k).toInt(), width, fontScale)
         fun noteAt(k: Float) = line(card.note, 13f, k, width, fontScale)
-        fun usesAt(k: Float) = minOf(k, width * 0.96f / usesWide).coerceAtLeast(1f)
+        fun usesAt(k: Float, stacked: Boolean) = minOf(k, width * 0.96f / (if (stacked) stackedWide else usesWide)).coerceAtLeast(1f)
         fun partsAt(k: Float) = minOf(k, width * 0.96f / partsWide).coerceAtLeast(1f)
         fun hintAt(k: Float) = 12f * k
         fun hintLines(s: String, k: Float) = lines(s, hintAt(k), width, fontScale)
-        val k = grow(height - 16) { k ->
+        fun factor(stacked: Boolean) = grow(height - 16) { k ->
             fontScale * (bigAt(k) * 1.35f + noteAt(k) * 1.45f +
-                (if (withUses) card.uses.size * 15 * usesAt(k) * 1.45f else 0f) +
+                (if (withUses) card.uses.size * (if (stacked) 27 else 15) * usesAt(k, stacked) * 1.45f else 0f) +
                 (if (withParts) 17 * partsAt(k) * 1.45f else 0f) +
-                (if (withHint) hints(k).sumOf { (hintLines(it, k) * hintAt(k) * 1.45f).toDouble() }.toFloat() else 0f)) + 22 * k
+                (if (withHint) hints(k).sumOf { (hintLines(it, k) * hintAt(k) * 1.45f).toDouble() }.toFloat() else 0f)) + 22 * k + (if (stacked) card.uses.size * 6 else 0)
         }
-        val ku = usesAt(k); val kp = partsAt(k)
+        val stacked = withUses && usesAt(factor(true), true) > usesAt(factor(false), false) * 1.15f
+        val k = factor(stacked)
+        val ku = usesAt(k, stacked); val kp = partsAt(k)
 
         // Lists sit in columns of their own: Glance drops everything after a column's tenth child.
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(card.front, style = TextStyle(fontSize = bigAt(k).sp, color = Ink, textAlign = TextAlign.Center), maxLines = 1)
             Text(card.note, style = TextStyle(fontSize = noteAt(k).sp, color = Soft, textAlign = TextAlign.Center), maxLines = 1)
             if (withUses) Column(GlanceModifier.padding(top = (6 * k).dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                card.uses.forEachIndexed { i, u ->
+                card.uses.forEachIndexed { i, u -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(u.reading, style = TextStyle(fontSize = (15 * ku).sp, fontWeight = FontWeight.Bold, color = Ink), maxLines = 1)
                         Spacer(GlanceModifier.width(6.dp))
-                        Text(usesText[i], style = TextStyle(fontSize = (12 * ku).sp, color = Soft), maxLines = 1)
+                        Text(if (stacked) u.whenUsed else usesText[i], style = TextStyle(fontSize = (12 * ku).sp, color = Soft), maxLines = 1)
                     }
-                }
+                    if (stacked) Text(usesExample[i], style = TextStyle(fontSize = (12 * ku).sp, color = Ink), maxLines = 1, modifier = GlanceModifier.padding(bottom = 6.dp))
+                } }
             }
             if (withParts) {
                 Spacer(GlanceModifier.height((6 * k).dp))
