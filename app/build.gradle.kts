@@ -41,8 +41,12 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
-            // Say in the build log what a failed test found.
-            all { it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL } }
+            all {
+                // Say in the build log what a failed test found.
+                it.testLogging { exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+                // Google's copy of Maven Central, which refuses Robolectric's big Android file (429) when busy.
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+            }
         }
     }
     kotlinOptions { jvmTarget = "17" }
