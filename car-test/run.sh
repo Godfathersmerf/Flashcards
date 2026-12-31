@@ -40,10 +40,14 @@ shot 01-home
 adb shell am start --user current -a android.car.intent.action.MEDIA_TEMPLATE -e android.car.intent.extra.MEDIA_COMPONENT com.matt.kanacards/com.matt.kanacards.PlayerService
 sleep 12; shot 02-opened; dump 02-opened
 tap "Flash cards"; sleep 4; shot 03-list; dump 03-list
-adb shell screenrecord --time-limit 60 /sdcard/play.mp4 & REC=$!
-tap "Kanji and words"; sleep 2
-for i in $(seq -w 1 24); do shot "04-play-$i"; sleep 1; done
-dump 04-play
-wait $REC; adb pull /sdcard/play.mp4 out/play.mp4
+tap "Kanji and words"; sleep 3
+now() { adb shell dumpsys media_session | grep -A20 "package=com.matt.kanacards" | grep -oE "state=[A-Z]+\([0-9]\)|description=.*" | tr '\n' ' '; echo " <- $1"; }
+now start; shot 05-start
+adb shell input tap 713 471; sleep 1; now next; shot 05-next
+adb shell input tap 713 471; sleep 1; now next2; shot 05-next2
+adb shell input tap 367 471; sleep 1; now back; shot 05-back
+adb shell input tap 540 471; sleep 1; now pause; shot 05-pause
+sleep 8; now "8 s later"
+adb shell input tap 540 471; sleep 1; now play; shot 05-play
 adb shell dumpsys media_session | grep -A25 -i kana | head -60
 adb logcat -d | grep -iE "kanacards|AndroidRuntime" | tail -60
