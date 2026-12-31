@@ -30,14 +30,27 @@ class PlayerTest {
         assertTrue(s.children(PlayerService.ROOT).all { it.isBrowsable })
         val items = s.children(PlayerService.FOLDER)
         assertTrue(items.all { it.isPlayable })
-        assertEquals(listOf("Today's cards") + CardStore.decks(app).filter { it.bank == null }.map { it.name }, items.map { it.description.title.toString() })
+        assertEquals(listOf("Kanji and words") + CardStore.decks(app).filter { it.bank == null }.map { it.name }, items.map { it.description.title.toString() })
+    }
+
+    @Test fun playsKanjiAndWordsUnlessYouPickKana() {
+        val s = Robolectric.setupService(PlayerService::class.java)
+        val decks = CardStore.decks(app)
+        fun playing() = s.list.map { decks[it.deck].name }
+        assertEquals(setOf("Kanji N5", "Kanji N4", "Words"), playing().toSet())
+        assertEquals("every deck gets a turn at the start", 3, playing().take(3).toSet().size)
+        s.start(PlayerService.DECK + 1)
+        assertEquals(setOf("Katakana"), playing().toSet())
+        s.start(PlayerService.TODAY)
+        assertEquals(setOf("Kanji N5", "Kanji N4", "Words"), playing().toSet())
+        s.pause()
     }
 
     @Test fun showsTheCardThenTheAnswerAndSkips() {
         Speaker.setUsesGoogle(app, false)
         val s = Robolectric.setupService(PlayerService::class.java)
         assertFalse(s.playing)
-        s.play()
+        s.start(PlayerService.DECK + 0) // Hiragana
         shadowOf(Looper.getMainLooper()).idle()
         assertTrue(s.playing)
         assertEquals("あ", s.title)

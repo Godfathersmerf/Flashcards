@@ -45,7 +45,8 @@ class PlayerService : MediaBrowserService() {
     private var noisyOn = false
 
     private var listId = TODAY
-    private var list: List<CardRef> = emptyList()
+    internal var list: List<CardRef> = emptyList()
+        private set
     private var pos = 0
     private var shown = false
     /** The title now on the player. */
@@ -109,7 +110,7 @@ class PlayerService : MediaBrowserService() {
         FOLDER -> {
             val decks = decks()
             val today = decks.mapIndexed { i, d -> Srs.todaysQueue(this, d, i).size }
-            val items = mutableListOf(item(TODAY, "Today's cards", "${today.sum()} cards, all decks", MediaItem.FLAG_PLAYABLE))
+            val items = mutableListOf(item(TODAY, "Kanji and words", "${usual(decks).sumOf { today[it] }} for today", MediaItem.FLAG_PLAYABLE))
             decks.forEachIndexed { i, d -> items += item(DECK + i, d.name, "${today[i]} for today", MediaItem.FLAG_PLAYABLE) }
             items
         }
@@ -124,12 +125,16 @@ class PlayerService : MediaBrowserService() {
     /** Sentences are left out: hearing one would give its answer away. They come last, so the other decks keep their numbers. */
     private fun decks() = CardStore.decks(this).filter { it.bank == null }
 
-    /** Today's cards first, then the ones already learned, mixed. */
+    /** What plays unless you pick a deck: every deck but hiragana and katakana, whose cards have no meaning. */
+    private fun usual(decks: List<Deck>) = decks.indices.filter { d -> decks[d].cards.any { it.meaning.isNotEmpty() } }
+
+    /** Today's cards first, taking turns between the decks so a short drive has some of each, then the ones already learned, mixed. */
     private fun load(id: String) {
         val decks = decks()
         val only = id.removePrefix(DECK).toIntOrNull()?.takeIf { it in decks.indices }
-        val which = if (only != null) listOf(only) else decks.indices.toList()
-        val today = which.flatMap { d -> Srs.todaysQueue(this, decks[d], d).map { CardRef(d, it) } }
+        val which = if (only != null) listOf(only) else usual(decks)
+        val today = which.flatMap { d -> Srs.todaysQueue(this, decks[d], d).mapIndexed { turn, i -> turn to CardRef(d, i) } }
+            .sortedBy { it.first }.map { it.second }
         val known = which.flatMap { d -> Srs.known(this, decks[d]).map { CardRef(d, it) } }.shuffled()
         listId = if (only != null) id else TODAY
         list = (today + known).distinct().ifEmpty { which.flatMap { d -> decks[d].cards.indices.map { CardRef(d, it) } } }
@@ -203,6 +208,13 @@ class PlayerService : MediaBrowserService() {
         if (was) play() else publish()
     }
 
+    internal fun start(id: String) {
+        job?.cancel()
+        job = null
+        load(id)
+        play()
+    }
+
     private inner class Controls : MediaSession.Callback() {
         override fun onPlay() = play()
         override fun onPause() = pause()
@@ -214,16 +226,10 @@ class PlayerService : MediaBrowserService() {
         override fun onSkipToNext() = skip(1)
         override fun onSkipToPrevious() = skip(-1)
         override fun onPlayFromMediaId(mediaId: String, extras: Bundle?) = start(mediaId)
-        /** "Play kanji on Kana Cards". Anything it doesn't know plays today's cards. */
+        /** "Play kanji on Kana Cards". Anything it doesn't know plays kanji and words. */
         override fun onPlayFromSearch(query: String?, extras: Bundle?) {
             val i = decks().indexOfFirst { query.orEmpty().contains(it.name.substringBefore(' '), ignoreCase = true) }
             start(if (i >= 0) DECK + i else TODAY)
-        }
-        private fun start(id: String) {
-            job?.cancel()
-            job = null
-            load(id)
-            play()
         }
     }
 
