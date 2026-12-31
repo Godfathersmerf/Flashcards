@@ -25,6 +25,7 @@ class MainActivity : Activity() {
     private lateinit var voiceStatus: TextView
     private lateinit var cardStatus: TextView
     private lateinit var statsText: TextView
+    private lateinit var difficultText: TextView
     private lateinit var formBars: LinearLayout
     private lateinit var voiceChoice: Button
     private lateinit var clipStatus: TextView
@@ -89,6 +90,12 @@ class MainActivity : Activity() {
             scope.launch { redrawAll(this@MainActivity) }
         }
         showWordsChoice()
+
+        text("Difficult cards", 20f)
+        text("Tap Difficult (or 🚩 on a smaller widget) to mark the card you're on. It then needs ${Srs.DIFFICULT_RIGHT} right answers in a row before it counts as known, " +
+            "and a miss starts the count over. It keeps coming round, a few cards apart, and carries on the next day if you stop. " +
+            "Once it passes, the mark clears itself and the card is back the next day. Tap the mark again to take it off.", 15f, "#CBCFBB")
+        difficultText = text("", 15f)
 
         text("In the car", 20f)
         text("Kana Cards shows up in Android Auto as a music app: the card fills the player, then the answer is spoken. " +
@@ -217,6 +224,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         statsText.text = Stats.summary(this)
+        val marked = CardStore.decks(this).flatMap { d -> d.cards.mapNotNull { x -> Srs.difficult(this, d, x)?.let { "${x.front} $it/${Srs.DIFFICULT_RIGHT}" } } }
+        difficultText.text = if (marked.isEmpty()) "No cards marked now." else "Marked now: " + marked.joinToString(" · ")
         showForms()
         cardStatus.text = countText()
         showClipStatus()

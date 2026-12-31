@@ -39,7 +39,7 @@ class SentencesTest {
 
     /** Srs keeps its cards in memory, so each test starts and ends with it empty. */
     @Before @After fun forget() {
-        for (name in listOf("cards", "newDone", "extraNew", "rightToday")) {
+        for (name in listOf("cards", "newDone", "extraNew", "rightToday", "difficult")) {
             val f = Srs::class.java.getDeclaredField(name).apply { isAccessible = true }
             (f.get(Srs) as HashMap<*, *>).clear()
         }
