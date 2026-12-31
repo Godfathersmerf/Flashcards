@@ -1,0 +1,37 @@
+name: Car emulator pictures
+
+# Plays the published Kana Cards in Google's car emulator (Android Automotive) and saves what the screen shows.
+on:
+  push:
+    branches-ignore: [main]
+    paths: ["car-test/**", ".github/workflows/car-emulator.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: car-emulator
+  cancel-in-progress: true
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Let the emulator use the machine's virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Play the cards and record the screen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash car-test/run.sh
+      - name: Publish the pictures
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip -qr car-screens.zip out
+          gh release delete kana-car-screens --yes --cleanup-tag || true
+          gh release create kana-car-screens car-screens.zip --target "$GITHUB_SHA" --prerelease --latest=false --title "Kana Cards car emulator pictures" --notes "Pictures from a test run. Nothing to install."
