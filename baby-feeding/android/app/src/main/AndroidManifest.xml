@@ -24,23 +24,15 @@
 
         </activity>
 
-        <!-- "Hey Google, open Baby Log". Gemini opens apps by their name, so this one needs its own. -->
+        <!-- Listens for a spoken command, over the app. -->
         <activity
             android:name=".Voice"
-            android:label="@string/voice_name"
-            android:icon="@mipmap/ic_voice"
-            android:roundIcon="@mipmap/ic_voice"
             android:theme="@style/AppTheme.Voice"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|density"
             android:launchMode="singleTask"
             android:taskAffinity=""
             android:excludeFromRecents="true"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:exported="false" />
 
         <receiver android:name=".BabyWidget" android:exported="false" android:label="Baby Feeding">
             <intent-filter>

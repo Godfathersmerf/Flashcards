@@ -302,6 +302,18 @@ public class WidgetTest {
         v.destroy();
     }
 
+    @Test
+    public void onlyGeminiStartsListening() {
+        android.net.Uri gemini = android.net.Uri.parse("android-app://com.google.android.googlequicksearchbox"), home = android.net.Uri.parse("android-app://com.google.android.apps.nexuslauncher");
+        android.content.Intent open = new android.content.Intent(android.content.Intent.ACTION_MAIN);
+        assertTrue(Voice.askedFor(open, gemini));
+        assertTrue(Voice.askedFor(open, android.net.Uri.parse("android-app://com.google.android.apps.bard")));
+        assertFalse("icon", Voice.askedFor(open, home));
+        assertFalse("unknown", Voice.askedFor(open, null));
+        assertFalse("widget", Voice.askedFor(new android.content.Intent("open.fed").putExtra("open", "fed"), gemini));
+        assertFalse("recent apps", Voice.askedFor(new android.content.Intent(open).addFlags(android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY), gemini));
+    }
+
     private static android.content.Intent heard(String words) {
         return new android.content.Intent().putStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS, new java.util.ArrayList<>(Collections.singletonList(words)));
     }
