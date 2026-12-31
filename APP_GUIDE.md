@@ -8,14 +8,16 @@ Instructions for an AI agent that is building or updating one of the owner's And
 2. **Have a home screen widget** that can do the app's main job without opening the app.
 3. **Be shareable, if that makes sense for what it does.**
 
+**Starting a new app?** Ask the owner the [questions for a new app](#questions-to-ask-for-a-new-app) first. They cover features that are already built and can be reused, such as Android Auto.
+
 Two working apps in this public repository are the reference. Copy from them instead of starting from nothing:
 
 | App | Where | Built with | Good example of |
 |---|---|---|---|
-| Kana Cards | [`app/`](https://github.com/Godfathersmerf/Flashcards/tree/main/app) | Kotlin, Glance widget | Learning app, sound, stats, spaced review |
-| Baby Feeding | [`baby-feeding/`](https://github.com/Godfathersmerf/Flashcards/tree/main/baby-feeding) | One HTML file in Capacitor, plus Java | Two phones sharing one log, live timers on a widget, reminders |
+| Kana Cards | [`app/`](https://github.com/Godfathersmerf/Flashcards/tree/main/app) | Kotlin, Glance widget | Learning app, sound, stats, spaced review, Android Auto |
+| Baby Feeding | [`baby-feeding/`](https://github.com/Godfathersmerf/Flashcards/tree/main/baby-feeding) | One HTML file in Capacitor, plus Java | Two phones sharing one log, live timers on a widget, reminders, voice, scanning |
 
-**Contents:** [1. Where to start](#1-where-to-start) · [2. The checklist](#2-the-checklist) · [3. Design philosophy](#3-design-philosophy) · [4. Look and wording](#4-look-and-wording) · [5. Choosing how to build it](#5-choosing-how-to-build-it) · [6. Self-update](#6-self-update) · [7. Widget](#7-widget) · [8. Sharing](#8-sharing) · [9. Data](#9-data) · [10. Learning apps](#10-learning-apps) · [11. Building, testing, releasing](#11-building-testing-releasing) · [12. Publishing on Google Play](#12-publishing-on-google-play) · [13. What to report back](#13-what-to-report-back) · [14. Known traps](#14-known-traps)
+**Contents:** [1. Where to start](#1-where-to-start) · [2. The checklist](#2-the-checklist) · [3. Design philosophy](#3-design-philosophy) · [4. Look and wording](#4-look-and-wording) · [5. Choosing how to build it](#5-choosing-how-to-build-it) · [6. Self-update](#6-self-update) · [7. Widget](#7-widget) · [8. Sharing](#8-sharing) · [9. Data](#9-data) · [10. Learning apps](#10-learning-apps) · [11. Building, testing, releasing](#11-building-testing-releasing) · [12. Publishing on Google Play](#12-publishing-on-google-play) · [13. What to report back](#13-what-to-report-back) · [14. Known traps](#14-known-traps) · [15. Optional features to reuse](#15-optional-features-to-reuse)
 
 ---
 
@@ -26,8 +28,9 @@ Two working apps in this public repository are the reference. Copy from them ins
 | What your project has | What to do |
 |---|---|
 | An Android app that builds an APK | Go through the [checklist](#2-the-checklist), fix what fails, then [report](#13-what-to-report-back). |
-| An app that is planned or half built | Build it to this guide. |
+| An app that is planned or half built | Ask the [questions below](#questions-to-ask-for-a-new-app), then build it to this guide. |
 | A widget or page that runs inside the Claude app, not an APK | Self-update doesn't apply, because it is updated by republishing it. Follow sections 3 and 4, and report it as "not an APK". Don't turn it into an app unless the owner asks. |
+| A game, a simulator or another page for the browser | Skip self-update and the native widget until the owner asks for an app. Sections 3, 4, 9 and the testing part of 11 still apply. |
 | No app | Report that and stop. |
 
 **Then, before you change an existing app:**
@@ -37,6 +40,35 @@ Two working apps in this public repository are the reference. Copy from them ins
 - Make the smallest change that meets the checklist. This guide is not a reason to restyle or rewrite an app that works.
 
 Your own project's instructions, and what the owner tells you, win over this guide.
+
+### Questions to ask for a new app
+
+The owner wants to be asked about the features that earlier apps already have, for example "Should this have Android Auto?" Do this once, when a new app starts:
+
+1. Go through the table and drop every row that plainly doesn't fit the app.
+2. Put what is left to the owner in **one short message**: a yes/no question each, with your suggestion first. Six questions at most.
+3. Start on the standard parts while you wait. Build an optional feature only after a yes.
+4. Write the answers in your project's notes, so that nobody asks again. "Not now" goes on the "next" list.
+
+For an app that already exists, don't send the list. Mention a feature only when it solves something the owner brings up.
+
+| Ask | Suggest yes when | How |
+|---|---|---|
+| Should the code be public or private? | Always ask, before the first release, because the updater depends on it | [Where phones download from](#where-phones-download-from) |
+| Should this have Android Auto? | It can be used by listening: cards, notes, lists read aloud | [Android Auto](#android-auto) |
+| Should it speak, and by itself? | Pronunciation matters, or eyes and hands are busy | [Sound and autoplay](#sound-and-autoplay) |
+| Should "Hey Google" work with it? | It logs something while hands are full | [Voice commands](#voice-commands) |
+| Will someone else use the same data? | Two people act on the same facts | [Sharing](#8-sharing) |
+| Should missed items come back until you know them? | It teaches something | [Learning apps](#10-learning-apps) |
+| Which numbers do you want to see? | It logs or tests anything | [Learning apps](#10-learning-apps), [Data](#9-data) |
+| Should it remind you? | Something is due at a time | [Reminders](#reminders) |
+| Should it scan barcodes or labels? | The owner would otherwise type from a package | [Scanning](#scanning) |
+| Should it use AI? | Free text has to be written or sorted, and the app still works without it | [AI features](#ai-features) |
+| Should it be on the App Updater list? | Always, for an app with a signed APK | [App Updater](#app-updater) |
+
+Self-update and the widget are standard, so don't ask about those.
+
+Example: "Before I start on the vocabulary app: 1. Can the code be public? I'd say yes, because then it updates itself with no setup. 2. Should missed words come back until you get them right three times? I'd say yes. 3. Should it say each word when you show the answer? I'd say yes. 4. Should it play in Android Auto? I'd say yes, since it works by listening. I'll start on the cards and the widget now."
 
 ## 2. The checklist
 
@@ -54,6 +86,7 @@ An app meets the standard when every **must** is true. Check the code and the pu
 **Widget (must, unless a widget makes no sense for the app)**
 - [ ] The app's main job can be done from the widget.
 - [ ] It fits several sizes, and the important part stays visible at the smallest.
+- [ ] It fills a large widget with bigger text and useful information, not empty space.
 - [ ] It works with no internet.
 - [ ] It stays right when the app is closed, the phone restarts and midnight passes.
 
@@ -88,6 +121,8 @@ These come from what the owner asked for, corrected and approved while the refer
 
 **Point to the next step.** Fill the button that makes sense now and outline the others. The filled one changes with the state.
 
+**Keep the next thing on top** (a suggestion from a project, not the owner's words). In a checklist, a finished item stays where it is until midnight, so that a wrong tick is easy to undo, and then moves to the end. "Start over" needs a second tap.
+
 **The app does the bookkeeping.** Nothing needs saving by hand. Export exists for looking at the data elsewhere and is labeled optional.
 
 **Never lose history.** Keep a dated log of every raw event, so that new statistics can be worked out later. "Clear" hides entries from a list. It doesn't delete them or change the totals.
@@ -96,7 +131,11 @@ These come from what the owner asked for, corrected and approved while the refer
 
 **Work offline, and fail softly.** Download what the widget needs while the app is open. Have a fallback for anything that depends on a service, and show the last problem in the app so that the owner can send it to you.
 
-**Be honest about testing.** If it ran only in tests or a simulator, say so. Ask the owner to try the one or two things most likely to fail on a real phone.
+**Show it before you ship it.** For a visible change, give the owner a page they can tap through, and wait for their yes. See [Show a preview first](#show-a-preview-first).
+
+**One app, not two.** Add a feature to the app it belongs to. The owner turned down a second icon for voice commands.
+
+**Be honest about testing.** If it ran only in tests or a simulator, say so, also in each release note. Ask the owner to try the one or two things most likely to fail on a real phone.
 
 **Free and private by default.** No accounts, ads, tracking or paid services. If data must leave the phone, encrypt it first.
 
@@ -107,6 +146,8 @@ These come from what the owner asked for, corrected and approved while the refer
 - Flat color. No gradients, no shadows.
 - One color family per app: a deep ground, a darker box on it, one light accent, soft text, and one warning color. Give each app its own family so that widgets are easy to tell apart.
 - Rounded boxes (16 to 24 dp) and pill buttons. The main button is filled with the accent and the others are quieter.
+- Buttons that open another service may use that service's color and symbol, so that they are easy to tell apart. The owner asked for this.
+- **Put the most used controls in the bottom half**, within reach of the thumb, and rare ones at the top. Keep the number of buttons small and move extras to a ⋮ menu. The owner asked for both after using an app. Controls keep their place when the state changes.
 - The system font. The main number is large and bold, with digits of equal width so that a timer doesn't jump.
 - Use simple line icons with a text label. An icon alone is fine only when its meaning is obvious.
 - Never use color as the only signal. "Expired" is a word and a color.
@@ -131,6 +172,8 @@ Palettes already in use, as examples of the pattern:
 - Say what happened and what to do next: "Allow Kana Cards to install updates, then come back and tap Install again."
 - Write empty states as sentences: "Nothing logged in 7 days."
 - Tell people their data is safe when they might wonder: "Your log stays."
+- Describe a benefit as something the person will notice ("every 3rd one is free"), not as a percentage.
+- Handle one and many: "1 card", "2 cards".
 - Use the phone's local time and a 12-hour clock with weekday names when it isn't today.
 
 ## 5. Choosing how to build it
@@ -146,6 +189,8 @@ A page inside Capacitor can't run while the app is closed. Its widget, reminders
 
 **Basics that suit both**
 
+- Ask for a permission only when a feature needs it.
+- Keep the rules in their own tested module, apart from the screens and the widget.
 - Minimum Android 8 (`minSdk 26`). Use a current `targetSdk`.
 - Application id `com.<owner's short name>.<appname>`. It can never change once the app is installed, because Android would treat it as a different app.
 - Keep content, such as cards or lists, in one JSON file with a `version` number.
@@ -384,6 +429,8 @@ versionName = "1.0." + (System.getenv("BUILD_NUMBER") ?: "0")
 **What goes on it**
 
 - The one fact that matters now, today's summary, and buttons for the actions used most.
+- The same layout as the app screen, so that both are learned once. The owner asked for this. Change them together.
+- Errors in a status line that opens the app: a few words on a small widget, a full sentence on a large one.
 - Undo, if the widget logs anything. Undoing something another person logged takes a second tap.
 - A tap on the background opens the app. A tap on "Other" opens the exact field that is needed.
 
@@ -392,18 +439,26 @@ versionName = "1.0." + (System.getenv("BUILD_NUMBER") ?: "0")
 - Make it resizable both ways, and design for the smallest size first.
 - Decide what disappears as it shrinks: charts first, then secondary lines, never the main fact or the main buttons.
 - When two things compete for the only space, show the one that matters now.
+- **Expect very large widgets.** The owner keeps them near full screen: about 428 by 704 dp and 376 by 620 dp, in dark mode. Ask for a screenshot of the real one and test at that size.
+- **Fill the space.** Let text grow with the card, up to about twice its size, and never below 15 sp for anything to be read. The owner found small text on a big widget very hard to read. See `fit` and `grow` in [`KanaWidget.kt`](https://github.com/Godfathersmerf/Flashcards/blob/main/app/src/main/java/com/matt/kanacards/KanaWidget.kt), and [`TextSizeTest.kt`](https://github.com/Godfathersmerf/Flashcards/blob/main/app/src/test/java/com/matt/kanacards/TextSizeTest.kt), which checks that nothing is cut off.
+- When there is still room, add useful content such as past entries or a chart. Baby Feeding switches to a bigger layout from 370 dp high.
+- Keep the buttons in view at every size and with large system text. On a narrow widget, use one button that steps through the tabs.
 - Set a sensible default (`targetCellWidth` and `targetCellHeight`), a short description and a preview.
 
 **Limits of Android widgets, and what to do about them**
 
 | Limit | What to do |
 |---|---|
+| Taps only. A long press belongs to the launcher, and dragging doesn't work | Use step buttons, or let a tap open a small panel over the home screen for sliders and hold-to-repeat. |
+| Redrawing can swallow a quick tap | Redraw only when something changed. |
 | No typing | Offer three suggested values, and "Other" to open the app on that field. |
 | `updatePeriodMillis` can't be under 30 minutes | Redraw after every tap and data change. Use `AlarmManager.setWindow` without waking the phone for bars, for midnight and for state changes. |
 | You can't redraw every second | Use a `Chronometer` view. It counts up or down by itself. |
 | Only some views are allowed | Draw charts into a bitmap. |
 | A tap runs in the background, where internet may be blocked | Save the tap first. Download what the widget needs while the app is open, and send data with a job. |
 | A receiver has about 10 seconds | Do long work in a job. |
+| Glance silently drops everything after the 10th child of a row or column | Nest rows and columns, with one child for each tab or line. |
+| The next tap waits until the last one has finished | Finish quickly. Play sound and do slow work outside the tap. |
 | Two buttons can end up doing the same thing | Android ignores extras when it compares `PendingIntent`s. Give each its own action or request code. |
 
 **Glance or RemoteViews?** Glance is shorter to write and suits buttons and text. Plain `RemoteViews` is the better choice when you need live timers. Examples: [`KanaWidget.kt`](https://github.com/Godfathersmerf/Flashcards/blob/main/app/src/main/java/com/matt/kanacards/KanaWidget.kt) and [`BabyWidget.java`](https://github.com/Godfathersmerf/Flashcards/blob/main/baby-feeding/android/app/src/main/java/com/matt/babyfeeding/BabyWidget.java).
@@ -412,7 +467,9 @@ versionName = "1.0." + (System.getenv("BUILD_NUMBER") ?: "0")
 
 - Rebuild alarms after a restart, an app update, and a time or time zone change.
 - A temporary row, such as suggested values, closes by itself after about a minute.
-- Put an "Add the widget to my home screen" button in the app (`requestPinAppWidget`).
+- Put an "Add the widget to my home screen" button in the app (`requestPinAppWidget`), with written steps for launchers that don't support it.
+- An app can have several widgets: a full one, and small ones for a single job.
+- If a card can also be answered outside the widget, such as in the car, redraw the widget afterwards. Otherwise it shows an answered card, and a tap counts twice.
 - Sound can play from the widget of a real app. Keep the process alive until it ends, and save the clips in advance.
 
 ## 8. Sharing
@@ -437,9 +494,10 @@ The Baby Feeding app does this without a server to run, on the free plan of the 
 
 - **The phone comes first.** Each phone has the full log and works offline. Sync only exchanges changes.
 - **Entries don't change.** Each has a random id. An edit is an undo of the old entry plus a new one.
+- **New fields need care.** An older version drops a field it doesn't know. Fetch the whole log once after an update that adds one.
 - **An undone entry stays as a marker**, and undo always wins. Otherwise a phone that was offline would bring it back.
 - **Encrypt on the phone.** Use AES-GCM with a new 12-byte IV for each entry and the entry id as additional data. Make a random 32-byte secret, and derive both the encryption key and the room name from it with SHA-256 and different prefixes. The database then sees neither the content nor the secret.
-- **Joining is one paste.** The invite contains the database address and the secret. Say clearly that anyone with the invite can read and add entries. One person can't be removed without starting again with a new secret.
+- **Joining is one paste or one QR code.** The invite contains the database address and the secret. Say clearly that anyone with the invite can read and add entries. One person can't be removed without starting again with a new secret.
 - **Fetch by server time.** Remember the last server timestamp and ask again from 5 minutes before it, so nothing is missed.
 - **Sync at the right times:** live while the app is open, right after a widget tap, and otherwise about every 15 minutes, which is the shortest Android allows for a regular job. Tell the owner about that delay.
 - **Show who did what**, and ask twice before undoing someone else's entry.
@@ -456,10 +514,15 @@ The invite, the database address and the secret are private. Keep them out of co
 
 - Save after every action, without a Save button. Small apps can use a JSON file in the app's private storage. Use SQLite when there are many entries or when both the app and background code write.
 - Write from one place at a time, using a lock or a transaction. Widget taps and the app can overlap.
-- **An update must never lose data.** Give the format a version, or let new fields have defaults. When a feature needs new data, work out a starting point from what is there. When Kana Cards added review dates, cards already answered correctly counted as learned.
-- Log raw events with date and time. Work out totals from them.
+- **An update must never lose data.** Give the format a version, or let new fields have defaults. When a feature needs new data, work out a starting point from what is there. When Kana Cards added review dates, cards already answered correctly counted as learned. Keep a file saved by an older version as a test.
+- **Ids are forever.** Saved progress hangs on them, so never change, reorder or reuse the id of a card or item. Changing a list keeps the progress of the items that stay.
+- **One owner for each kind of data.** If two apps need the same data, one app keeps it and the other reads it. That is simpler than syncing both ways. A failed or empty read changes nothing and keeps the last good copy.
+- If the app and the widget both save progress with their own code, have a test compare the results.
+- Make rows in a log tappable: edit, remove, add one before or after, and undo. The owner asked for this in place of a plain list.
+- Log raw events with date and time. Work out totals from them. An undo or untick has a date too.
 - Use the phone's local calendar day. Split anything that crosses midnight between the two days.
-- Export to a file the owner can open, such as CSV or JSON. If the data matters, offer a backup that can be restored, and make restoring the same file twice harmless.
+- Export to a file the owner can open, such as CSV or JSON. If the data matters, offer a backup that can be restored, and make restoring the same file twice harmless. Loading a file adds to the data and never replaces it. Save a copy by itself before a big change.
+- Personal data stays out of the repository.
 
 ## 10. Learning apps
 
@@ -475,9 +538,19 @@ The owner asked for these in any future flash card or study app.
 
 **Keep a dated log of every answer** in a JSON file inside the app, with optional export.
 
-**Review schedule:** a card you get right comes back after 1 day, then about 3, 8 and 20 days, each about 2.5 times longer, up to 180. A missed card comes back the same day and starts over. Introduce about 10 new cards a day for each deck, with a button for more.
+**Review schedule:** a card you get right comes back after 1 day, then about 3, 8 and 20 days, each about 2.5 times longer, up to 180. Introduce about 10 new cards a day for each deck (5 for whole words), with a button for more.
 
-**Sound:** the owner prefers Google Translate's voice, with the phone's own voice as the fallback. That link is unofficial and may stop working, so save the clips while the app is open and never depend on it alone.
+**Missed cards need three passes.** Any miss raises the card's difficulty by one, and it must then be answered right three times in a row before it leaves the day's cards. Repeats come about 5 cards apart, and an unfinished count carries over to the next day. The owner wants this to be automatic for everything missed: no "difficult" button and no way to skip it. After the third pass the card comes back the next day and keeps its difficulty. The count is `PASSES` in `Srs.kt`, tested in [`MissedTest.kt`](https://github.com/Godfathersmerf/Flashcards/blob/main/app/src/test/java/com/matt/kanacards/MissedTest.kt).
+
+**Teach the thing in use, not only the thing.** The owner asked for words and how they are used, not isolated characters:
+
+- An answer says when each reading is used, what the parts are, and gives a memory hint. A small widget drops the hint first.
+- Keep one bank of words and reuse it. Kana Cards builds its sentences from words that were already studied, and introduces one new grammar form at a time, with an explanation first. See [`Sentences.kt`](https://github.com/Godfathersmerf/Flashcards/blob/main/app/src/main/java/com/matt/kanacards/Sentences.kt).
+- Separate tabs for separate kinds of card. Inside a tab the app picks what to practice, without a menu of modes.
+
+**Ideas to offer, not decided by the owner:** give weak topics more of the new cards, while due cards still come first. After a missed drill, bring forward the cards that teach it. Draw new numbers each time for calculated questions, and check the answers with a second method. Give every answer a short "why". Write your own questions instead of copying published ones.
+
+**Sound:** the owner prefers Google Translate's voice, with the phone's own voice as the fallback. That link is unofficial and may stop working, so save the clips while the app is open and never depend on it alone. To speak answers by themselves, see [Sound and autoplay](#sound-and-autoplay).
 
 Code: [`Stats.kt`](https://github.com/Godfathersmerf/Flashcards/blob/main/app/src/main/java/com/matt/kanacards/Stats.kt), [`Srs.kt`](https://github.com/Godfathersmerf/Flashcards/blob/main/app/src/main/java/com/matt/kanacards/Srs.kt), [`Speaker.kt`](https://github.com/Godfathersmerf/Flashcards/blob/main/app/src/main/java/com/matt/kanacards/Speaker.kt).
 
@@ -491,6 +564,47 @@ Code: [`Stats.kt`](https://github.com/Godfathersmerf/Flashcards/blob/main/app/sr
 - Draw the widget in a Robolectric test at several sizes, and look at the pictures. See [`WidgetTest.java`](https://github.com/Godfathersmerf/Flashcards/blob/main/baby-feeding/android/app/src/test/java/com/matt/babyfeeding/WidgetTest.java).
 - For sync, run two simulated phones against the Firebase emulator. Include one that was offline.
 - Test an update that starts with data saved by the previous version.
+
+### Show a preview first
+
+The owner asked to see a web version before a change goes to the phone, and to approve feature by feature.
+
+- Make **a page to tap through**, not a video and not only pictures. Use the real size, colors and content of the widget.
+- If there are several features, show each one separately with "Approve" and "Change it".
+- For a change to all content, make one example first and apply it to the rest after a yes. One kanji card was approved before the other 243 were written.
+- Say that it is a mock-up, and what may look different in the real app.
+- Publish it privately, for example as a Claude artifact. Update the same page after feedback, so that the link stays the same.
+- A yes to the preview isn't a yes to the release, unless the owner says so.
+
+### Pages for the browser
+
+- For a simulator, offer a short "things to try" list, one button for each. Say in one line what is happening now, and say in the app what is simplified.
+- Offer pause and speeds, a light and a dark look, large buttons, visible focus and less motion for people who ask for it.
+- For a game or anything that unlocks, make a demo build with everything open, and keep its data apart from the real data.
+- Fix random values in tests.
+
+### Emulators on GitHub
+
+GitHub's Linux machines can run an Android emulator, which helps when your own environment can't. Turn on KVM access first (a `udev` rule for `/dev/kvm`). Set `ANDROID_AVD_HOME`, or the emulator may not find the device you made. Give every `adb` wait a time limit. Type long text in short pieces.
+
+- **Real installs:** App Updater's [`try_it.py`](https://github.com/Godfathersmerf/Flashcards/blob/claude/project-thread-f1fn7t/updater/test/try_it.py) and [`updater.yml`](https://github.com/Godfathersmerf/Flashcards/blob/claude/project-thread-f1fn7t/.github/workflows/updater.yml) install an old build, update it, and check that the data is still there.
+- **Car:** Google's [Android Automotive emulator](https://developer.android.com/training/cars/testing/emulator) plays a media app. Install the newest `system-images;android-NN;android-automotive;x86_64` image, make a device with `-d automotive_1080p_landscape`, start it with `-no-window -gpu swiftshader_indirect -noaudio`, and open the app with:
+  ```bash
+  adb shell am start --user current -a android.car.intent.action.MEDIA_TEMPLATE \
+    -e android.car.intent.extra.MEDIA_COMPONENT PACKAGE/PACKAGE.PlayerService
+  ```
+  Then tap with `adb shell input tap`, save pictures with `adb exec-out screencap -p`, and read the state from `adb shell dumpsys media_session`. This worked for Kana Cards in December 2026. It takes many minutes, so run it when the player changes, not on every build.
+- That is a car with Android built in, not Android Auto. The Android Auto emulator ([Desktop Head Unit](https://developer.android.com/training/cars/testing/dhu)) needs a computer and a phone. Only a real car proves the rest.
+
+### Builds that don't get in each other's way
+
+- Publish branch builds to a separate release, such as `myapp-preview`, with pictures of the screens. No phone looks there, and it helps agents that can't download Actions artifacts.
+- Use one concurrency group for each branch. With one shared group, a branch build can cancel a release that is still running.
+- Adding a folder or workflow can rebuild the other apps in the same repository. Update their `paths` or `paths-ignore`.
+- When several agents build at once, agree on shared lists first, give each feature its own file, and let one agent merge. Then test the features together and look at a picture.
+- Print test failures in full (`exceptionFormat = FULL`), so that the log is enough to find the problem.
+
+### Releasing
 
 **Merging to main ships to every phone that has the app.** Work on a branch. If the owner asked for the change in an app only they use, that covers releasing it. Ask first if other people use the app, if the release changes keys or saved data, or if you added something they didn't ask for.
 
@@ -554,11 +668,120 @@ Only write "Updates itself" after you have done steps 1 to 4 under [Prove it wor
 | Keys turn out to be public | The notes said the repository was private | Ask GitHub, not the notes. Deleting the file doesn't help, because it stays in the history. |
 | The widget uses a fallback although the app works | Internet can be blocked for a widget tap | Save what it needs while the app is open. |
 | A small number is missing in a Capacitor plugin | `PluginCall.getLong()` ignores small numbers | Read it with `getData().optLong()`. |
-| The build fails with HTTP 429 | Maven Central limits downloads | Run it once more, and cache Gradle downloads on branches too. |
+| The build fails with HTTP 429, or in `MavenArtifactFetcher` | Maven Central limits downloads | Cache Gradle downloads and `~/.m2/repository/org/robolectric` on branches too, and set `robolectric.dependency.repo.url` to `https://maven-central.storage-download.googleapis.com/maven2`. |
+| Tabs or lines are missing from a Glance widget, with no error | A row or column has more than 10 children | Nest them. |
+| A widget's list is empty in a Robolectric test | It fills only inside an `AppWidgetHostView` | Put it in one. |
+| A saved sound disappears when you pause | Cancelling a coroutine landed in a general `catch` that deleted the file | Rethrow `CancellationException` first. |
+| The app's icon is small, in a white circle | It isn't an adaptive icon | Make one. |
+| A typed barcode is cut off | `maxlength` counts the spaces | Remove the limit and strip the spaces. |
+| The app doesn't show in Android Auto | Unknown sources is off, or it isn't a media app | See [Android Auto](#android-auto). |
 | An edit to a README ships a new build | The workflow runs on every push | Ignore `**.md`, as in the workflow above. |
 | `git checkout app` fails with "could be both a local file and a tracking branch" | A folder and a branch have the same name | Use `git switch app`, which only looks at branches. |
 | Two builds publish over each other | They ran at the same time | Use a concurrency group. |
 
+## 15. Optional features to reuse
+
+Each of these exists in a reference app. Use them after the owner says yes to the [question](#questions-to-ask-for-a-new-app). "Tested" means in automated tests or an emulator. Most have not been confirmed on a real phone, and Android Auto has not been tried in a real car, so check the owner's experience before you copy.
+
+### Android Auto
+
+**Make it a media app.** Kana Cards plays its cards like songs: the card is the cover picture, the voice is the track, and the car's own play, next and back buttons control it. Google says that [Unknown sources](https://developer.android.com/training/cars/testing) covers media, messaging notifications and parked apps, but not apps built with the Android for Cars App Library. An app installed from GitHub therefore can't bring its own car screens.
+
+Copy [`PlayerService.kt`](https://github.com/Godfathersmerf/Flashcards/blob/main/app/src/main/java/com/matt/kanacards/PlayerService.kt), [`CarArt.kt`](https://github.com/Godfathersmerf/Flashcards/blob/main/app/src/main/java/com/matt/kanacards/CarArt.kt), [`automotive_app_desc.xml`](https://github.com/Godfathersmerf/Flashcards/blob/main/app/src/main/res/xml/automotive_app_desc.xml) and the matching parts of [the manifest](https://github.com/Godfathersmerf/Flashcards/blob/main/app/src/main/AndroidManifest.xml):
+
+- A `MediaBrowserService` with a `MediaSession`. The top level holds a folder, and the folder holds the lists you can play.
+- The picture is drawn at 800 by 800 and served by a small `ContentProvider`. It is the biggest thing the player shows, so put the content in it, not a logo.
+- Ask for audio focus as speech and pause when navigation talks. Pause when headphones or the car disconnect.
+- The same service gives controls on the lock screen and headphones, and an app button to play on the phone.
+- Handle `playFromSearch`, so that "Play kanji on Kana Cards" can work.
+
+**What the owner decided for driving**
+
+- Start with the most useful content. Kana Cards plays kanji and words, and the basic letters only when picked.
+- Mix the lists, so that a short drive has some of each.
+- Show the question, wait, then say the answer. The owner asked for a 2-second wait. The released build still waits 3.5.
+- The car gives you play, next and back, so give those buttons the app's main actions. The owner asked for this: Next early shows the answer, Next on the answer means "got it", and Back means "missed it". No press marks nothing. You can't go back a card then. This is in [pull request 19](https://github.com/Godfathersmerf/Flashcards/pull/19) and wasn't released when this was written. In the released build, listening doesn't change review dates or statistics.
+- Don't use a double tap. The app would have to wait after every press to see if a second one comes.
+- Leave out anything that needs reading.
+
+**Limits.** Android Auto owns the layout. The app can't fill the screen or add its own controls freely, and a map may sit beside it. Apple CarPlay is for iPhone only.
+
+**Setup on the phone, once, while parked:** Android Auto settings, tap Version, tap "Version and permission info" about 10 times, open the three-dot menu, Developer settings, turn on Unknown sources.
+
+**Testing.** See [the car emulator](#emulators-on-github).
+
+### Sound and autoplay
+
+- Kana Cards says the word when you tap Show, **not when the card appears**, because that would give the answer away. It is on by default, with an off switch in the app.
+- Moving to the next card stops the sound, so that it doesn't seem to belong to the new card.
+- Start the sound outside the widget's tap handler. Android holds back the next tap until the last one has finished. See `autoplay` in [`Speaker.kt`](https://github.com/Godfathersmerf/Flashcards/blob/main/app/src/main/java/com/matt/kanacards/Speaker.kt).
+- Voice, fallback and saved clips: see Sound under [Learning apps](#10-learning-apps).
+
+### Voice commands
+
+**A single sentence such as "Hey Google, log 4 ounces" can't reach an app installed from GitHub.** Gemini runs commands inside apps through [AppFunctions](https://developer.android.com/ai/appfunctions), a preview that Google has to admit the app to, through Google Play. Checked in December 2026, so check again.
+
+What Baby Feeding does instead: "Hey Google, open Baby Feeding", then say the command.
+
+1. The app sees that Google opened it (`getReferrer()`) and starts listening. Don't wait for window focus, because Gemini may still be on top. A "Speak a command" button does the same.
+2. It uses the phone's own speech screen (`ACTION_RECOGNIZE_SPEECH`), so it needs no microphone permission.
+3. It saves the entry, says back what it understood, and offers Undo. It closes by itself.
+4. The commands match the widget's buttons, and the parser is plain code with tests.
+
+Keep it inside the app. An earlier version had a second icon for voice, and the owner rejected it.
+
+Code: [`Voice.java`](https://github.com/Godfathersmerf/Flashcards/blob/main/baby-feeding/android/app/src/main/java/com/matt/babyfeeding/Voice.java), [`Commands.java`](https://github.com/Godfathersmerf/Flashcards/blob/main/baby-feeding/android/app/src/main/java/com/matt/babyfeeding/Commands.java) and its [tests](https://github.com/Godfathersmerf/Flashcards/blob/main/baby-feeding/android/app/src/test/java/com/matt/babyfeeding/CommandsTest.java). Tested only.
+
+### Reminders
+
+Baby Feeding notifies when something is due. Schedule from the saved data, cancel when the state changes, and set the alarms again after a restart. Exact alarms need a permission, which matters for [Google Play](#12-publishing-on-google-play). A daily study reminder was offered for Kana Cards and isn't built.
+
+### Scanning
+
+Google Play services can scan a barcode and read the text on a label without the app having camera permission. See [`Scanner.java`](https://github.com/Godfathersmerf/Flashcards/blob/main/baby-feeding/android/app/src/main/java/com/matt/babyfeeding/Scanner.java).
+
+- Look up food in Open Food Facts first, then USDA FoodData Central. Send only the number.
+- The first use may have to download the scanner. Say so, and always allow typing the number, with or without spaces.
+- The same scanner reads a QR code, which makes joining a shared log easier than pasting an invite. Keep pasting as the fallback.
+
+Tested only.
+
+### App Updater
+
+App Updater is one app that installs and updates all of the owner's homemade apps. It is on [its own branch](https://github.com/Godfathersmerf/Flashcards/tree/claude/project-thread-f1fn7t/updater) and not merged yet. Your app keeps its own updater as well.
+
+- **Public release:** ask for a line in its `apps.json` with the application id, name, one-line description and the link to `version.json`.
+- **Private repository:** no listing. The owner adds the repository to the read-only key they pasted into App Updater. **Never put a private app in the public list.**
+- Either way the APK must be signed, and the version code must go up with every build.
+- It can update without a tap if the owner turns that on. This needs Android 12, and works only for apps that App Updater installed or updated last.
+
+Tested on an emulator. Private apps were tested only against a pretend GitHub.
+
+### AI features
+
+- The app must work without the AI, with text written by hand or a manual way to do the same thing.
+- The code owns the facts, the rules and the saved data. The AI only writes words or picks from ids you give it, in a fixed JSON format, with "none" as a choice.
+- A change that the AI suggests is a proposal. The person approves it before it is saved.
+- Never build an API key into the app. Use a fake model in tests, and say so when a real one hasn't been tried.
+
+Two of the owner's other projects report this approach. There is no reference code here.
+
+### Controlling a device at home
+
+From another of the owner's apps, tested only against a simulated device. There is no reference code here.
+
+- "Works offline" then means without an internet service. The phone still needs the home network, so say plainly when it isn't on Wi-Fi.
+- The device's address can change. Search again, and check that it is the same device before you send its key. If it uses its own certificate, remember the one seen when pairing.
+- Keep one connection open instead of making a new one for each tap.
+
 ## Keeping this guide useful
 
 The reference code on `main` is newer than this text when they differ. If you find a mistake or a better way, tell the owner in your report so that it can be fixed here for every app. Keep private details out of this file: it is public.
+
+**Whoever ships a feature that another app could reuse adds it here**, as part of that work and without being asked:
+
+1. A row in the [questions](#questions-to-ask-for-a-new-app), if it is something the owner should choose.
+2. A short part in section 15, or in the section it belongs to: what it does, what the owner decided, the files to copy, and its limits.
+3. Whether it has been tried on a real phone. Change that line when the owner confirms it.
+
+If you work in another project and can't edit this file, put the same three things in your report. Update what is there before you add more, and take out what is no longer true.
