@@ -110,7 +110,7 @@ object Srs {
 
     /** Whether one more right answer would pass the card, so it's done for the day. */
     @Synchronized
-    fun passesNext(c: Context, deck: Deck, card: Card): Boolean = (difficult(c, deck, card) ?: return true) + 1 >= DIFFICULT_RIGHT
+    fun passesNext(c: Context, deck: Deck, card: Card): Boolean = difficult(c, deck, card).let { it == null || it + 1 >= DIFFICULT_RIGHT }
 
     /** Due today, or marked difficult and not passed yet. */
     private fun isDue(k: String) = cards[k]?.let { !it.due.isAfter(today()) || k in difficult } == true
