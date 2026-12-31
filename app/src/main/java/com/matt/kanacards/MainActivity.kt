@@ -25,7 +25,7 @@ class MainActivity : Activity() {
     private lateinit var voiceStatus: TextView
     private lateinit var cardStatus: TextView
     private lateinit var statsText: TextView
-    private lateinit var difficultText: TextView
+    private lateinit var missedText: TextView
     private lateinit var formBars: LinearLayout
     private lateinit var voiceChoice: Button
     private lateinit var clipStatus: TextView
@@ -91,12 +91,11 @@ class MainActivity : Activity() {
         }
         showWordsChoice()
 
-        text("Difficult cards", 20f)
-        text("Each time you miss a card, its level goes up by one and it needs ${Srs.MISSED_RIGHT} right answers in a row before it counts as known. " +
-            "To mark a card yourself, tap Difficult (or 🚩 on a smaller widget): it then needs ${Srs.DIFFICULT_RIGHT}. Another miss starts the count over. " +
-            "A marked card keeps coming round, a few cards apart, and carries on the next day if you stop. " +
-            "Once it passes, the mark clears itself and the card is back the next day. Tap the mark to take it off sooner.", 15f, "#CBCFBB")
-        difficultText = text("", 15f)
+        text("Missed cards", 20f)
+        text("Each time you miss a card, on any tab, its level goes up by one and it needs ${Srs.PASSES} right answers in a row before it counts as known. " +
+            "Another miss starts the count over. It keeps coming round, a few cards apart, and carries on the next day if you stop. " +
+            "Once it's through, it's back the next day like any other card.", 15f, "#CBCFBB")
+        missedText = text("", 15f)
 
         text("In the car", 20f)
         text("Kana Cards shows up in Android Auto as a music app: the card fills the player, then the answer is spoken. " +
@@ -225,8 +224,8 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         statsText.text = Stats.summary(this)
-        val marked = CardStore.decks(this).flatMap { d -> d.cards.mapNotNull { x -> Srs.difficult(this, d, x)?.let { m -> "${x.front} ${m.right}/${m.need}" + Srs.level(this, d, x).let { if (it > 0) " (level $it)" else "" } } } }
-        difficultText.text = if (marked.isEmpty()) "No cards marked now." else "Marked now: " + marked.joinToString(" · ")
+        val missed = CardStore.decks(this).flatMap { d -> d.cards.mapNotNull { x -> Srs.passes(this, d, x)?.let { "${x.front} $it/${Srs.PASSES} (level ${Srs.level(this, d, x)})" } } }
+        missedText.text = if (missed.isEmpty()) "No missed cards waiting." else "Still to pass: " + missed.joinToString(" · ")
         showForms()
         cardStatus.text = countText()
         showClipStatus()

@@ -26,18 +26,18 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Missed cards need three right answers in a row, cards marked by hand five. */
+/** Missed cards need three right answers in a row. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class, qualifiers = "xhdpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-class DifficultTest {
+class MissedTest {
     private val app = RuntimeEnvironment.getApplication()
     private val deck get() = CardStore.decks(app)[2]
     private val card get() = deck.cards[0]
 
     /** Empties what Srs keeps in memory, so it reads its file again. */
     private fun reload() {
-        for (name in listOf("cards", "newDone", "extraNew", "rightToday", "difficult", "level")) {
+        for (name in listOf("cards", "newDone", "extraNew", "rightToday", "missed", "level")) {
             val f = Srs::class.java.getDeclaredField(name).apply { isAccessible = true }
             (f.get(Srs) as HashMap<*, *>).clear()
         }
@@ -48,63 +48,50 @@ class DifficultTest {
     private fun answer(right: Boolean) = Srs.answer(app, deck, card, right)
     private fun inQueue() = 0 in Srs.todaysQueue(app, deck, 2)
 
-    @Test fun passesOnlyAfterFiveInARow() {
-        Srs.setDifficult(app, deck, card, true)
-        repeat(4) { answer(true) }
-        assertEquals(Srs.Mark(4, 5), Srs.difficult(app, deck, card))
-        answer(false)
-        assertEquals(Srs.Mark(0, 5), Srs.difficult(app, deck, card))
-        for (n in 1..4) {
-            assertFalse(Srs.passesNext(app, deck, card))
-            answer(true)
-            assertEquals(Srs.Mark(n, 5), Srs.difficult(app, deck, card))
-            assertTrue(inQueue())
-            assertEquals(0, Srs.learned(app, deck))
-        }
-        reload() // The count is still there after the app restarts.
-        assertEquals(1, Srs.level(app, deck, card))
-        assertEquals(Srs.Mark(4, 5), Srs.difficult(app, deck, card))
-        assertTrue(Srs.passesNext(app, deck, card))
-        answer(true)
-        assertNull(Srs.difficult(app, deck, card))
-        assertEquals(1, Srs.learned(app, deck))
-        assertFalse(inQueue())
-        assertEquals(Stats.today().plusDays(1), Srs.nextDue(app, deck))
-    }
-
     @Test fun aMissRaisesTheLevelAndNeedsThreeInARow() {
         answer(false)
         assertEquals(1, Srs.level(app, deck, card))
-        assertEquals(Srs.Mark(0, 3), Srs.difficult(app, deck, card))
         answer(true); answer(true)
         answer(false) // The count starts over, one level up.
         assertEquals(2, Srs.level(app, deck, card))
-        assertEquals(Srs.Mark(0, 3), Srs.difficult(app, deck, card))
-        repeat(2) { answer(true); assertTrue(inQueue()); assertEquals(0, Srs.learned(app, deck)) }
+        assertEquals(0, Srs.passes(app, deck, card))
+        for (n in 1..2) {
+            assertFalse(Srs.passesNext(app, deck, card))
+            answer(true)
+            assertEquals(n, Srs.passes(app, deck, card))
+            assertTrue(inQueue())
+            assertEquals(0, Srs.learned(app, deck))
+        }
+        reload() // Still there after the app restarts.
+        assertEquals(2, Srs.passes(app, deck, card))
+        assertTrue(Srs.passesNext(app, deck, card))
         answer(true)
-        assertFalse(inQueue())
-        assertNull(Srs.difficult(app, deck, card))
+        assertNull(Srs.passes(app, deck, card))
         assertEquals(1, Srs.learned(app, deck))
+        assertFalse(inQueue())
+        assertEquals(Stats.today().plusDays(1), Srs.nextDue(app, deck))
         assertEquals(2, Srs.level(app, deck, card))
     }
 
-    @Test fun takingTheMarkOffPutsTheReviewDateBack() {
-        answer(true)
-        assertFalse(inQueue())
-        Srs.setDifficult(app, deck, card, true)
-        assertTrue(inQueue())
-        assertEquals(0, Srs.learned(app, deck))
-        Srs.setDifficult(app, deck, card, false)
-        assertFalse(inQueue())
-        assertEquals(1, Srs.learned(app, deck))
-        assertEquals(Stats.today().plusDays(1), Srs.nextDue(app, deck))
+    @Test fun everyTabNeedsThePasses() {
+        for (d in CardStore.decks(app)) {
+            Srs.answer(app, d, d.cards[1], true)
+            assertNull(d.name, Srs.passes(app, d, d.cards[1])) // Never missed: one is enough.
+            Srs.answer(app, d, d.cards[0], false)
+            repeat(2) { Srs.answer(app, d, d.cards[0], true); assertNotNull(d.name, Srs.passes(app, d, d.cards[0])) }
+            Srs.answer(app, d, d.cards[0], true)
+            assertNull(d.name, Srs.passes(app, d, d.cards[0]))
+        }
     }
 
-    @Test fun otherCardsStillPassAtOnce() {
-        Srs.setDifficult(app, deck, card, true)
-        assertTrue(Srs.passesNext(app, deck, deck.cards[1]))
-        Srs.answer(app, deck, deck.cards[1], true)
-        assertEquals(1, Srs.learned(app, deck))
+    /** Build 36 could mark cards by hand, with 5 passes. */
+    @Test fun marksFromTheLastBuildFindAWayOut() {
+        val k = { i: Int -> Srs.key(deck, deck.cards[i]) }
+        File(app.filesDir, "srs.json").writeText("""{"level": {"${k(1)}": 2, "${k(2)}": 1}, "difficult": {
+            "${k(0)}": {"right": 4, "need": 5}, "${k(1)}": {"right": 4, "need": 5}, "${k(2)}": {"right": 1, "need": 3}}}""")
+        assertNull(Srs.passes(app, deck, deck.cards[0]))
+        assertEquals(2, Srs.passes(app, deck, deck.cards[1]))
+        assertEquals(1, Srs.passes(app, deck, deck.cards[2]))
     }
 
     private fun texts(v: View): List<TextView> = when (v) {
@@ -113,14 +100,12 @@ class DifficultTest {
         else -> emptyList()
     }
 
-    /** The mark and the buttons beside it are whole at every size. Saves pictures to look at. */
-    @Test fun theMarkFitsOnTheWidget() {
+    /** The line about the passes and the buttons are whole at every size. Saves pictures to look at. */
+    @Test fun thePassesFitOnTheWidget() {
         val dir = File("build/car").apply { mkdirs() }
-        // Not marked, marked by hand, and marked by its 12th miss.
-        for (marked in listOf("no", "hand", "miss")) {
-            Srs.setDifficult(app, deck, card, marked == "hand")
-            if (marked == "miss") repeat(12) { answer(false) }
-            if (marked != "no") repeat(2) { answer(true) }
+        for (missed in listOf(false, true)) {
+            forget()
+            if (missed) { repeat(12) { answer(false) }; repeat(2) { answer(true) } }
             for ((w, h) in listOf(160 to 160, 250 to 250, 340 to 400, 428 to 704)) for (shown in listOf(false, true)) {
                 val state = preferencesOf(
                     intPreferencesKey("deck") to 2, booleanPreferencesKey("shown") to shown,
@@ -133,14 +118,14 @@ class DifficultTest {
                 root.layout(0, 0, w * 2, h * 2)
                 val bmp = Bitmap.createBitmap(w * 2, h * 2, Bitmap.Config.ARGB_8888)
                 root.draw(Canvas(bmp))
-                File(dir, "difficult-$w-$marked-$shown.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                File(dir, "missed-$w-$missed-$shown.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
 
                 val all = texts(root)
-                val mark = all.filter { it.text.toString() in listOf("🚩", "2/5", "2/3", "Difficult", "Difficult 2/5", "Level 12 · 2/3") }
-                assertEquals("$w $shown", if (shown && w < 250) 0 else 1, mark.size)
-                val buttons = mark + all.filter { it.text.toString() in listOf("Show", "Again", "Got it") }
-                assertEquals("$w $shown", mark.size + (if (shown) 2 else 1), buttons.size)
-                for (t in buttons) {
+                val line = all.filter { "passes" in it.text }
+                assertEquals("$w $shown", if (missed) listOf(if (w < 200) "2/3 passes" else "Missed: level 12 · 2 of 3 passes") else emptyList<String>(), line.map { it.text.toString() })
+                val buttons = all.filter { it.text.toString() in listOf("Show", "Again", "Got it") }
+                assertEquals("$w $shown", if (shown) 2 else 1, buttons.size)
+                for (t in line + buttons) {
                     val l = t.layout
                     assertTrue("$w $shown ${t.text} is cut", l.lineCount == 1 && l.getEllipsisCount(0) == 0 && l.getLineWidth(0) <= (t.parent as View).width)
                 }
