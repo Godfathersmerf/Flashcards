@@ -9,7 +9,9 @@ import android.os.ParcelFileDescriptor
 import java.io.File
 import java.io.FileNotFoundException
 import java.time.Duration
+import org.junit.After
 import org.junit.Assert.*
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -56,35 +58,87 @@ class PlayerTest {
         assertEquals("あ", s.title)
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(PlayerService.THINK_MS + 100))
         assertEquals("あ  a", s.title)
-        s.skip(1)
+        s.next()
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals("い", s.title)
         assertTrue(s.playing)
         s.pause()
         assertFalse(s.playing)
-        s.skip(-1)
-        assertEquals("あ", s.title)
     }
 
-    @Test fun nextShowsTheAnswerBeforeTheNextCard() {
+    private fun player(id: String) = Robolectric.setupService(PlayerService::class.java).also {
         Speaker.setUsesGoogle(app, false)
-        val s = Robolectric.setupService(PlayerService::class.java)
-        s.start(PlayerService.DECK + 0)
-        shadowOf(Looper.getMainLooper()).idle()
+        it.start(id); settle()
+    }
+    private fun settle() = shadowOf(Looper.getMainLooper()).idle()
+
+    @Test fun nextShowsTheAnswerThenMeansGotIt() {
+        val s = player(PlayerService.DECK + 0)
+        val deck = CardStore.decks(app)[0]
         assertEquals("あ", s.title)
-        for (title in listOf("あ  a", "い", "い  i", "う")) {
-            s.skip(1)
-            shadowOf(Looper.getMainLooper()).idle()
-            assertEquals(title, s.title)
-            assertTrue(s.playing)
-        }
+        s.next(); settle()
+        assertEquals("あ  a", s.title)
+        assertTrue(Srs.isForToday(app, deck, deck.cards[0])) // Only looked at so far.
+        s.next(); settle()
+        assertEquals("い", s.title)
+        assertTrue(s.playing)
+        assertEquals(1, Srs.learned(app, deck))
+        assertFalse(Srs.isForToday(app, deck, deck.cards[0]))
         // The same while paused, without starting to play.
         s.pause()
-        s.skip(1)
-        assertEquals("う  u", s.title)
-        s.skip(1)
-        assertEquals("え", s.title)
+        s.next()
+        assertEquals("い  i", s.title)
+        s.next()
+        assertEquals("う", s.title)
         assertFalse(s.playing)
+        assertEquals(2, Srs.learned(app, deck))
+    }
+
+    @Test fun backMeansMissedAndTheCardComesBack() {
+        val s = player(PlayerService.DECK + 0)
+        val deck = CardStore.decks(app)[0]
+        s.pause()
+        s.missed() // On the question: it shows the answer.
+        assertEquals("あ  a", s.title)
+        assertEquals(1, Srs.level(app, deck, deck.cards[0]))
+        s.next() // Already marked, so this only moves on.
+        assertEquals("い", s.title)
+        assertEquals(0, Srs.passes(app, deck, deck.cards[0]))
+        assertEquals(listOf(0, 1, 2, 3, 0), s.list.take(5).map { it.card })
+        s.next(); s.missed() // On the answer: straight to the next card.
+        assertEquals("う", s.title)
+        assertEquals(1, Srs.level(app, deck, deck.cards[1]))
+        // Right the next time round: one pass of three, and it comes back again.
+        repeat(4) { s.next() }
+        assertEquals("あ", s.title)
+        s.next(); s.next()
+        assertEquals(1, Srs.passes(app, deck, deck.cards[0]))
+        assertTrue(CardRef(0, 0) in s.list.drop(5))
+    }
+
+    @Test fun listeningMarksNothingAndExtraRoundsKeepTheDate() {
+        val s = player(PlayerService.DECK + 0)
+        val deck = CardStore.decks(app)[0]
+        repeat(3) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(20)) }
+        assertEquals(0, Srs.learned(app, deck))
+        assertTrue(deck.cards.none { Srs.has(app, Srs.key(deck, it)) })
+        s.pause()
+        deck.cards.forEach { Srs.answer(app, deck, it, true) }
+        s.start(PlayerService.DECK + 0); s.pause()
+        val due = Srs.nextDue(app, deck)
+        s.next(); s.next()
+        assertEquals(due, Srs.nextDue(app, deck))
+        assertEquals(deck.cards.size, Srs.learned(app, deck))
+    }
+
+    /** Leaves no review records behind, for this test or the next. */
+    @Before @After fun forget() {
+        for (name in listOf("cards", "newDone", "extraNew", "rightToday", "missed", "level")) {
+            val f = Srs::class.java.getDeclaredField(name).apply { isAccessible = true }
+            (f.get(Srs) as HashMap<*, *>).clear()
+        }
+        Srs::class.java.getDeclaredField("loaded").apply { isAccessible = true }.set(Srs, null)
+        File(app.filesDir, "srs.json").writeText("{}")
     }
 
     @Test fun providerServesOnlyCards() {

@@ -84,7 +84,10 @@ private fun parseQueue(saved: String, size: Int) =
  */
 private fun queueOf(context: Context, p: Preferences, d: Int, deck: Deck): MutableList<Int> {
     val saved = p[queueKey(d)]
-    if (saved != null && p[dayKey(d)] == Stats.today().toString()) return parseQueue(saved, deck.cards.size)
+    if (saved != null && p[dayKey(d)] == Stats.today().toString()) {
+        // Without the cards already answered somewhere else since, such as in the car.
+        return parseQueue(saved, deck.cards.size).apply { if (deck.bank == null) retainAll { Srs.isForToday(context, deck, deck.cards[it]) } }
+    }
     // A widget from before reviews existed: the cards it had already taken out count as learned.
     if (saved != null && p[dayKey(d)] == null) {
         val left = parseQueue(saved, deck.cards.size).toSet()

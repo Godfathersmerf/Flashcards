@@ -22,8 +22,11 @@ import android.os.Bundle
 import android.service.media.MediaBrowserService
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -33,8 +36,10 @@ import kotlinx.coroutines.launch
  * back. The card is drawn as the cover picture (see CarArt). It shows a card, waits, then says the answer:
  *  - kana: the character, a pause, then its sound
  *  - kanji: the character and its Japanese readings, a pause, then the English meaning
- * Next shows the answer first, and goes to the next card once the answer is showing.
- * It never marks a card right or wrong, so listening doesn't change the review dates.
+ * A car has only these buttons, so they double as the widget's:
+ *  - next on a question shows the answer; next on an answer is Got it
+ *  - back is Again: it marks the card missed. On a question it shows the answer too
+ * A card nobody presses a button on isn't marked, so just listening doesn't change the review dates.
  */
 class PlayerService : MediaBrowserService() {
     private val scope = MainScope()
@@ -50,6 +55,9 @@ class PlayerService : MediaBrowserService() {
         private set
     private var pos = 0
     private var shown = false
+    /** The card on the player has its mark, so another press only moves on. */
+    private var marked = false
+    private var missedNow = false
     /** The title now on the player. */
     internal var title = ""
         private set
@@ -140,13 +148,32 @@ class PlayerService : MediaBrowserService() {
         listId = if (only != null) id else TODAY
         list = (today + known).distinct().ifEmpty { which.flatMap { d -> decks[d].cards.indices.map { CardRef(d, it) } } }
         pos = 0
-        shown = false
+        shown = false; marked = false; missedNow = false
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("list", listId).apply()
     }
 
-    private fun step(by: Int) {
-        shown = false
-        if (pos + by >= list.size) load(listId) else pos = maxOf(0, pos + by)
+    private fun step() {
+        shown = false; marked = false; missedNow = false
+        if (pos + 1 >= list.size) load(listId) else pos++
+    }
+
+    /** Saves Got it or Again, the same as on the widget, and puts a missed card back in a few cards later. */
+    private fun mark(right: Boolean) {
+        val ref = list[pos]
+        val deck = CardStore.all(this)[ref.deck]
+        val card = deck.cards[ref.card]
+        marked = true
+        missedNow = !right
+        // An extra round of a card that isn't due: knowing it now shouldn't push its next review away.
+        if (right && !Srs.isForToday(this, deck, card)) return
+        val again = if (!right) 3 else if (!Srs.passesNext(this, deck, card)) 5 else 0
+        if (again > 0) list = list.toMutableList().apply { add(minOf(pos + 1 + again, size), ref) }
+        Srs.answer(this, deck, card, right)
+        val app = applicationContext
+        saving.launch {
+            runCatching { Stats.record(app, deck, card, right, null, Srs.learned(app, deck)) }
+            runCatching { redrawAll(app) } // The widget may be showing this very card.
+        }
     }
 
     private fun card(): Card = list[pos].let { CardStore.all(this)[it.deck].cards[it.card] }
@@ -180,7 +207,7 @@ class PlayerService : MediaBrowserService() {
                 shown = true; publish(true)
                 if (kana) Speaker.say(this@PlayerService, c.speak) else Speaker.sayEnglish(this@PlayerService, c.meaning)
                 delay(NEXT_MS)
-                step(1)
+                step()
             }
         }
     }
@@ -200,13 +227,23 @@ class PlayerService : MediaBrowserService() {
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
     }
 
-    /** Next on a question flips the card. Otherwise it moves to another card. */
-    internal fun skip(by: Int) {
+    internal fun next() {
+        if (shown && !marked) mark(true)
+        move()
+    }
+
+    internal fun missed() {
+        if (!marked) mark(false)
+        move()
+    }
+
+    /** From a question to its answer, or from an answer to the next card. */
+    private fun move() {
         val was = playing
-        val flip = by > 0 && !shown
+        val flip = !shown
         job?.cancel()
         job = null
-        if (flip) shown = true else step(by)
+        if (flip) shown = true else step()
         if (was) play(flip) else publish()
     }
 
@@ -225,8 +262,8 @@ class PlayerService : MediaBrowserService() {
             ServiceCompat.stopForeground(this@PlayerService, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
         }
-        override fun onSkipToNext() = skip(1)
-        override fun onSkipToPrevious() = skip(-1)
+        override fun onSkipToNext() = next()
+        override fun onSkipToPrevious() = missed()
         override fun onPlayFromMediaId(mediaId: String, extras: Bundle?) = start(mediaId)
         /** "Play kanji on Kana Cards". Anything it doesn't know plays kanji and words. */
         override fun onPlayFromSearch(query: String?, extras: Bundle?) {
@@ -245,7 +282,7 @@ class PlayerService : MediaBrowserService() {
         val line = when {
             !shown && c.meaning.isEmpty() -> "How do you say it?"
             !shown -> "What does it mean?"
-            else -> c.meaning.ifEmpty { c.note }
+            else -> (if (missedNow) "Missed · " else "") + c.meaning.ifEmpty { c.note }
         }
         session.setMetadata(
             MediaMetadata.Builder()
@@ -291,7 +328,7 @@ class PlayerService : MediaBrowserService() {
             .setContentIntent(session.controller.sessionActivity)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setOnlyAlertOnce(true)
-            .addAction(act(android.R.drawable.ic_media_previous, "Back", BACK))
+            .addAction(act(android.R.drawable.ic_media_previous, "Missed", BACK))
             .addAction(if (isPlaying) act(android.R.drawable.ic_media_pause, "Pause", PAUSE) else act(android.R.drawable.ic_media_play, "Play", PLAY))
             .addAction(act(android.R.drawable.ic_media_next, "Next", NEXT))
             .setStyle(Notification.MediaStyle().setMediaSession(session.sessionToken).setShowActionsInCompactView(0, 1, 2))
@@ -306,17 +343,20 @@ class PlayerService : MediaBrowserService() {
         when (action) {
             PLAY -> play()
             PAUSE -> pause()
-            NEXT -> skip(1)
-            BACK -> skip(-1)
+            NEXT -> next()
+            BACK -> missed()
         }
         if (!playing) ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
         return START_NOT_STICKY
     }
 
     companion object {
-        /** Time to think before the answer, and to take it in before the next card. */
+        /** Outlives the player, so an answer given just before the car is switched off still gets saved. */
+        private val saving = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+        /** Time to think before the answer, and to mark it before the next card. */
         const val THINK_MS = 2000L
-        const val NEXT_MS = 2500L
+        const val NEXT_MS = 4000L
 
         const val PLAY = "play"
         private const val PAUSE = "pause"

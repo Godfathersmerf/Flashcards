@@ -116,6 +116,9 @@ object Srs {
 
     /** Due today, or missed and not through its passes yet. */
     private fun isDue(k: String) = cards[k]?.let { !it.due.isAfter(today()) || k in missed } == true
+    /** Whether a card is still to be answered today: due, in its passes after a miss, or never seen. */
+    @Synchronized
+    fun isForToday(c: Context, deck: Deck, card: Card): Boolean { ensure(c); return key(deck, card).let { it !in cards || isDue(it) } }
     /** Right at its last answer, and not in its passes after a miss. */
     private fun isLearned(k: String) = k !in missed && (cards[k]?.reps ?: 0) > 0
 
