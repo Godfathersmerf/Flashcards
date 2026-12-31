@@ -248,7 +248,7 @@ class KanaWidget : GlanceAppWidget() {
                     if (!shown || rowW >= 220 * fontScale) {
                         val count = inARow?.let { "$it/${Srs.DIFFICULT_RIGHT}" }
                         Box(
-                            GlanceModifier.width(if (wideMark) (104 * fontScale).dp else h).height(h).cornerRadius(22.dp).background(if (inARow != null) Accent else BoxFill)
+                            GlanceModifier.width(if (wideMark) (118 * fontScale).dp else h).height(h).cornerRadius(22.dp).background(if (inARow != null) Accent else BoxFill)
                                 .clickable(actionRunCallback<DifficultAction>(
                                     actionParametersOf(SpeakDeckParam to deck.name, SpeakFrontParam to card.front, DifficultParam to (inARow == null)),
                                 )),
@@ -256,7 +256,7 @@ class KanaWidget : GlanceAppWidget() {
                         ) {
                             Text(
                                 if (wideMark) listOfNotNull("Difficult", count).joinToString(" ") else count ?: "🚩", maxLines = 1,
-                                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (inARow != null) OnAccent else Ink),
+                                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (inARow != null) OnAccent else Ink),
                             )
                         }
                         Spacer(GlanceModifier.width(8.dp))
