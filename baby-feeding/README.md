@@ -22,6 +22,6 @@ Background sync runs right after a widget tap and otherwise about every 15 minut
 
 Every phone keeps the full log and works offline. With sharing on, entries are encrypted on the phone (AES-GCM) and stored in the family's own Firebase Realtime Database (free plan) through its web API. The invite holds the database address and the family secret, so anyone who has it can read and add entries. An undone entry is kept as a marker so that a phone that was offline can't bring it back.
 
-The database rules are in `database.rules.json`; the app shows the same text under Family, Set up sharing.
+The database rules are in `database.rules.json`; the app copies the same text in the last step of Family, Start a shared log. Another phone joins by scanning the code under Family, Add a phone, or by pasting the invite message.
 
 "Clear" in the log, the default unit and the chart span are per phone.

@@ -13,6 +13,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Baby Feeding</title>
 <style>
+  .qr { display: block; width: 100%; max-width: 260px; margin: 12px auto; border-radius: 12px; }
+  #share h3 { margin-top: 20px; font-size: 16px; }
+  #share a.pill { display: inline-flex; align-items: center; justify-content: center; margin-top: 8px; text-decoration: none; }
 :root{
   --ground:#0A6376; --box:#084D5C; --accent:#A6EEF5; --on-accent:#083B45;
   --text:#fff; --soft:#C4DADE; --track:#347E8D; --warn:#FFE08A;
@@ -1161,7 +1164,7 @@ async function startSync() {
   ({ room, key } = await deriveKeys(share.secret));
   setState("connecting"); listen(); push();
 }
-async function wake() { render(); await fromPhone(); if (share) { listen(); push(); } }
+async function wake() { render(); await fromPhone(); if (share) { listen(); push(); } else if (shareView === "rules") tryRules(); }
 
 function tidyUrl(text) {
   let u; try { u = new URL(/^https?:/.test(text.trim()) ? text.trim() : "https://" + text.trim()); } catch { return null; }
@@ -1181,7 +1184,7 @@ async function connect(url, secret, name) {
   try { r = await fetch(roomUrl(url, k.room) + since(0) + "&limitToFirst=1", { signal: AbortSignal.timeout(15000) }); }
   catch { throw new Error("No answer from the database. Check the internet connection and the address."); }
   if (r.status === 404) throw new Error("There is no database at that address. Copy it again from the Data tab.");
-  if (!r.ok) throw new Error("The database said no. Paste the rules in its Rules tab and press Publish.");
+  if (!r.ok) throw Object.assign(new Error("The database isn't open for the app yet. Paste the rules in its Rules tab and press Publish."), { rules: true });
   share = { url, secret, name, cursor: 0 };
   await saveShare();
   const mine = [...all.values()];          // send everything already on this phone
@@ -1372,7 +1375,8 @@ const RULES = `{
     }
   }
 }`;
-let shareView = "";        // "", "new", "join", "leave"
+const APK = "https://github.com/Godfathersmerf/Flashcards/releases/download/baby-feeding/BabyFeeding.apk";
+let shareView = "";        // "", "new", "rules" (waiting for the database rules), "join", "add", "leave"
 function syncText() {
   const n = [...all.values()].filter(e => e.p).length;
   return syncState === "ok" ? (n ? "Sending…" : "Shared and up to date")
@@ -1381,7 +1385,7 @@ function syncText() {
     : n ? `Offline. ${n} ${n === 1 ? "entry" : "entries"} will be sent later.` : "Offline. New entries will be sent later.";
 }
 function renderSync() {
-  $("syncline").innerHTML = icon("more") + `<span>${share ? syncText() : "Only on this phone. Tap to share with family."}</span>`;
+  $("syncline").innerHTML = icon("more") + `<span>${share ? syncText() : all.size ? "Only on this phone. Tap to share with family." : "Does someone already share a log? Tap to join."}</span>`;
   if ($("sharestate")) $("sharestate").textContent = syncText();
 }
 const nameField = v => `<label class="field"><span>Your name</span><input name="who" maxlength="20" required placeholder="Shown next to what you log" value="${esc(v || "")}"></label>`;
@@ -1391,53 +1395,148 @@ function renderShare() {
     box.innerHTML = `<h2>Stop sharing on this phone?</h2><p class="soft">Everything logged so far stays here. New entries will not go to the other phone.</p>
       <div class="row"><button class="pill small" data-v="">Cancel</button><button class="pill small yellow" id="b-leave">Stop sharing</button></div>`;
     $("b-leave").onclick = async () => { share = null; shareView = ""; await saveShare(); await startSync(); renderShare(); render(); };
-  } else if (share) {
-    box.innerHTML = `<h2>Sharing as ${esc(share.name)}</h2><p id="sharestate" class="soft" style="margin-top:4px"></p>
-      <p>To add a phone, install the app there, then send it this invite. Anyone with the invite can see and add entries, so only send it to family.</p>
-      <div class="row"><button class="pill small main" id="b-invite">Send invite</button><button class="pill small" id="b-copy">Copy invite</button><button class="pill small" data-v="leave">Stop sharing</button></div>`;
-    const text = () => "Baby Feeding invite. In the app, open Family, tap “I have an invite” and paste this whole message:\n" + invite();
+  } else if (share && shareView === "add") {
+    box.innerHTML = `<h2>Add a phone</h2><p class="soft" style="margin-top:4px">Anyone with the invite can see and add entries, so only share it with family.</p>
+      <h3>Not together?</h3><p>Send one message with the app and the invite.</p>
+      <div class="row"><button class="pill small main" id="b-invite">Send invite</button><button class="pill small" id="b-copy">Copy it</button></div>
+      <h3>Next to each other?</h3><p>1. Point the other phone's camera at this code to get the app.</p>${qrSvg(APK, "Code that downloads the app")}
+      <p>2. Open the app there, tap Family, then Join a shared log, and scan this code.</p>${qrSvg(invite(), "Code to join this log")}
+      <div class="row"><button class="pill small" data-v="">Done</button></div>`;
+    const text = () => `Join our Baby Feeding log (Android).\n1. Install the app: ${APK}\n2. Copy this whole message. In the app, tap Family, then Join a shared log, then Paste invite.\n${invite()}`;
     $("b-invite").onclick = () => sendText(text());
     $("b-copy").onclick = () => copy(text(), "Invite copied");
+  } else if (share) {
+    box.innerHTML = `<h2>Sharing as ${esc(share.name)}</h2><p id="sharestate" class="soft" style="margin-top:4px"></p>
+      <div class="row"><button class="pill small main" data-v="add">Add a phone</button><button class="pill small" data-v="leave">Stop sharing</button></div>`;
   } else if (shareView === "join") {
-    box.innerHTML = `<h2>Join with an invite</h2><form id="f-join">${nameField()}<label class="field"><span>Invite</span><input name="code" required autocomplete="off" placeholder="Paste the whole message"></label>
-      <p class="warn" role="alert" hidden></p><div class="row"><button class="pill small main">Join</button><button type="button" class="pill small" data-v="">Back</button></div></form>`;
-    form($("f-join"), async f => {
-      const i = readInvite(f.code.value); if (!i) throw new Error("That invite is not complete. Copy the whole message again.");
+    box.innerHTML = `<h2>Join a shared log</h2><form id="f-join">${nameField()}
+      <div class="row"><button type="button" class="pill small main" id="b-scan">Scan the code</button><button type="button" class="pill small" id="b-paste">Paste invite</button></div>
+      <p class="soft" style="margin-top:12px">The code is on the other phone, under Family, Add a phone. If you got a message, copy all of it first.</p>
+      <label class="field"><span>Invite</span><input name="code" required autocomplete="off" placeholder="Or paste it here"></label>
+      <p class="warn" role="alert" hidden></p><div class="row"><button class="pill small" id="b-join">Join</button><button type="button" class="pill small" data-v="">Back</button></div></form>`;
+    const f = $("f-join"), N = plugin("BabyNative");
+    form(f, async () => {
+      const i = readInvite(f.code.value); if (!i) throw new Error("That isn't a complete invite. Copy the whole message, or scan the code again.");
       await connect(i.url, i.secret, f.who.value.trim());
+      delete set.setup; await saveSet();
+    });
+    // Fills in the invite and joins right away, once there is a name.
+    const fill = get => async () => {
+      if (!f.who.reportValidity()) return;
+      let t = ""; try { t = await get(); } catch (e) { return formError(f, e.message); }
+      if (t && shareView === "join") { f.code.value = t; f.requestSubmit($("b-join")); }
+    };
+    $("b-scan").hidden = !N;
+    $("b-scan").onclick = fill(async () => (await N.scan({ qr: true })).code);
+    $("b-paste").onclick = fill(async () => {
+      const t = N ? (await N.paste()).text : await navigator.clipboard.readText().catch(() => "");
+      if (!readInvite(t)) throw new Error("No invite was copied. Copy the whole message first, then tap Paste invite again.");
+      return t;
     });
   } else if (shareView === "new") {
-    box.innerHTML = `<h2>Set up sharing</h2><p class="soft" style="margin-top:4px">Do this once, on one phone. It uses a free Google Firebase database that belongs to you. Entries are scrambled before they leave the phone.</p>
-      <ol style="margin-top:12px"><li>Open <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a> and create a project.</li>
-      <li>Under Databases &amp; Storage, open Realtime Database, tap Create database and pick locked mode.</li>
-      <li>In the Rules tab, replace everything with these rules and tap Publish.</li>
-      <li>In the Data tab, copy the address that starts with https:// and paste it below.</li></ol>
-      <textarea id="rules" rows="5" readonly aria-label="Database rules" style="margin-top:8px"></textarea>
-      <button class="pill small" id="b-rules" style="margin-top:8px">Copy rules</button>
-      <form id="f-new">${nameField()}<label class="field"><span>Database address</span><input name="url" required inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://…firebaseio.com"></label>
-      <p class="warn" role="alert" hidden></p><div class="row"><button class="pill small main">Connect</button><button type="button" class="pill small" data-v="">Back</button></div></form>`;
-    $("rules").value = RULES;
-    $("b-rules").onclick = () => copy(RULES, "Rules copied");
+    box.innerHTML = `<h2>Set up sharing</h2><p class="soft" style="margin-top:4px">Do this once, on one phone. It takes a free Google Firebase database that belongs to you. The other phones only need the invite. Entries are scrambled before they leave the phone.</p>
+      <h3>1. Create a project</h3><p>Give it any name. You don't need Gemini or Google Analytics.</p><a class="pill small" href="https://console.firebase.google.com/" target="_blank" rel="noopener">Open Firebase</a>
+      <h3>2. Create the database</h3><p>Pick your project if it asks. Tap Create Database, keep the location, and choose locked mode.</p><a class="pill small" href="https://console.firebase.google.com/project/_/database" target="_blank" rel="noopener">Open Realtime Database</a>
+      <h3>3. Copy its address</h3><p>It's on the Data tab and starts with https://</p>
+      <form id="f-new">${nameField(set.setup?.name)}<label class="field"><span>Database address</span><input name="url" required inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://…firebaseio.com"></label>
+      <p class="warn" role="alert" hidden></p><div class="row"><button class="pill small main">Next</button><button type="button" class="pill small" data-v="">Back</button></div></form>`;
     form($("f-new"), async f => {
       const url = tidyUrl(f.url.value); if (!url) throw new Error("The address should end in firebaseio.com or firebasedatabase.app.");
-      await connect(url, b64(crypto.getRandomValues(new Uint8Array(32))), f.who.value.trim());
+      set.setup = { url, name: f.who.value.trim() }; await saveSet();
+      try { await setUp(); } catch (e) { if (!e.rules) throw e; shareView = "rules"; return true; }
     });
+  } else if (shareView === "rules") {
+    // The first part of the address names the database, and the project unless it's an unusual one.
+    const db = new URL(set.setup.url).hostname.split(".")[0], project = /-default-rtdb$/.test(db) ? db.slice(0, -13) : "_";
+    box.innerHTML = `<h2>One last step</h2><p style="margin-top:4px">The app found your database. Now let the app use it: open the Rules tab, replace everything there with the copied rules, and tap Publish. Then come back here.</p>
+      <div class="row"><a class="pill small main" id="b-rules" target="_blank" rel="noopener" href="https://console.firebase.google.com/project/${esc(project)}/database${project === "_" ? "" : `/${esc(db)}/rules`}">Copy rules and open</a><button class="pill small" id="b-check">Check again</button></div>
+      <p class="warn" id="rulestate" role="status" hidden></p>
+      <div class="row"><button class="pill small" data-v="new">Change the address</button></div>`;
+    $("b-rules").onclick = () => { if (!copyNow(RULES)) copy(RULES, "Rules copied"); };
+    $("b-check").onclick = () => tryRules(true);
   } else {
     box.innerHTML = `<h2>Share with family</h2><p class="soft" style="margin-top:4px">Two or more phones can keep one log. Each phone still works with no internet and catches up later.</p>
-      <div class="row"><button class="pill small main" data-v="join">I have an invite</button><button class="pill small" data-v="new">Set up sharing</button></div>`;
+      <div class="row"><button class="pill small main" data-v="join">Join a shared log</button><button class="pill small" data-v="${set.setup ? "rules" : "new"}">${set.setup ? "Finish setting up" : "Start a shared log"}</button></div>`;
   }
   for (const b of box.querySelectorAll("[data-v]")) b.onclick = () => { shareView = b.dataset.v; renderShare(); };
   renderSync();
 }
+async function setUp() {
+  await connect(set.setup.url, b64(crypto.getRandomValues(new Uint8Array(32))), set.setup.name);
+  delete set.setup; await saveSet();
+}
+/* Runs when you come back from the Rules tab, and from the Check again button. */
+let trying = false;
+async function tryRules(asked) {
+  if (trying || share || !set.setup) return;
+  trying = true;
+  try { await setUp(); shareView = "add"; renderShare(); render(); toast("Sharing is on. Now add the other phone."); }
+  catch (e) { const p = $("rulestate"); if (p && (asked || !e.rules)) { p.textContent = e.message; p.hidden = false; } }
+  finally { trying = false; }
+}
+function formError(f, text) { const p = f.querySelector(".warn"); p.textContent = text; p.hidden = false; }
 function form(f, go) {
   f.onsubmit = async ev => {
     ev.preventDefault();
-    const err = f.querySelector(".warn"), btn = f.querySelector(".main");
+    const err = f.querySelector(".warn"), btn = f.querySelector("button:not([type])");
     err.hidden = true; btn.disabled = true;
     try {
       if (!f.who.value.trim()) throw new Error("Type your name first.");
-      await go(f); shareView = ""; renderShare(); render(); $("main").scrollTop = 0; toast("Sharing is on");
-    } catch (e) { err.textContent = e.message; err.hidden = false; btn.disabled = false; }
+      if (await go(f)) return renderShare();
+      shareView = f.id === "f-new" ? "add" : ""; renderShare(); render(); $("main").scrollTop = 0; toast("Sharing is on");
+    } catch (e) { formError(f, e.message); btn.disabled = false; }
   };
+}
+
+/* ---------- QR codes ----------
+   Text as bytes, error correction level L, versions 1 to 10 (up to 271 characters). Mask 0 is always fine for a phone camera
+   to read, so the usual search for the prettiest mask is left out. */
+function qr(text) {
+  const data = [...utf(text)], EC = [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18], BLOCKS = [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4], TOTAL = [0, 26, 44, 70, 100, 134, 172, 196, 242, 292, 346];
+  let v = 1; while (v < 11 && TOTAL[v] - EC[v] * BLOCKS[v] < data.length + (v > 9 ? 3 : 2)) v++;
+  if (v > 10) throw new Error("Too long for a code");
+  const size = v * 4 + 17, room = TOTAL[v] - EC[v] * BLOCKS[v], bits = [];
+  const put = (x, n) => { for (let i = n - 1; i >= 0; i--) bits.push(x >> i & 1); };
+  put(4, 4); put(data.length, v > 9 ? 16 : 8); for (const b of data) put(b, 8); put(0, 4);
+  const words = []; for (let i = 0; i < room; i++) words.push(i * 8 < bits.length ? parseInt(bits.slice(i * 8, i * 8 + 8).join("").padEnd(8, "0"), 2) : 0);
+  for (let i = Math.ceil(bits.length / 8), k = 0; i < room; i++, k++) words[i] = k % 2 ? 17 : 236;
+  // Reed-Solomon error correction over GF(256)
+  const mul = (a, b) => { let z = 0; for (let i = 7; i >= 0; i--) { z = z << 1 ^ (z >> 7) * 285; z ^= (b >> i & 1) * a; } return z; };
+  const gen = Array(EC[v]).fill(0); gen[EC[v] - 1] = 1;
+  for (let i = 0, root = 1; i < EC[v]; i++, root = mul(root, 2)) for (let j = 0; j < EC[v]; j++) gen[j] = mul(gen[j], root) ^ (gen[j + 1] || 0);
+  const parts = [], checks = [], short = Math.floor(room / BLOCKS[v]), longs = room % BLOCKS[v];
+  for (let i = 0, at = 0; i < BLOCKS[v]; i++) {
+    const part = words.slice(at, at += short + (i >= BLOCKS[v] - longs ? 1 : 0)), rem = Array(EC[v]).fill(0);
+    for (const b of part) { const f = b ^ rem.shift(); rem.push(0); gen.forEach((g, j) => rem[j] ^= mul(g, f)); }
+    parts.push(part); checks.push(rem);
+  }
+  const all = [], weave = list => { for (let i = 0; i < list[list.length - 1].length; i++) for (const l of list) if (i < l.length) all.push(l[i]); };
+  weave(parts); weave(checks);
+  // The fixed shapes: corners, small squares, timing lines, format and version
+  const m = Array.from({ length: size }, () => Array(size).fill(null)), set1 = (x, y, on) => { if (x >= 0 && y >= 0 && x < size && y < size) m[y][x] = +on; };
+  const square = (cx, cy, r) => { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.max(Math.abs(x), Math.abs(y)); set1(cx + x, cy + y, r === 4 ? d !== 2 && d !== 4 : d !== 1); } };
+  for (let i = 0; i < size; i++) { set1(6, i, i % 2 === 0); set1(i, 6, i % 2 === 0); }
+  square(3, 3, 4); square(size - 4, 3, 4); square(3, size - 4, 4);
+  const spots = v === 1 ? [] : v < 7 ? [6, size - 7] : [6, (size - 1) / 2 + (size - 1) / 2 % 2, size - 7];
+  spots.forEach((x, i) => spots.forEach((y, j) => { const e = spots.length - 1; if (!(i === 0 && j === 0) && !(i === 0 && j === e) && !(i === e && j === 0)) square(x, y, 2); }));
+  const F = 0b111011111000100, f = i => F >> i & 1; // level L, mask 0
+  for (let i = 0; i < 8; i++) { set1(size - 1 - i, 8, f(i)); set1(8, size - 1 - i, f(14 - i)); }
+  for (let i = 0; i < 6; i++) { set1(8, i, f(i)); set1(5 - i, 8, f(9 + i)); }
+  set1(8, 7, f(6)); set1(8, 8, f(7)); set1(7, 8, f(8)); set1(8, size - 8, 1);
+  if (v > 6) { let q = v; for (let i = 0; i < 12; i++) q = q << 1 ^ (q >> 11) * 7973; q |= v << 12; for (let i = 0; i < 18; i++) { const a = size - 11 + i % 3, b = Math.floor(i / 3); set1(a, b, q >> i & 1); set1(b, a, q >> i & 1); } }
+  let n = 0;
+  for (let right = size - 1; right > 0; right -= 2) {
+    if (right === 6) right = 5;
+    for (let k = 0; k < size; k++) for (const x of [right, right - 1]) {
+      const y = (right + 1 & 2) === 0 ? size - 1 - k : k;
+      if (m[y][x] === null) { m[y][x] = (all[n >> 3] >> 7 - (n & 7) & 1 || 0) ^ ((x + y) % 2 === 0); n++; }
+    }
+  }
+  return m;
+}
+function qrSvg(text, label) {
+  const m = qr(text), d = m.map((row, y) => row.map((on, x) => on ? `M${x + 4} ${y + 4}h1v1h-1z` : "").join("")).join("");
+  return `<svg class="qr" role="img" aria-label="${label}" viewBox="0 0 ${m.length + 8} ${m.length + 8}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
 
 /* ---------- App updates (Android app only) ----------
@@ -1467,12 +1566,15 @@ async function installUpdate() {
 async function updateTap() { if (newBuild) { go("more"); $("updatebox").scrollIntoView(); await installUpdate(); } else await checkUpdate(true); }
 
 /* ---------- Export, backup ---------- */
+function copyNow(text) {
+  const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = 0;
+  document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove();
+  return ok;
+}
 async function copy(text, done) {
   try { await navigator.clipboard.writeText(text); }
   catch {
-    const t = document.createElement("textarea"); t.value = text; t.style.position = "fixed"; t.style.opacity = 0;
-    document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove();
-    if (!ok) return toast("Could not copy");
+    if (!copyNow(text)) return toast("Could not copy");
   }
   toast(done);
 }

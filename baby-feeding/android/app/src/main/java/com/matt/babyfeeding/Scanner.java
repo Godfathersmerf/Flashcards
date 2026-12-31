@@ -32,12 +32,15 @@ final class Scanner {
     private Scanner() {}
 
     static void scan(Activity a, PluginCall call) {
-        GmsBarcodeScannerOptions o = new GmsBarcodeScannerOptions.Builder()
-            .setBarcodeFormats(Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E, Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8).enableAutoZoom().build();
+        boolean qr = call.getBoolean("qr", false);
+        GmsBarcodeScannerOptions.Builder options = new GmsBarcodeScannerOptions.Builder().enableAutoZoom();
+        if (qr) options.setBarcodeFormats(Barcode.FORMAT_QR_CODE);
+        else options.setBarcodeFormats(Barcode.FORMAT_UPC_A, Barcode.FORMAT_UPC_E, Barcode.FORMAT_EAN_13, Barcode.FORMAT_EAN_8);
+        GmsBarcodeScannerOptions o = options.build();
         GmsBarcodeScanning.getClient(a, o).startScan()
             .addOnSuccessListener(b -> call.resolve(new JSObject().put("code", b.getRawValue() == null ? "" : b.getRawValue()).put("format", b.getFormat() == Barcode.FORMAT_UPC_E ? "upc_e" : "")))
             .addOnCanceledListener(() -> call.resolve(new JSObject().put("code", "")))
-            .addOnFailureListener(e -> call.reject("The scanner didn't open. The first time, Google Play services has to download it, so try again in a minute, or type the number under the barcode."));
+            .addOnFailureListener(e -> call.reject("The scanner didn't open. The first time, Google Play services has to download it, so try again in a minute, or " + (qr ? "paste the invite instead." : "type the number under the barcode.")));
     }
 
     static void read(String data, PluginCall call) {
