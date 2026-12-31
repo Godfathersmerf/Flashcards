@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Baby Feeding</title>
 <style>
+  .says { margin: 8px 0; padding-left: 20px; list-style: disc; } .says li { padding: 2px 0; border: 0; display: list-item; min-height: 0; }
   .qr { display: block; width: 100%; max-width: 260px; margin: 12px auto; border-radius: 12px; }
   #share h3 { margin-top: 20px; font-size: 16px; }
   #share a.pill { display: inline-flex; align-items: center; justify-content: center; margin-top: 8px; text-decoration: none; }
@@ -258,6 +259,13 @@ details[open] summary::before{content:"−"}
     <div class="box" id="share"></div>
     <div class="box">
       <div class="row" style="justify-content:space-between"><h2>Default unit</h2><button class="pill small" id="b-unit"></button></div>
+    </div>
+    <div class="box" id="voicebox" hidden>
+      <h2>Voice commands</h2>
+      <p style="margin-top:4px">Say <b>“Hey Google, open Baby Log”</b>. When it listens, say one of these:</p>
+      <ul class="says"><li>“Fed 4 ounces”</li><li>“Fed 4 ounces 20 minutes ago”</li><li>“Asleep” or “Awake”</li><li>“Made a bottle”</li><li>“Woke up and ate 3 ounces”</li><li>“When was the last feed?”</li><li>“Undo”</li></ul>
+      <p class="soft">It says back what it logged. Unlock the phone first.</p>
+      <button class="pill small" id="b-voice" style="margin-top:12px">Try it</button>
     </div>
     <div class="box">
       <h2>Expiry reminder</h2>
@@ -1700,6 +1708,8 @@ $("b-clear").onclick = () => confirmClear(true);
 $("b-noclear").onclick = () => confirmClear(false);
 $("b-doclear").onclick = async () => { set.cleared = Date.now(); await saveSet(); confirmClear(false); render(); };
 $("b-span").onclick = async () => { set.chartSpan = (set.chartSpan + 1) % SPANS.length; renderTrends(); await saveSet(); };
+$("voicebox").hidden = !plugin("BabyNative");
+$("b-voice").onclick = () => tellPhone("voice");
 $("b-unit").onclick = async () => { set.unit = set.unit === "oz" ? "ml" : "oz"; renderUnit(); await saveSet(); };
 $("b-note").onclick = () => checkNote(true);
 $("x-csv").onclick = () => sendFile("baby-feeding-entries.csv", entriesCsv(), "text/csv");
