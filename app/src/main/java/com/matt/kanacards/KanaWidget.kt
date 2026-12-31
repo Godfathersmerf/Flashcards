@@ -243,20 +243,22 @@ class KanaWidget : GlanceAppWidget() {
                     ) { Text(if (quiet) "🔇" else "🔊", style = TextStyle(fontSize = 18.sp)) }
                     Spacer(GlanceModifier.width(8.dp))
                     // The difficult mark. A narrow answer side has no room for it; tapping the card goes back to it.
-                    val inARow = Srs.difficult(context, deck, card)
+                    val mark = Srs.difficult(context, deck, card)
                     val wideMark = rowW >= 330 * fontScale
                     if (!shown || rowW >= 220 * fontScale) {
-                        val count = inARow?.let { "$it/${Srs.DIFFICULT_RIGHT}" }
+                        val count = mark?.let { "${it.right}/${it.need}" }
+                        val level = Srs.level(context, deck, card)
+                        val label = if (count != null && level > 0) "Level $level · $count" else listOfNotNull("Difficult", count).joinToString(" ")
                         Box(
-                            GlanceModifier.width(if (wideMark) (118 * fontScale).dp else h).height(h).cornerRadius(22.dp).background(if (inARow != null) Accent else BoxFill)
+                            GlanceModifier.width(if (wideMark) (122 * fontScale).dp else h).height(h).cornerRadius(22.dp).background(if (mark != null) Accent else BoxFill)
                                 .clickable(actionRunCallback<DifficultAction>(
-                                    actionParametersOf(SpeakDeckParam to deck.name, SpeakFrontParam to card.front, DifficultParam to (inARow == null)),
+                                    actionParametersOf(SpeakDeckParam to deck.name, SpeakFrontParam to card.front, DifficultParam to (mark == null)),
                                 )),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(
-                                if (wideMark) listOfNotNull("Difficult", count).joinToString(" ") else count ?: "🚩", maxLines = 1,
-                                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (inARow != null) OnAccent else Ink),
+                                if (wideMark) label else count ?: "🚩", maxLines = 1,
+                                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (mark != null) OnAccent else Ink),
                             )
                         }
                         Spacer(GlanceModifier.width(8.dp))

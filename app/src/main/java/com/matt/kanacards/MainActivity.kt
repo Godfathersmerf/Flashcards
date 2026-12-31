@@ -92,9 +92,10 @@ class MainActivity : Activity() {
         showWordsChoice()
 
         text("Difficult cards", 20f)
-        text("Tap Difficult (or 🚩 on a smaller widget) to mark the card you're on. It then needs ${Srs.DIFFICULT_RIGHT} right answers in a row before it counts as known, " +
-            "and a miss starts the count over. It keeps coming round, a few cards apart, and carries on the next day if you stop. " +
-            "Once it passes, the mark clears itself and the card is back the next day. Tap the mark again to take it off.", 15f, "#CBCFBB")
+        text("Each time you miss a card, its level goes up by one and it needs ${Srs.MISSED_RIGHT} right answers in a row before it counts as known. " +
+            "To mark a card yourself, tap Difficult (or 🚩 on a smaller widget): it then needs ${Srs.DIFFICULT_RIGHT}. Another miss starts the count over. " +
+            "A marked card keeps coming round, a few cards apart, and carries on the next day if you stop. " +
+            "Once it passes, the mark clears itself and the card is back the next day. Tap the mark to take it off sooner.", 15f, "#CBCFBB")
         difficultText = text("", 15f)
 
         text("In the car", 20f)
@@ -224,7 +225,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         statsText.text = Stats.summary(this)
-        val marked = CardStore.decks(this).flatMap { d -> d.cards.mapNotNull { x -> Srs.difficult(this, d, x)?.let { "${x.front} $it/${Srs.DIFFICULT_RIGHT}" } } }
+        val marked = CardStore.decks(this).flatMap { d -> d.cards.mapNotNull { x -> Srs.difficult(this, d, x)?.let { m -> "${x.front} ${m.right}/${m.need}" + Srs.level(this, d, x).let { if (it > 0) " (level $it)" else "" } } } }
         difficultText.text = if (marked.isEmpty()) "No cards marked now." else "Marked now: " + marked.joinToString(" · ")
         showForms()
         cardStatus.text = countText()
