@@ -16,7 +16,7 @@ Any log entry can be edited, removed or added later. Entries never change once l
 
 Solid food is a feed with details in `f` (name, barcode, serving, nutrients), so older versions still show it as a feed. The barcode scanner and label reader are Google Play services running on the phone, so the app has no camera permission. A barcode is looked up in [Open Food Facts](https://world.openfoodfacts.org) (open data, ODbL) and then in [USDA FoodData Central](https://fdc.nal.usda.gov); only the barcode number is sent. Milk is counted with typical values per 100 ml or the numbers on its own label. The kind of milk and the birth date are per phone.
 
-**Voice:** the app has a second icon, Baby Log, because Gemini can open an app by name but runs commands only in Google Play apps from its preview program (AppFunctions). "Hey Google, open Baby Log" starts the phone's speech service at once. `Commands` turns the words into log entries and `Voice` shows them, says them back and offers Undo. No microphone permission is needed.
+**Voice:** "Hey Google, open Baby Feeding" or the Speak button starts the phone's speech service. Gemini can open an app by name but runs commands inside it only for Google Play apps in its preview program (AppFunctions), so the app starts listening when it sees that Gemini or the Assistant opened it (`Voice.askedFor`). `Commands` turns the words into log entries and `Voice` shows them, says them back and offers Undo. No microphone permission is needed.
 
 Background sync runs right after a widget tap and otherwise about every 15 minutes, which is the shortest Android allows for a regular job. It can take longer while the phone sleeps.
 

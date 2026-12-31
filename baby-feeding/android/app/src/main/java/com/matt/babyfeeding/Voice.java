@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -21,9 +22,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * "Hey Google, open Baby Log" opens this, and it listens right away. It has its own name on the phone, because Gemini can
- * open any app by name but only runs commands inside apps from Google Play. The phone's speech service does the listening,
- * so the app needs no microphone permission.
+ * Listens for one spoken command and logs it. Opens from the microphone button, and by itself when Gemini opened the app
+ * ("Hey Google, open Baby Feeding"), because Gemini only runs commands inside apps from its preview program for Google Play.
+ * The phone's speech service does the listening, so the app needs no microphone permission.
  */
 public class Voice extends Activity {
     private static final long CLOSE = 8_000;
@@ -33,6 +34,13 @@ public class Voice extends Activity {
     private TextToSpeech speech;
     private String toSay;
     private boolean canSpeak;
+
+    /** Whether Gemini or the Assistant opened the app, and not a tap on its icon, the widget or a reminder. */
+    static boolean askedFor(Intent i, Uri from) {
+        return i != null && from != null && Intent.ACTION_MAIN.equals(i.getAction()) && !i.hasExtra("open")
+            && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0
+            && ("com.google.android.googlequicksearchbox".equals(from.getHost()) || "com.google.android.apps.bard".equals(from.getHost()));
+    }
 
     @Override
     protected void onCreate(Bundle saved) {

@@ -103,7 +103,7 @@ public class BabyPlugin extends Plugin {
         wanted = entry = null;
     }
 
-    /** The same screen as "Hey Google, open Baby Log". */
+    /** The microphone button. */
     @PluginMethod
     public void voice(PluginCall call) { getContext().startActivity(new Intent(getContext(), Voice.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); call.resolve(); }
 

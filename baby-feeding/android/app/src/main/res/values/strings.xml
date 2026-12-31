@@ -1,7 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">Baby Feeding</string>
-    <string name="voice_name">Baby Log</string>
     <string name="title_activity_main">Baby Feeding</string>
     <string name="package_name">com.matt.babyfeeding</string>
     <string name="custom_url_scheme">com.matt.babyfeeding</string>
