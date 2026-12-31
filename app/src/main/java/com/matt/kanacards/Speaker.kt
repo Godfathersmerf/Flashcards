@@ -8,6 +8,7 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.widget.Toast
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -79,6 +80,8 @@ object Speaker {
             val ok = withTimeoutOrNull(10000) { done.await() } ?: true
             note(context, if (ok) null else "Google's clip for $text wouldn't play")
             ok
+        } catch (e: CancellationException) {
+            throw e // Paused or skipped mid-word: the clip is fine, so keep it.
         } catch (e: Exception) {
             clip.delete()
             note(context, "Google's clip for $text wouldn't play: ${e.message}")
@@ -146,8 +149,11 @@ object Speaker {
         return file
     }
 
+    /** Says an English meaning with the phone's voice, or nothing if it has no English. */
+    suspend fun sayEnglish(context: Context, text: String) = sayWithPhone(context, text, Locale.US)
+
     /** Says [text] with the phone's own text-to-speech voice. */
-    suspend fun sayWithPhone(context: Context, text: String) {
+    suspend fun sayWithPhone(context: Context, text: String, locale: Locale = Locale.JAPAN) {
         warmUp(context)
         val ok = withTimeoutOrNull(5000) { ready.await() } ?: false
         val t = tts
@@ -156,9 +162,9 @@ object Speaker {
             toast(context, "The phone's voice didn't start. Open Kana Cards to check it.")
             return
         }
-        val lang = t.setLanguage(Locale.JAPAN)
+        val lang = t.setLanguage(locale)
         if (lang == TextToSpeech.LANG_MISSING_DATA || lang == TextToSpeech.LANG_NOT_SUPPORTED) {
-            toast(context, "No Japanese voice yet. Open Kana Cards to install it.")
+            if (locale == Locale.JAPAN) toast(context, "No Japanese voice yet. Open Kana Cards to install it.")
             return
         }
         val done = CompletableDeferred<Unit>()
@@ -170,7 +176,12 @@ object Speaker {
         })
         t.speak(text, TextToSpeech.QUEUE_FLUSH, null, "card")
         // Stay alive until the word is spoken, so the phone doesn't stop the app mid-word.
-        withTimeoutOrNull(8000) { done.await() }
+        try {
+            withTimeoutOrNull(8000) { done.await() }
+        } catch (e: CancellationException) {
+            t.stop() // Paused or skipped mid-word.
+            throw e
+        }
     }
 
     private fun toast(context: Context, text: String) {
