@@ -16,7 +16,7 @@ concurrency:
 jobs:
   pictures:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
       - name: Let the emulator use the machine's virtualization

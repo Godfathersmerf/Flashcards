@@ -1,6 +1,7 @@
 #!/bin/bash
 # Starts a car emulator, installs the published Kana Cards, plays it and saves pictures in out/.
 mkdir -p out; exec > >(tee out/log.txt) 2>&1
+export ANDROID_AVD_HOME=$HOME/avd; mkdir -p $ANDROID_AVD_HOME
 S=$ANDROID_HOME/cmdline-tools/latest/bin
 yes | $S/sdkmanager --licenses > /dev/null
 $S/sdkmanager --list 2>/dev/null | grep -i automotive | awk '{print $1}' | sort -u
@@ -11,8 +12,9 @@ $S/avdmanager list device -c | grep -i auto
 echo no | $S/avdmanager create avd -n car -k "$IMG" -d automotive_1080p_landscape --force || exit 1
 $ANDROID_HOME/emulator/emulator -avd car -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 4096 > out/emulator.txt 2>&1 &
 export PATH=$ANDROID_HOME/platform-tools:$PATH
-timeout 60 adb wait-for-device
+timeout 90 adb wait-for-device || { cat out/emulator.txt; exit 1; }
 for i in $(seq 100); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 4; done
+[ "$(timeout 10 adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] || { echo "did not boot"; tail -30 out/emulator.txt; exit 1; }
 sleep 25
 echo "booted: $(adb shell getprop ro.build.version.release) user $(adb shell am get-current-user) size $(adb shell wm size)"
 shot() { adb exec-out screencap -p > "out/$1.png"; echo "shot $1"; }
