@@ -73,8 +73,6 @@ private val SpeakParam = ActionParameters.Key<String>("speak")
 private val SpeakDeckParam = ActionParameters.Key<String>("speakDeck")
 private val SpeakFrontParam = ActionParameters.Key<String>("speakFront")
 
-private val DifficultParam = ActionParameters.Key<Boolean>("difficult")
-
 private fun dayKey(d: Int) = stringPreferencesKey("day$d")
 
 private fun parseQueue(saved: String, size: Int) =
@@ -128,9 +126,13 @@ class KanaWidget : GlanceAppWidget() {
         val gap = if (rowW < 230) 4 else 6
         val tab = minOf(if (small) 34f else 40f, rowW / decks.size - gap)
         val oneTab = tab < 30
-        val countText = (if (q.isNotEmpty() && !small) "${q.size} left · " else "") + "$learned/${deck.cards.size}"
+        // A missed card says how far it is through its passes: on a line of its own, or on a small widget in place of the count.
+        val passes = card?.let { Srs.passes(context, deck, it) }
+        val passLine = passes != null && !small
+        val countText = if (passes != null && small) "$passes/${Srs.PASSES} passes" else (if (q.isNotEmpty() && !small) "${q.size} left · " else "") + "$learned/${deck.cards.size}"
         val countBeside = rowW - (if (oneTab) 64f else decks.size * (tab + gap)) >= countText.length * 7.5f * fontScale
         val countUnder = !countBeside && !small
+        val under = (if (countUnder) 18 else 0) + (if (passLine) 24 else 0)
 
         Column(
             GlanceModifier.fillMaxSize().background(Ground).cornerRadius(24.dp).padding(if (small) 10.dp else 14.dp),
@@ -157,9 +159,13 @@ class KanaWidget : GlanceAppWidget() {
                     }
                 }
                 Spacer(GlanceModifier.defaultWeight())
-                if (countBeside) Text(countText, style = TextStyle(fontSize = 14.sp, color = Soft), maxLines = 1)
+                if (countBeside) Text(countText, style = TextStyle(fontSize = 14.sp, color = if (passes != null && small) Accent else Soft), maxLines = 1)
             }
             if (countUnder) Text(countText, style = TextStyle(fontSize = 13.sp, color = Soft), maxLines = 1)
+            if (passLine) Text(
+                "Missed: level ${Srs.level(context, deck, card!!)} · $passes of ${Srs.PASSES} passes",
+                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Accent), maxLines = 1,
+            )
             Spacer(GlanceModifier.height(8.dp))
 
             // The card.
@@ -169,7 +175,7 @@ class KanaWidget : GlanceAppWidget() {
                 contentAlignment = Alignment.Center,
             ) {
                 if (card == null && deck.bank != null) {
-                    SentencesDone(deck, deck.bank, size.height.value - 140 - (if (countUnder) 18 else 0) - (if (showWeek(size.height.value, false)) 72 else 0), size.width.value - 50)
+                    SentencesDone(deck, deck.bank, size.height.value - 140 - under - (if (showWeek(size.height.value, false)) 72 else 0), size.width.value - 50)
                 } else if (card == null) {
                     val more = learned < deck.cards.size
                     val next = Srs.nextDue(context, deck)
@@ -183,7 +189,7 @@ class KanaWidget : GlanceAppWidget() {
                     }
                 } else {
                     val rich = shown && (card.rich || sentence != null)
-                    val cardH = size.height.value - 140 - (if (countUnder) 18 else 0) - (if (showWeek(size.height.value, rich)) 72 else 0)
+                    val cardH = size.height.value - 140 - under - (if (showWeek(size.height.value, rich)) 72 else 0)
                     if (intro != null) { IntroCard(intro, cardH, size.width.value - 50, fontScale); return@Box }
                     if (sentence != null) { SentenceCard(sentence, shown, cardH, size.width.value - 50, fontScale); return@Box }
                     // Too low for the card and its answer together: the answer takes the card's place.
@@ -242,27 +248,6 @@ class KanaWidget : GlanceAppWidget() {
                         contentAlignment = Alignment.Center,
                     ) { Text(if (quiet) "🔇" else "🔊", style = TextStyle(fontSize = 18.sp)) }
                     Spacer(GlanceModifier.width(8.dp))
-                    // The difficult mark. A narrow answer side has no room for it; tapping the card goes back to it.
-                    val mark = Srs.difficult(context, deck, card)
-                    val wideMark = rowW >= 330 * fontScale
-                    if (!shown || rowW >= 220 * fontScale) {
-                        val count = mark?.let { "${it.right}/${it.need}" }
-                        val level = Srs.level(context, deck, card)
-                        val label = if (count != null && level > 0) "Level $level · $count" else listOfNotNull("Difficult", count).joinToString(" ")
-                        Box(
-                            GlanceModifier.width(if (wideMark) (122 * fontScale).dp else h).height(h).cornerRadius(22.dp).background(if (mark != null) Accent else BoxFill)
-                                .clickable(actionRunCallback<DifficultAction>(
-                                    actionParametersOf(SpeakDeckParam to deck.name, SpeakFrontParam to card.front, DifficultParam to (mark == null)),
-                                )),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                if (wideMark) label else count ?: "🚩", maxLines = 1,
-                                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (mark != null) OnAccent else Ink),
-                            )
-                        }
-                        Spacer(GlanceModifier.width(8.dp))
-                    }
                     if (!shown) {
                         pill("Show", true, GlanceModifier.defaultWeight().height(h), actionRunCallback<FlipAction>())
                     } else {
@@ -574,7 +559,7 @@ private suspend fun answer(context: Context, id: GlanceId, right: Boolean) {
         answered = Triple(deck, deck.cards[q[0]], since?.let { now - it })
         val c = q.removeAt(0)
         if (!right) q.add(minOf(3, q.size), c)
-        // A difficult card comes round again today until it has been right often enough.
+        // A missed card comes round again today until it has been right often enough.
         else if (!Srs.passesNext(context, deck, deck.cards[c])) q.add(minOf(5, q.size), c)
         p.setQueue(d, q); p[ShownKey] = false; p[CardSinceKey] = now
     }
@@ -593,23 +578,6 @@ class GotAction : ActionCallback {
 class AgainAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
         answer(context, glanceId, right = false)
-}
-
-/** Marks the card difficult, or takes the mark off unless the card was missed. The card stays where it is. */
-class DifficultAction : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
-        val deck = CardStore.decks(context).firstOrNull { it.name == parameters[SpeakDeckParam] } ?: return
-        val card = deck.cards.firstOrNull { it.front == parameters[SpeakFrontParam] } ?: return
-        if (!Srs.setDifficult(context, deck, card, parameters[DifficultParam] ?: return)) {
-            val left = Srs.difficult(context, deck, card)?.let { it.need - it.right } ?: return
-            android.os.Handler(android.os.Looper.getMainLooper()).post {
-                android.widget.Toast.makeText(context, "You missed this one, so it stays until $left more right in a row", android.widget.Toast.LENGTH_SHORT).show()
-            }
-            return
-        }
-        // Changing the state is what makes the widget redraw.
-        change(context, glanceId) { p, _ -> p[StatsRevKey] = (p[StatsRevKey] ?: 0) + 1 }
-    }
 }
 
 class DeckAction : ActionCallback {
