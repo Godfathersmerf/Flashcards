@@ -256,6 +256,56 @@ public class WidgetTest {
         assertFalse(Scanner.allowed("https://world.openfoodfacts.org.evil.example/api/"));
     }
 
+    private Commands.Reply say(String words, long now) { return Commands.run(db, Commands.parse(Collections.singletonList(words), false, "oz", now, LA), now, LA); }
+
+    @Test
+    public void spokenCommandsUseTheSameLog() {
+        assertEquals("Ate 4 oz, 9:40 AM.", say("fed 4 ounces 20 minutes ago", at(20, 10, 0)).text);
+        assertEquals("Fed at 9:40 AM · 4 oz", text(draw(at(20, 10, 0), 300), R.id.fed));
+        assertEquals("Fell asleep, 10:05 AM.", say("asleep", at(20, 10, 5)).text);
+        Commands.Reply r = say("asleep", at(20, 10, 6));
+        assertFalse(r.ok);
+        assertEquals("Nothing logged. Asleep since 10:05 AM already.", r.text);
+        assertFalse("before the last sleep entry", say("woke up 2 hours ago", at(20, 10, 30)).ok);
+        assertEquals(2, db.recent(at(20, 11, 0)).size());
+        assertEquals("Woke up, 11:00 AM.\nAte 3 oz, 11:00 AM.", say("woke up and ate 3 ounces", at(20, 11, 0)).text);
+        assertEquals("Fed at 11:00 AM · 3 oz.\n2 feeds today · 7 oz.\nAwake since 11:00 AM.", say("when was the last feed", at(20, 11, 5)).text);
+        assertTrue(say("undo", at(20, 11, 6)).ok);
+        assertEquals(3, db.recent(at(20, 11, 7)).size());
+        assertEquals("Ate 4 ounces, 9:40 AM. 2 feeds today, 7 ounces.", Commands.aloud("Ate 4 oz, 9:40 AM.\n2 feeds today · 7 oz."));
+    }
+
+    @Test
+    @Config(sdk = 34)
+    public void voiceScreenListensLogsAndUndoes() throws Exception {
+        org.robolectric.android.controller.ActivityController<Voice> v = org.robolectric.Robolectric.buildActivity(Voice.class).setup();
+        org.robolectric.shadows.ShadowActivity s = Shadows.shadowOf(v.get());
+        org.robolectric.shadows.ShadowActivity.IntentForResult ask = s.getNextStartedActivityForResult();
+        assertEquals(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH, ask.intent.getAction());
+        s.receiveResult(ask.intent, android.app.Activity.RESULT_OK, heard("fed"));
+        ask = s.getNextStartedActivityForResult();
+        assertEquals("How much? Say the ounces", ask.intent.getStringExtra(android.speech.RecognizerIntent.EXTRA_PROMPT));
+        s.receiveResult(ask.intent, android.app.Activity.RESULT_OK, heard("four"));
+        long now = System.currentTimeMillis();
+        assertEquals("4 oz", db.recent(now).get(0).amount);
+        View page = v.get().findViewById(android.R.id.content);
+        page.measure(View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY));
+        page.layout(0, 0, 1200, 900);
+        Bitmap b = Bitmap.createBitmap(1200, 900, Bitmap.Config.ARGB_8888);
+        page.draw(new Canvas(b));
+        new File("build/widget").mkdirs();
+        try (FileOutputStream o = new FileOutputStream("build/widget/voice.png")) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+        java.util.ArrayList<View> undo = new java.util.ArrayList<>();
+        page.findViewsWithText(undo, "Undo", View.FIND_VIEWS_WITH_TEXT);
+        undo.get(0).performClick();
+        assertTrue(db.recent(now).isEmpty());
+        v.destroy();
+    }
+
+    private static android.content.Intent heard(String words) {
+        return new android.content.Intent().putStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS, new java.util.ArrayList<>(Collections.singletonList(words)));
+    }
+
     /** The rows of the large widget as text, top to bottom. */
     private List<String> rows(View v) {
         android.widget.ListAdapter a = ((android.widget.ListView) v.findViewById(R.id.list)).getAdapter();
