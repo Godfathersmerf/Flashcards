@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
  * back. The card is drawn as the cover picture (see CarArt). It shows a card, waits, then says the answer:
  *  - kana: the character, a pause, then its sound
  *  - kanji: the character and its Japanese readings, a pause, then the English meaning
+ * Next shows the answer first, and goes to the next card once the answer is showing.
  * It never marks a card right or wrong, so listening doesn't change the review dates.
  */
 class PlayerService : MediaBrowserService() {
@@ -154,7 +155,8 @@ class PlayerService : MediaBrowserService() {
 
     internal val playing get() = job?.isActive == true
 
-    internal fun play() {
+    /** Plays from the current card. [flip] skips its question and goes straight to the answer. */
+    internal fun play(flip: Boolean = false) {
         if (playing) return
         resumeOnFocus = false
         if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
@@ -165,20 +167,18 @@ class PlayerService : MediaBrowserService() {
             noisyOn = true
         }
         job = scope.launch {
+            var ask = !flip
             while (true) {
                 val c = card()
-                shown = false
-                publish(true)
-                if (c.meaning.isEmpty()) {
+                val kana = c.meaning.isEmpty()
+                if (ask) {
+                    shown = false; publish(true)
+                    if (!kana) Speaker.say(this@PlayerService, c.speak)
                     delay(THINK_MS)
-                    shown = true; publish(true)
-                    Speaker.say(this@PlayerService, c.speak)
-                } else {
-                    Speaker.say(this@PlayerService, c.speak)
-                    delay(THINK_MS)
-                    shown = true; publish(true)
-                    Speaker.sayEnglish(this@PlayerService, c.meaning)
                 }
+                ask = true
+                shown = true; publish(true)
+                if (kana) Speaker.say(this@PlayerService, c.speak) else Speaker.sayEnglish(this@PlayerService, c.meaning)
                 delay(NEXT_MS)
                 step(1)
             }
@@ -200,12 +200,14 @@ class PlayerService : MediaBrowserService() {
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH)
     }
 
+    /** Next on a question flips the card. Otherwise it moves to another card. */
     internal fun skip(by: Int) {
         val was = playing
+        val flip = by > 0 && !shown
         job?.cancel()
         job = null
-        step(by)
-        if (was) play() else publish()
+        if (flip) shown = true else step(by)
+        if (was) play(flip) else publish()
     }
 
     internal fun start(id: String) {
@@ -313,7 +315,7 @@ class PlayerService : MediaBrowserService() {
 
     companion object {
         /** Time to think before the answer, and to take it in before the next card. */
-        const val THINK_MS = 3500L
+        const val THINK_MS = 2000L
         const val NEXT_MS = 2500L
 
         const val PLAY = "play"

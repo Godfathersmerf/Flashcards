@@ -66,6 +66,27 @@ class PlayerTest {
         assertEquals("あ", s.title)
     }
 
+    @Test fun nextShowsTheAnswerBeforeTheNextCard() {
+        Speaker.setUsesGoogle(app, false)
+        val s = Robolectric.setupService(PlayerService::class.java)
+        s.start(PlayerService.DECK + 0)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals("あ", s.title)
+        for (title in listOf("あ  a", "い", "い  i", "う")) {
+            s.skip(1)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(title, s.title)
+            assertTrue(s.playing)
+        }
+        // The same while paused, without starting to play.
+        s.pause()
+        s.skip(1)
+        assertEquals("う  u", s.title)
+        s.skip(1)
+        assertEquals("え", s.title)
+        assertFalse(s.playing)
+    }
+
     @Test fun providerServesOnlyCards() {
         val p = Robolectric.setupContentProvider(ArtProvider::class.java, "com.matt.kanacards.art")
         val bmp = ParcelFileDescriptor.AutoCloseInputStream(p.openFile(CarArt.uri(app, CardRef(2, 0), true), "r")).use { BitmapFactory.decodeStream(it) }
