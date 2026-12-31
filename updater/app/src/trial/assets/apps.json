@@ -1,0 +1,11 @@
+{
+  "version": 999,
+  "apps": [
+    {
+      "package": "com.matt.kanacards",
+      "name": "Kana Cards",
+      "about": "Japanese flash cards that speak, on your home screen",
+      "feed": "https://github.com/Godfathersmerf/Flashcards/releases/download/latest/version.json"
+    }
+  ]
+}
