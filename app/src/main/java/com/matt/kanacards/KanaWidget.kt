@@ -556,13 +556,26 @@ private suspend fun change(context: Context, id: GlanceId, block: (MutablePrefer
 
 private fun MutablePreferences.deckIndex(decks: List<Deck>) = (this[DeckKey] ?: 0).coerceIn(0, decks.size - 1)
 
+/** What to say by itself now: the word on a kanji or word card whose answer is showing, or null. */
+internal fun autoplayText(context: Context, p: Preferences, decks: List<Deck>): String? {
+    if (p[ShownKey] != true || !Speaker.autoplays(context)) return null
+    val d = (p[DeckKey] ?: 0).coerceIn(0, decks.size - 1)
+    val deck = decks[d]
+    if (!deck.name.startsWith("Kanji") && deck.name != CardStore.WORDS) return null
+    return queueOf(context, p, d, deck).firstOrNull()?.let { deck.cards[it].speak }
+}
+
 class FlipAction : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
-        change(context, glanceId) { p, _ -> p[ShownKey] = !(p[ShownKey] ?: false) }
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        var say: String? = null
+        change(context, glanceId) { p, decks -> p[ShownKey] = !(p[ShownKey] ?: false); say = autoplayText(context, p, decks) }
+        say?.let { Speaker.autoplay(context, it) } ?: Speaker.stopAutoplay()
+    }
 }
 
 /** Got it (right) or Again (wrong): moves the deck on and writes the answer to stats.json. */
 private suspend fun answer(context: Context, id: GlanceId, right: Boolean) {
+    Speaker.stopAutoplay() // The last word shouldn't sound like the next card's answer.
     var answered: Triple<Deck, Card, Long?>? = null
     change(context, id) { p, decks ->
         val d = p.deckIndex(decks)
@@ -607,11 +620,13 @@ class DifficultAction : ActionCallback {
 }
 
 class DeckAction : ActionCallback {
-    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        Speaker.stopAutoplay()
         change(context, glanceId) { p, decks ->
             p[DeckKey] = (parameters[DeckParam] ?: 0).coerceIn(0, decks.size - 1); p[ShownKey] = false
             p[CardSinceKey] = System.currentTimeMillis()
         }
+    }
 }
 
 class RestartAction : ActionCallback {
@@ -653,6 +668,7 @@ class QuietAction : ActionCallback {
 class SpeakAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val text = parameters[SpeakParam] ?: return
+        Speaker.stopAutoplay()
         Speaker.say(context, text)
         val deck = parameters[SpeakDeckParam]
         val front = parameters[SpeakFrontParam]

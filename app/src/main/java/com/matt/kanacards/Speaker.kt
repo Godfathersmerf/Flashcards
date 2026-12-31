@@ -10,8 +10,12 @@ import android.speech.tts.UtteranceProgressListener
 import android.widget.Toast
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
@@ -29,12 +33,37 @@ import java.util.Locale
 object Speaker {
     private const val PREFS = "voice"
     private const val USE_GOOGLE = "useGoogle"
+    private const val AUTOPLAY = "autoplay"
 
     fun usesGoogle(context: Context) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(USE_GOOGLE, true)
 
     fun setUsesGoogle(context: Context, on: Boolean) =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(USE_GOOGLE, on).apply()
+
+    /** Whether a kanji or word card says its word by itself when the answer shows. */
+    fun autoplays(context: Context) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(AUTOPLAY, true)
+
+    fun setAutoplays(context: Context, on: Boolean) =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(AUTOPLAY, on).apply()
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var auto: Job? = null
+
+    /**
+     * Says [text] without making the caller wait: Android holds back the next widget tap until the one before
+     * it is finished, so waiting for the word would make Got it feel stuck.
+     */
+    @Synchronized
+    fun autoplay(context: Context, text: String) {
+        auto?.cancel()
+        val app = context.applicationContext
+        auto = scope.launch { say(app, text) }
+    }
+
+    @Synchronized
+    fun stopAutoplay() { auto?.cancel(); auto = null }
 
     private var tts: TextToSpeech? = null
     private var ready = CompletableDeferred<Boolean>()

@@ -7,6 +7,7 @@ An Android app with a home screen widget for hiragana, katakana, N5 and N4 kanji
 - **Cards:** all in `app/src/main/assets/cards.json`. Each card has `front`, `reading`, `note` and `speak` (what the voice says).
 - **Difficult cards:** a missed card goes up a level and needs 3 right answers in a row to pass; one marked Difficult by hand needs 5. A miss starts the count over. See `Srs.kt`.
 - **Words and sentences:** the 語 and 文 tabs, which can be hidden in the app. See [the word-first plan](docs/word-first/README.md).
+- **Autoplay:** kanji and word cards say their word by themselves when you tap Show. The Voice section of the app turns it off.
 - **Build:** every push to `main` builds the APK with GitHub Actions and replaces the `latest` release.
 
 ---

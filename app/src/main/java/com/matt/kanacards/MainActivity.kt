@@ -28,6 +28,7 @@ class MainActivity : Activity() {
     private lateinit var difficultText: TextView
     private lateinit var formBars: LinearLayout
     private lateinit var voiceChoice: Button
+    private lateinit var autoplayChoice: Button
     private lateinit var clipStatus: TextView
     private lateinit var wordsChoice: Button
     private var downloading = false
@@ -59,6 +60,10 @@ class MainActivity : Activity() {
             Speaker.setUsesGoogle(this, !Speaker.usesGoogle(this)); showVoiceChoice()
         }
         showVoiceChoice()
+        autoplayChoice = button("") {
+            Speaker.setAutoplays(this, !Speaker.autoplays(this)); showAutoplayChoice()
+        }
+        showAutoplayChoice()
         button("Test the voice") { scope.launch { Speaker.say(this@MainActivity, "こんにちは") } }
         clipStatus = text("", 14f, "#CBCFBB")
         button("Download Google voice for all cards") { downloadClips() }
@@ -138,6 +143,11 @@ class MainActivity : Activity() {
     private fun showVoiceChoice() {
         voiceChoice.text = if (Speaker.usesGoogle(this)) "Voice: Google Translate (tap to use the phone's voice)"
         else "Voice: phone's voice (tap to use Google Translate)"
+    }
+
+    private fun showAutoplayChoice() {
+        autoplayChoice.text = if (Speaker.autoplays(this)) "Say kanji and words by themselves on Show: on (tap to turn off)"
+        else "Say kanji and words by themselves on Show: off (tap to turn on)"
     }
 
     private fun showWordsChoice() {
