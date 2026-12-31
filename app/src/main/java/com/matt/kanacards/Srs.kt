@@ -12,6 +12,7 @@ import kotlin.random.Random
  * introduced in deck order, [NEW_PER_DAY] a day per deck unless the deck sets its own, and "Learn more" adds another batch.
  * A missed card is marked difficult by itself and its level goes up by one: it has to be right [MISSED_RIGHT] times in a
  * row before that counts as one Got it. A card marked by hand needs [DIFFICULT_RIGHT]. Another miss starts the count over.
+ * After a miss the mark can't be taken off: the passes are the only way out.
  * The mark clears itself after that; the level stays. Kept in srs.json, shared by every widget.
  */
 object Srs {
@@ -21,8 +22,8 @@ object Srs {
     const val MISSED_RIGHT = 3
     const val DIFFICULT_RIGHT = 5
 
-    /** A difficult card's right answers in a row so far, and how many it needs. */
-    data class Mark(val right: Int, val need: Int)
+    /** A difficult card's right answers in a row so far, how many it needs, and whether it was missed, which locks the mark. */
+    data class Mark(val right: Int, val need: Int, val missed: Boolean = false)
 
     private class Entry(var interval: Int, var due: LocalDate, var reps: Int, var lapses: Int, var seen: Int = 0)
 
@@ -58,7 +59,7 @@ object Srs {
                 o.optJSONObject("newDone")?.let { n -> for (k in n.keys()) newDone[k] = n.getInt(k) }
                 o.optJSONObject("extraNew")?.let { n -> for (k in n.keys()) extraNew[k] = n.getInt(k) }
                 o.optJSONObject("rightToday")?.let { n -> for (k in n.keys()) rightToday[k] = n.getInt(k) }
-                o.optJSONObject("difficult")?.let { n -> for (k in n.keys()) n.getJSONObject(k).let { difficult[k] = Mark(it.getInt("right"), it.getInt("need")) } }
+                o.optJSONObject("difficult")?.let { n -> for (k in n.keys()) n.getJSONObject(k).let { difficult[k] = Mark(it.getInt("right"), it.getInt("need"), it.optBoolean("missed", it.getInt("need") == MISSED_RIGHT)) } }
                 o.optJSONObject("level")?.let { n -> for (k in n.keys()) level[k] = n.getInt(k) }
             }
         } else {
@@ -85,7 +86,7 @@ object Srs {
         for ((k, e) in cards) cs.put(k, JSONObject().put("interval", e.interval).put("due", e.due.toString()).put("reps", e.reps).put("lapses", e.lapses).put("seen", e.seen))
         val o = JSONObject().put("cards", cs).put("newDay", newDay)
             .put("newDone", JSONObject(newDone as Map<*, *>)).put("extraNew", JSONObject(extraNew as Map<*, *>)).put("rightToday", JSONObject(rightToday as Map<*, *>))
-            .put("difficult", JSONObject().apply { for ((k, m) in difficult) put(k, JSONObject().put("right", m.right).put("need", m.need)) })
+            .put("difficult", JSONObject().apply { for ((k, m) in difficult) put(k, JSONObject().put("right", m.right).put("need", m.need).put("missed", m.missed)) })
             .put("level", JSONObject(level as Map<*, *>))
             .put("about", "Each card: interval (days until it comes back), due date, reps (times got right in a row), lapses (times forgotten), seen (times answered). difficult: marked cards, their right answers in a row and how many they need. level: misses so far.")
         file(c).writeText(o.toString(1))
@@ -111,14 +112,16 @@ object Srs {
     @Synchronized
     fun level(c: Context, deck: Deck, card: Card): Int { ensure(c); return level[key(deck, card)] ?: 0 }
 
-    /** Marks a card difficult, or takes the mark off. Its review date stays as it was until it passes or is missed. */
+    /** Marks a card difficult, or takes the mark off. Its review date stays as it was until it passes or is missed. Returns false if the mark is locked by a miss. */
     @Synchronized
-    fun setDifficult(c: Context, deck: Deck, card: Card, on: Boolean) {
+    fun setDifficult(c: Context, deck: Deck, card: Card, on: Boolean): Boolean {
         ensure(c)
         val k = key(deck, card)
-        if (on == (k in difficult)) return
+        if (on == (k in difficult)) return true
+        if (!on && difficult.getValue(k).missed) return false
         if (on) difficult[k] = Mark(0, DIFFICULT_RIGHT) else difficult.remove(k)
         save(c)
+        return true
     }
 
     /** Whether one more right answer would pass the card, so it's done for the day. */
@@ -237,7 +240,7 @@ object Srs {
         val mark = difficult[k]
         if (!right) {
             level[k] = (level[k] ?: 0) + 1
-            difficult[k] = Mark(0, mark?.need ?: MISSED_RIGHT)
+            difficult[k] = Mark(0, mark?.need ?: MISSED_RIGHT, missed = true)
         } else if (mark != null) {
             if (mark.right + 1 < mark.need) { difficult[k] = mark.copy(right = mark.right + 1); save(c); return }
             difficult.remove(k); e.interval = 0 // Passed: back to normal reviews, starting tomorrow.

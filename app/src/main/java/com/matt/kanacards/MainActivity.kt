@@ -95,7 +95,7 @@ class MainActivity : Activity() {
         text("Each time you miss a card, its level goes up by one and it needs ${Srs.MISSED_RIGHT} right answers in a row before it counts as known. " +
             "To mark a card yourself, tap Difficult (or 🚩 on a smaller widget): it then needs ${Srs.DIFFICULT_RIGHT}. Another miss starts the count over. " +
             "A marked card keeps coming round, a few cards apart, and carries on the next day if you stop. " +
-            "Once it passes, the mark clears itself and the card is back the next day. Tap the mark to take it off sooner.", 15f, "#CBCFBB")
+            "Once it passes, the mark clears itself and the card is back the next day. You can take off a mark you set yourself, but not one from a miss.", 15f, "#CBCFBB")
         difficultText = text("", 15f)
 
         text("In the car", 20f)

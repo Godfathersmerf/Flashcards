@@ -595,12 +595,18 @@ class AgainAction : ActionCallback {
         answer(context, glanceId, right = false)
 }
 
-/** Marks the card difficult, or takes the mark off. The card stays where it is. */
+/** Marks the card difficult, or takes the mark off unless the card was missed. The card stays where it is. */
 class DifficultAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
         val deck = CardStore.decks(context).firstOrNull { it.name == parameters[SpeakDeckParam] } ?: return
         val card = deck.cards.firstOrNull { it.front == parameters[SpeakFrontParam] } ?: return
-        Srs.setDifficult(context, deck, card, parameters[DifficultParam] ?: return)
+        if (!Srs.setDifficult(context, deck, card, parameters[DifficultParam] ?: return)) {
+            val left = Srs.difficult(context, deck, card)?.let { it.need - it.right } ?: return
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                android.widget.Toast.makeText(context, "You missed this one, so it stays until $left more right in a row", android.widget.Toast.LENGTH_SHORT).show()
+            }
+            return
+        }
         // Changing the state is what makes the widget redraw.
         change(context, glanceId) { p, _ -> p[StatsRevKey] = (p[StatsRevKey] ?: 0) + 1 }
     }
