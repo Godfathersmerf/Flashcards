@@ -10,11 +10,19 @@ import kotlin.random.Random
  * When each card comes back. A card you get right comes back after 1 day, then about 2.5 times
  * longer each time (1, 3, 8, 20 days...). A card you miss starts again at 1 day. New cards are
  * introduced in deck order, [NEW_PER_DAY] a day per deck unless the deck sets its own, and "Learn more" adds another batch.
- * Kept in srs.json, shared by every widget.
+ * A missed card is marked difficult by itself and its level goes up by one: it has to be right [MISSED_RIGHT] times in a
+ * row before that counts as one Got it. A card marked by hand needs [DIFFICULT_RIGHT]. Another miss starts the count over.
+ * The mark clears itself after that; the level stays. Kept in srs.json, shared by every widget.
  */
 object Srs {
     const val NEW_PER_DAY = 10
     private const val MAX_DAYS = 180
+    /** Right answers in a row that a card needs to pass after a miss, and after being marked by hand. */
+    const val MISSED_RIGHT = 3
+    const val DIFFICULT_RIGHT = 5
+
+    /** A difficult card's right answers in a row so far, and how many it needs. */
+    data class Mark(val right: Int, val need: Int)
 
     private class Entry(var interval: Int, var due: LocalDate, var reps: Int, var lapses: Int, var seen: Int = 0)
 
@@ -25,6 +33,9 @@ object Srs {
     private val extraNew = HashMap<String, Int>()
     /** Sentence cards got right today, for the daily limit. */
     private val rightToday = HashMap<String, Int>()
+    private val difficult = LinkedHashMap<String, Mark>()
+    /** How hard each card is: one up for every miss, kept after it passes. */
+    private val level = HashMap<String, Int>()
 
     private fun file(c: Context) = File(c.filesDir, "srs.json")
     fun key(deck: Deck, card: Card) = deck.name + "|" + card.front
@@ -47,6 +58,8 @@ object Srs {
                 o.optJSONObject("newDone")?.let { n -> for (k in n.keys()) newDone[k] = n.getInt(k) }
                 o.optJSONObject("extraNew")?.let { n -> for (k in n.keys()) extraNew[k] = n.getInt(k) }
                 o.optJSONObject("rightToday")?.let { n -> for (k in n.keys()) rightToday[k] = n.getInt(k) }
+                o.optJSONObject("difficult")?.let { n -> for (k in n.keys()) n.getJSONObject(k).let { difficult[k] = Mark(it.getInt("right"), it.getInt("need")) } }
+                o.optJSONObject("level")?.let { n -> for (k in n.keys()) level[k] = n.getInt(k) }
             }
         } else {
             seedFromStats(c)
@@ -72,7 +85,9 @@ object Srs {
         for ((k, e) in cards) cs.put(k, JSONObject().put("interval", e.interval).put("due", e.due.toString()).put("reps", e.reps).put("lapses", e.lapses).put("seen", e.seen))
         val o = JSONObject().put("cards", cs).put("newDay", newDay)
             .put("newDone", JSONObject(newDone as Map<*, *>)).put("extraNew", JSONObject(extraNew as Map<*, *>)).put("rightToday", JSONObject(rightToday as Map<*, *>))
-            .put("about", "Each card: interval (days until it comes back), due date, reps (times got right in a row), lapses (times forgotten), seen (times answered).")
+            .put("difficult", JSONObject().apply { for ((k, m) in difficult) put(k, JSONObject().put("right", m.right).put("need", m.need)) })
+            .put("level", JSONObject(level as Map<*, *>))
+            .put("about", "Each card: interval (days until it comes back), due date, reps (times got right in a row), lapses (times forgotten), seen (times answered). difficult: marked cards, their right answers in a row and how many they need. level: misses so far.")
         file(c).writeText(o.toString(1))
     }
 
@@ -88,6 +103,32 @@ object Srs {
     /** How many times a card has been answered. A sentence rule uses it to change its sentence every time. */
     @Synchronized
     fun turn(c: Context, deck: Deck, card: Card): Int { ensure(c); return cards[key(deck, card)]?.seen ?: 0 }
+
+    /** The card's difficult mark, or null if it has none. */
+    @Synchronized
+    fun difficult(c: Context, deck: Deck, card: Card): Mark? { ensure(c); return difficult[key(deck, card)] }
+
+    @Synchronized
+    fun level(c: Context, deck: Deck, card: Card): Int { ensure(c); return level[key(deck, card)] ?: 0 }
+
+    /** Marks a card difficult, or takes the mark off. Its review date stays as it was until it passes or is missed. */
+    @Synchronized
+    fun setDifficult(c: Context, deck: Deck, card: Card, on: Boolean) {
+        ensure(c)
+        val k = key(deck, card)
+        if (on == (k in difficult)) return
+        if (on) difficult[k] = Mark(0, DIFFICULT_RIGHT) else difficult.remove(k)
+        save(c)
+    }
+
+    /** Whether one more right answer would pass the card, so it's done for the day. */
+    @Synchronized
+    fun passesNext(c: Context, deck: Deck, card: Card): Boolean = difficult(c, deck, card).let { it == null || it.right + 1 >= it.need }
+
+    /** Due today, or marked difficult and not passed yet. */
+    private fun isDue(k: String) = cards[k]?.let { !it.due.isAfter(today()) || k in difficult } == true
+    /** Right at its last answer, and not waiting to pass as a difficult card. */
+    private fun isLearned(k: String) = k !in difficult && (cards[k]?.reps ?: 0) > 0
 
     private fun newAllowed(deck: Deck) = maxOf(0, deck.newPerDay + (extraNew[deck.name] ?: 0) - (newDone[deck.name] ?: 0))
 
@@ -109,7 +150,7 @@ object Srs {
 
     private fun dueRules(c: Context, deck: Deck, bank: Bank, seed: Int): List<Int> {
         val t = today()
-        return readyRules(c, deck, bank).filter { cards[key(deck, deck.cards[it])]?.let { e -> !e.due.isAfter(t) } == true }
+        return readyRules(c, deck, bank).filter { isDue(key(deck, deck.cards[it])) }
             .shuffled(Random(t.toEpochDay() * 31 + seed)).sortedBy { cards.getValue(key(deck, deck.cards[it])).due }
     }
 
@@ -136,14 +177,14 @@ object Srs {
     @Synchronized
     fun learned(c: Context, deck: Deck): Int {
         ensure(c)
-        return deck.cards.count { cards[key(deck, it)]?.let { e -> e.reps > 0 } == true }
+        return deck.cards.count { isLearned(key(deck, it)) }
     }
 
-    /** The cards got right at their last answer. */
+    /** The cards got right at their last answer, without the difficult ones. */
     @Synchronized
     fun known(c: Context, deck: Deck): List<Int> {
         ensure(c)
-        return deck.cards.indices.filter { cards[key(deck, deck.cards[it])]?.let { e -> e.reps > 0 } == true }
+        return deck.cards.indices.filter { isLearned(key(deck, deck.cards[it])) }
     }
 
     @Synchronized
@@ -163,7 +204,7 @@ object Srs {
             return (dueRules(c, deck, bank, deckIndex) + newRules(c, deck, bank).take(newAllowed(deck))).take(left).toMutableList()
         }
         val t = today()
-        val due = deck.cards.indices.filter { cards[key(deck, deck.cards[it])]?.let { e -> !e.due.isAfter(t) } == true }
+        val due = deck.cards.indices.filter { isDue(key(deck, deck.cards[it])) }
             .shuffled(Random(t.toEpochDay() * 31 + deckIndex))
         val fresh = deck.cards.indices.filter { key(deck, deck.cards[it]) !in cards }.take(newLeft(c, deck))
         return (due + fresh).toMutableList()
@@ -193,6 +234,14 @@ object Srs {
             newDone[deck.name] = (newDone[deck.name] ?: 0) + 1
         }
         e.seen++
+        val mark = difficult[k]
+        if (!right) {
+            level[k] = (level[k] ?: 0) + 1
+            difficult[k] = Mark(0, mark?.need ?: MISSED_RIGHT)
+        } else if (mark != null) {
+            if (mark.right + 1 < mark.need) { difficult[k] = mark.copy(right = mark.right + 1); save(c); return }
+            difficult.remove(k); e.interval = 0 // Passed: back to normal reviews, starting tomorrow.
+        }
         if (right && deck.bank != null) rightToday[deck.name] = (rightToday[deck.name] ?: 0) + 1
         if (right) {
             e.interval = if (e.interval < 1) 1 else minOf(MAX_DAYS, Math.round(e.interval * 2.5).toInt())

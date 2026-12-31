@@ -73,6 +73,8 @@ private val SpeakParam = ActionParameters.Key<String>("speak")
 private val SpeakDeckParam = ActionParameters.Key<String>("speakDeck")
 private val SpeakFrontParam = ActionParameters.Key<String>("speakFront")
 
+private val DifficultParam = ActionParameters.Key<Boolean>("difficult")
+
 private fun dayKey(d: Int) = stringPreferencesKey("day$d")
 
 private fun parseQueue(saved: String, size: Int) =
@@ -240,6 +242,27 @@ class KanaWidget : GlanceAppWidget() {
                         contentAlignment = Alignment.Center,
                     ) { Text(if (quiet) "🔇" else "🔊", style = TextStyle(fontSize = 18.sp)) }
                     Spacer(GlanceModifier.width(8.dp))
+                    // The difficult mark. A narrow answer side has no room for it; tapping the card goes back to it.
+                    val mark = Srs.difficult(context, deck, card)
+                    val wideMark = rowW >= 330 * fontScale
+                    if (!shown || rowW >= 220 * fontScale) {
+                        val count = mark?.let { "${it.right}/${it.need}" }
+                        val level = Srs.level(context, deck, card)
+                        val label = if (count != null && level > 0) "Level $level · $count" else listOfNotNull("Difficult", count).joinToString(" ")
+                        Box(
+                            GlanceModifier.width(if (wideMark) (122 * fontScale).dp else h).height(h).cornerRadius(22.dp).background(if (mark != null) Accent else BoxFill)
+                                .clickable(actionRunCallback<DifficultAction>(
+                                    actionParametersOf(SpeakDeckParam to deck.name, SpeakFrontParam to card.front, DifficultParam to (mark == null)),
+                                )),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                if (wideMark) label else count ?: "🚩", maxLines = 1,
+                                style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.Bold, color = if (mark != null) OnAccent else Ink),
+                            )
+                        }
+                        Spacer(GlanceModifier.width(8.dp))
+                    }
                     if (!shown) {
                         pill("Show", true, GlanceModifier.defaultWeight().height(h), actionRunCallback<FlipAction>())
                     } else {
@@ -551,6 +574,8 @@ private suspend fun answer(context: Context, id: GlanceId, right: Boolean) {
         answered = Triple(deck, deck.cards[q[0]], since?.let { now - it })
         val c = q.removeAt(0)
         if (!right) q.add(minOf(3, q.size), c)
+        // A difficult card comes round again today until it has been right often enough.
+        else if (!Srs.passesNext(context, deck, deck.cards[c])) q.add(minOf(5, q.size), c)
         p.setQueue(d, q); p[ShownKey] = false; p[CardSinceKey] = now
     }
     val done = answered ?: return
@@ -568,6 +593,17 @@ class GotAction : ActionCallback {
 class AgainAction : ActionCallback {
     override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) =
         answer(context, glanceId, right = false)
+}
+
+/** Marks the card difficult, or takes the mark off. The card stays where it is. */
+class DifficultAction : ActionCallback {
+    override suspend fun onAction(context: Context, glanceId: GlanceId, parameters: ActionParameters) {
+        val deck = CardStore.decks(context).firstOrNull { it.name == parameters[SpeakDeckParam] } ?: return
+        val card = deck.cards.firstOrNull { it.front == parameters[SpeakFrontParam] } ?: return
+        Srs.setDifficult(context, deck, card, parameters[DifficultParam] ?: return)
+        // Changing the state is what makes the widget redraw.
+        change(context, glanceId) { p, _ -> p[StatsRevKey] = (p[StatsRevKey] ?: 0) + 1 }
+    }
 }
 
 class DeckAction : ActionCallback {
