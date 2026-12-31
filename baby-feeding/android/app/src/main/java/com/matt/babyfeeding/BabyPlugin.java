@@ -23,7 +23,7 @@ import org.json.JSONObject;
 // PluginCall.getLong() ignores small numbers, so numbers are read from getData().
 public class BabyPlugin extends Plugin {
     private static volatile BabyPlugin open;
-    private String wanted;
+    private String wanted, entry;
     private volatile Updater.Update update;
 
     static void tell(String event) {
@@ -49,6 +49,7 @@ public class BabyPlugin extends Plugin {
     private void want(Intent i) {
         if (i == null || i.getStringExtra("open") == null) return;
         wanted = i.getStringExtra("open");
+        entry = i.getStringExtra("entry");
         i.removeExtra("open");
     }
 
@@ -98,9 +99,13 @@ public class BabyPlugin extends Plugin {
     /** What a tap on the widget asked the app to show. Answers once. */
     @PluginMethod
     public void launch(PluginCall call) {
-        call.resolve(new JSObject().put("open", wanted == null ? "" : wanted));
-        wanted = null;
+        call.resolve(new JSObject().put("open", wanted == null ? "" : wanted).put("entry", entry == null ? "" : entry));
+        wanted = entry = null;
     }
+
+    /** The microphone button. */
+    @PluginMethod
+    public void voice(PluginCall call) { getContext().startActivity(new Intent(getContext(), Voice.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); call.resolve(); }
 
     @PluginMethod
     public void version(PluginCall call) { call.resolve(new JSObject().put("build", Updater.installed(getContext()))); }
@@ -136,6 +141,33 @@ public class BabyPlugin extends Plugin {
                 call.reject("The update did not download. " + e.getMessage());
             }
         }, "install").start();
+    }
+
+    /** Opens the scanner, for barcodes or (qr) for an invite. Answers with an empty code if it was closed. */
+    @PluginMethod
+    public void scan(PluginCall call) { getActivity().runOnUiThread(() -> Scanner.scan(getActivity(), call)); }
+
+    /** The copied text. The page asks only when "Paste invite" is tapped, because a web view may not read it. */
+    @PluginMethod
+    public void paste(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            android.content.ClipData d = ((android.content.ClipboardManager) getContext().getSystemService(android.content.Context.CLIPBOARD_SERVICE)).getPrimaryClip();
+            CharSequence t = d == null || d.getItemCount() == 0 ? "" : d.getItemAt(0).coerceToText(getContext());
+            call.resolve(new JSObject().put("text", t == null ? "" : t.toString()));
+        });
+    }
+
+    /** Reads the text in a photo: data is a JPEG in base64, the answer is lines with their place. */
+    @PluginMethod
+    public void readLabel(PluginCall call) { Scanner.read(call.getString("data", ""), call); }
+
+    /** Asks one of the two food databases. Not from the page, because they don't all allow web pages to ask. */
+    @PluginMethod
+    public void lookup(PluginCall call) {
+        new Thread(() -> {
+            try { call.resolve(Scanner.lookup(call.getString("url", ""))); }
+            catch (Exception e) { call.reject("No answer. " + e.getMessage()); }
+        }, "lookup").start();
     }
 
     @PluginMethod

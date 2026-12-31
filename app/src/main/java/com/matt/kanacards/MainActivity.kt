@@ -12,7 +12,6 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.glance.appwidget.updateAll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
@@ -26,8 +25,12 @@ class MainActivity : Activity() {
     private lateinit var voiceStatus: TextView
     private lateinit var cardStatus: TextView
     private lateinit var statsText: TextView
+    private lateinit var missedText: TextView
+    private lateinit var formBars: LinearLayout
     private lateinit var voiceChoice: Button
+    private lateinit var autoplayChoice: Button
     private lateinit var clipStatus: TextView
+    private lateinit var wordsChoice: Button
     private var downloading = false
     private lateinit var updateStatus: TextView
     private lateinit var updateButton: Button
@@ -49,7 +52,7 @@ class MainActivity : Activity() {
         }.also { col.addView(it) }
 
         text("Kana Cards", 28f)
-        text("Hiragana, katakana and N5 kanji on your home screen. Tap 🔊 on a card to hear it in Google Translate's voice. Clips are saved, so cards you've heard play offline.", 16f, "#CBCFBB")
+        text("Hiragana, katakana, kanji and common words on your home screen. Tap 🔊 on a card to hear it in Google Translate's voice. Clips are saved, so cards you've heard play offline.", 16f, "#CBCFBB")
 
         text("Voice", 20f)
         voiceStatus = text("Checking the Japanese voice…", 15f, "#CBCFBB")
@@ -57,6 +60,10 @@ class MainActivity : Activity() {
             Speaker.setUsesGoogle(this, !Speaker.usesGoogle(this)); showVoiceChoice()
         }
         showVoiceChoice()
+        autoplayChoice = button("") {
+            Speaker.setAutoplays(this, !Speaker.autoplays(this)); showAutoplayChoice()
+        }
+        showAutoplayChoice()
         button("Test the voice") { scope.launch { Speaker.say(this@MainActivity, "こんにちは") } }
         clipStatus = text("", 14f, "#CBCFBB")
         button("Download Google voice for all cards") { downloadClips() }
@@ -75,8 +82,37 @@ class MainActivity : Activity() {
             if (mgr.isRequestPinAppWidgetSupported) mgr.requestPinAppWidget(ComponentName(this, KanaWidgetReceiver::class.java), null, null)
         }
 
+        text("Words and sentences", 20f)
+        text("The 語 tab teaches common words, with their forms, their kanji and a sentence: up to 5 new words a day. " +
+            "The 文 tab uses those words in sentences: you fill in a verb form, an adjective or a particle, up to 10 a day. It opens once you've studied ${Sentences.VERBS_NEEDED} verbs in 語. " +
+            "Turn both off to go back to only kana and kanji. Your progress in every tab is kept either way.", 15f, "#CBCFBB")
+        wordsChoice = button("") {
+            CardStore.setShowsWords(this, !CardStore.showsWords(this))
+            showWordsChoice()
+            cardStatus.text = countText()
+            showClipStatus()
+            if (Speaker.usesGoogle(this)) downloadClips()
+            scope.launch { redrawAll(this@MainActivity) }
+        }
+        showWordsChoice()
+
+        text("Missed cards", 20f)
+        text("Each time you miss a card, on any tab, its level goes up by one and it needs ${Srs.PASSES} right answers in a row before it counts as known. " +
+            "Another miss starts the count over. It keeps coming round, a few cards apart, and carries on the next day if you stop. " +
+            "Once it's through, it's back the next day like any other card.", 15f, "#CBCFBB")
+        missedText = text("", 15f)
+
+        text("In the car", 20f)
+        text("Kana Cards shows up in Android Auto as a music app: the card fills the player, then the answer is spoken. " +
+            "The first time, in the phone's Android Auto settings, tap Version and permission info about 10 times, open the menu (three dots), Developer settings, " +
+            "and turn on Unknown sources. Listening doesn't change your review dates.", 15f, "#CBCFBB")
+        button("Play the cards on this phone") {
+            startForegroundService(Intent(this, PlayerService::class.java).setAction(PlayerService.PLAY))
+        }
+
         text("Progress", 20f)
         statsText = text("", 15f, "#FFFFFF")
+        formBars = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also { col.addView(it) }
         text("The app keeps these stats by itself, inside the app. Nothing to save by hand. Updates keep them.", 14f, "#CBCFBB")
         button("Export a copy of the stats file (optional)") {
             startActivityForResult(
@@ -106,6 +142,15 @@ class MainActivity : Activity() {
     private fun showVoiceChoice() {
         voiceChoice.text = if (Speaker.usesGoogle(this)) "Voice: Google Translate (tap to use the phone's voice)"
         else "Voice: phone's voice (tap to use Google Translate)"
+    }
+
+    private fun showAutoplayChoice() {
+        autoplayChoice.text = if (Speaker.autoplays(this)) "Say kanji and words by themselves on Show: on (tap to turn off)"
+        else "Say kanji and words by themselves on Show: off (tap to turn on)"
+    }
+
+    private fun showWordsChoice() {
+        wordsChoice.text = if (CardStore.showsWords(this)) "語 and 文 tabs: on (tap to hide them)" else "語 and 文 tabs: off (tap to show them)"
     }
 
     override fun onPause() { Updater.listener = null; super.onPause() }
@@ -143,7 +188,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun allSpeech() = CardStore.decks(this).flatMap { d -> d.cards.map { it.speak } }.distinct()
+    private fun allSpeech() = CardStore.decks(this).filter { it.bank == null }.flatMap { d -> d.cards.map { it.speak } }.distinct()
 
     private fun showClipStatus(extra: String? = null) {
         val all = allSpeech()
@@ -159,7 +204,8 @@ class MainActivity : Activity() {
     /** Saves Google's clip for every card while the app is open, so the widget never needs the internet. */
     private fun downloadClips() {
         if (downloading) return
-        val all = allSpeech()
+        // Sentences change every time, so only the ones coming up today are saved.
+        val all = allSpeech() + Sentences.upcoming(this)
         if (all.all { Speaker.hasClip(this, it) }) return
         downloading = true
         scope.launch {
@@ -188,6 +234,9 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         statsText.text = Stats.summary(this)
+        val missed = CardStore.decks(this).flatMap { d -> d.cards.mapNotNull { x -> Srs.passes(this, d, x)?.let { "${x.front} $it/${Srs.PASSES} (level ${Srs.level(this, d, x)})" } } }
+        missedText.text = if (missed.isEmpty()) "No missed cards waiting." else "Still to pass: " + missed.joinToString(" · ")
+        showForms()
         cardStatus.text = countText()
         showClipStatus()
         if (Speaker.usesGoogle(this)) downloadClips()
@@ -203,10 +252,32 @@ class MainActivity : Activity() {
         }
     }
 
+    /** This week's sentence results: a bar for each form, and the rule to work on. */
+    private fun showForms() {
+        formBars.removeAllViews()
+        val deck = CardStore.decks(this).firstOrNull { it.bank != null } ?: return
+        val results = Stats.formResults(this, deck)
+        if (results.forms.isEmpty()) return
+        val dp = resources.displayMetrics.density
+        fun line(s: String, size: Float) = TextView(this).apply { text = s; textSize = size; setTextColor(Color.WHITE); setPadding(0, (8 * dp).toInt(), 0, (4 * dp).toInt()) }
+        formBars.addView(line("Sentences this week, right by form", 16f))
+        for ((form, percent) in results.forms) {
+            val color = Color.parseColor(if (percent < 70) "#E4F2A0" else "#CBCFBB")
+            val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+            row.addView(TextView(this).apply { text = form; textSize = 14f; setTextColor(color) }, LinearLayout.LayoutParams((130 * dp).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT))
+            val track = LinearLayout(this).apply { weightSum = 100f }
+            track.addView(android.view.View(this).apply { setBackgroundColor(color) }, LinearLayout.LayoutParams(0, (10 * dp).toInt(), maxOf(2, percent).toFloat()))
+            row.addView(track, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(TextView(this).apply { text = "$percent%"; textSize = 14f; setTextColor(color); gravity = Gravity.END }, LinearLayout.LayoutParams((48 * dp).toInt(), LinearLayout.LayoutParams.WRAP_CONTENT))
+            formBars.addView(row)
+        }
+        results.weakest?.let { formBars.addView(line("Work on: $it", 14f)) }
+    }
+
     private fun countText(): String {
         val decks = CardStore.decks(this)
-        return decks.joinToString("\n") { "${it.name}: ${Srs.learned(this, it)} of ${it.cards.size} learned" } +
-            "\nUp to ${Srs.NEW_PER_DAY} new cards a day per deck. Cards you know come back after 1 day, then about 3, 8, 20 days and so on."
+        return decks.joinToString("\n") { if (it.bank != null) "${it.name}: ${Srs.learned(this, it)} of ${it.cards.size} rules learned, up to ${it.bank.perDay} sentences a day" else "${it.name}: ${Srs.learned(this, it)} of ${it.cards.size} learned, up to ${it.newPerDay} new a day" } +
+            "\nCards you know come back after 1 day, then about 3, 8, 20 days and so on."
     }
 
     private fun refresh() {
@@ -214,7 +285,7 @@ class MainActivity : Activity() {
         scope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { CardStore.refresh(this@MainActivity) } }
             result.onSuccess {
-                KanaWidget().updateAll(this@MainActivity)
+                redrawAll(this@MainActivity)
                 cardStatus.text = "Updated ✓  " + countText()
             }.onFailure {
                 cardStatus.text = "Couldn't get new cards (${it.message}). New cards also come with each app update.\n" + countText()

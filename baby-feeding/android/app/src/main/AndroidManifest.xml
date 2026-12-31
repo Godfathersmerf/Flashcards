@@ -24,6 +24,16 @@
 
         </activity>
 
+        <!-- Listens for a spoken command, over the app. -->
+        <activity
+            android:name=".Voice"
+            android:theme="@style/AppTheme.Voice"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|density"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:excludeFromRecents="true"
+            android:exported="false" />
+
         <receiver android:name=".BabyWidget" android:exported="false" android:label="Baby Feeding">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -45,6 +55,9 @@
         <receiver android:name=".Updater$Result" android:exported="false" />
         <service android:name=".Updater$Daily" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
 
+        <!-- Google Play services downloads these when the app is installed, so the first scan works right away. -->
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ocr,barcode_ui" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -57,6 +70,11 @@
     </application>
 
     <!-- Permissions -->
+
+    <!-- So the voice reply can find the phone's text-to-speech. -->
+    <queries>
+        <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
+    </queries>
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- The expiry reminder has to fire on the minute, without asking for an extra setting. -->

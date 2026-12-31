@@ -56,7 +56,11 @@ public class WidgetTest {
     private static long at(int day, int hour, int min) { return ZonedDateTime.of(2026, 12, day, hour, min, 0, 0, LA).toInstant().toEpochMilli(); }
 
     private View draw(long now, int height) {
-        return BabyWidget.build(c, now, height).apply(c, new FrameLayout(c));
+        return draw(now, 340, height);
+    }
+
+    private View draw(long now, int width, int height) {
+        return BabyWidget.build(c, now, width, height).apply(c, new android.appwidget.AppWidgetHostView(c)); // the list only fills inside a host view
     }
 
     private static String text(View v, int id) { return ((TextView) v.findViewById(id)).getText().toString(); }
@@ -216,6 +220,147 @@ public class WidgetTest {
         assertThrows(org.json.JSONException.class, () -> Updater.newer(feed, json.replace("BabyFeeding.apk", "../x.apk"), 6));
     }
 
+    @Test
+    public void solidFoodIsAFeedButNoMilk() throws Exception {
+        String f = "{\"n\":\"4 oz Peas\",\"s\":113,\"q\":0.5,\"v\":{\"kcal\":60}}";
+        Entry e = Entry.fromJson("p1", new org.json.JSONObject().put("at", at(20, 9, 0)).put("k", "fed").put("t", "Food: 4 oz Peas").put("f", new org.json.JSONObject(f)));
+        Entry bare = new Entry("p1", e.at, "fed", e.amount, null, false, false);
+        db.receive(Collections.singletonList(bare)); // as an older version kept it
+        assertTrue("details are added later", db.receive(Collections.singletonList(e)));
+        assertFalse("once", db.receive(Collections.singletonList(e)));
+        assertFalse("and stay", db.receive(Collections.singletonList(bare)));
+        db.log("fed", "3 oz", at(20, 10, 0));
+        Entry kept = db.recent(at(20, 11, 0)).get(1);
+        assertEquals(60, new org.json.JSONObject(kept.food).getJSONObject("v").getInt("kcal"));
+        assertEquals("4 oz Peas", new SyncClient("https://x", "s").unseal("p1", new SyncClient("https://x", "s").seal(kept)).toJson().getJSONObject("f").getString("n"));
+        assertEquals("2 feeds today · 3 oz", text(draw(at(20, 11, 0), 300), R.id.today));
+    }
+
+    @Test
+    public void oldLogsGetTheFoodColumn() {
+        db.close();
+        android.database.sqlite.SQLiteDatabase old = c.openOrCreateDatabase("log.db", 0, null);
+        old.execSQL("DROP TABLE IF EXISTS entries");
+        old.execSQL("CREATE TABLE entries(id TEXT PRIMARY KEY, at INTEGER NOT NULL, k TEXT NOT NULL, t TEXT, by TEXT, del INTEGER NOT NULL, p INTEGER NOT NULL, seq INTEGER NOT NULL)");
+        old.execSQL("INSERT INTO entries VALUES('a', " + at(20, 9, 0) + ", 'fed', '3 oz', NULL, 0, 0, 1)");
+        old.setVersion(1);
+        old.close();
+        db.setCursor(99);
+        assertEquals("3 oz", db.recent(at(20, 10, 0)).get(0).amount);
+        assertEquals("fetches the shared log again", 0, db.cursor());
+    }
+
+    @Test
+    public void onlyTheFoodDatabasesAreAsked() {
+        assertTrue(Scanner.allowed("https://world.openfoodfacts.org/api/v2/product/1.json"));
+        assertFalse(Scanner.allowed("https://world.openfoodfacts.org.evil.example/api/"));
+    }
+
+    private Commands.Reply say(String words, long now) { return Commands.run(db, Commands.parse(Collections.singletonList(words), false, "oz", now, LA), now, LA); }
+
+    @Test
+    public void spokenCommandsUseTheSameLog() {
+        assertEquals("Ate 4 oz, 9:40 AM.", say("fed 4 ounces 20 minutes ago", at(20, 10, 0)).text);
+        assertEquals("Fed at 9:40 AM · 4 oz", text(draw(at(20, 10, 0), 300), R.id.fed));
+        assertEquals("Fell asleep, 10:05 AM.", say("asleep", at(20, 10, 5)).text);
+        Commands.Reply r = say("asleep", at(20, 10, 6));
+        assertFalse(r.ok);
+        assertEquals("Nothing logged. Asleep since 10:05 AM already.", r.text);
+        assertFalse("before the last sleep entry", say("woke up 2 hours ago", at(20, 10, 30)).ok);
+        assertEquals(2, db.recent(at(20, 11, 0)).size());
+        assertEquals("Woke up, 11:00 AM.\nAte 3 oz, 11:00 AM.", say("woke up and ate 3 ounces", at(20, 11, 0)).text);
+        assertEquals("Fed at 11:00 AM · 3 oz.\n2 feeds today · 7 oz.\nAwake since 11:00 AM.", say("when was the last feed", at(20, 11, 5)).text);
+        assertTrue(say("undo", at(20, 11, 6)).ok);
+        assertEquals(3, db.recent(at(20, 11, 7)).size());
+        assertEquals("Ate 4 ounces, 9:40 AM. 2 feeds today, 7 ounces.", Commands.aloud("Ate 4 oz, 9:40 AM.\n2 feeds today · 7 oz."));
+    }
+
+    @Test
+    @Config(sdk = 34)
+    public void voiceScreenListensLogsAndUndoes() throws Exception {
+        org.robolectric.android.controller.ActivityController<Voice> v = org.robolectric.Robolectric.buildActivity(Voice.class).setup();
+        org.robolectric.shadows.ShadowActivity s = Shadows.shadowOf(v.get());
+        org.robolectric.shadows.ShadowActivity.IntentForResult ask = s.getNextStartedActivityForResult();
+        assertEquals(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH, ask.intent.getAction());
+        s.receiveResult(ask.intent, android.app.Activity.RESULT_OK, heard("fed"));
+        ask = s.getNextStartedActivityForResult();
+        assertEquals("How much? Say the ounces", ask.intent.getStringExtra(android.speech.RecognizerIntent.EXTRA_PROMPT));
+        s.receiveResult(ask.intent, android.app.Activity.RESULT_OK, heard("four"));
+        long now = System.currentTimeMillis();
+        assertEquals("4 oz", db.recent(now).get(0).amount);
+        View page = v.get().findViewById(android.R.id.content);
+        page.measure(View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY));
+        page.layout(0, 0, 1200, 900);
+        Bitmap b = Bitmap.createBitmap(1200, 900, Bitmap.Config.ARGB_8888);
+        page.draw(new Canvas(b));
+        new File("build/widget").mkdirs();
+        try (FileOutputStream o = new FileOutputStream("build/widget/voice.png")) { b.compress(Bitmap.CompressFormat.PNG, 100, o); }
+        java.util.ArrayList<View> undo = new java.util.ArrayList<>();
+        page.findViewsWithText(undo, "Undo", View.FIND_VIEWS_WITH_TEXT);
+        undo.get(0).performClick();
+        assertTrue(db.recent(now).isEmpty());
+        v.destroy();
+    }
+
+    @Test
+    public void onlyGeminiStartsListening() {
+        android.net.Uri gemini = android.net.Uri.parse("android-app://com.google.android.googlequicksearchbox"), home = android.net.Uri.parse("android-app://com.google.android.apps.nexuslauncher");
+        android.content.Intent open = new android.content.Intent(android.content.Intent.ACTION_MAIN);
+        assertTrue(Voice.askedFor(open, gemini));
+        assertTrue(Voice.askedFor(open, android.net.Uri.parse("android-app://com.google.android.apps.bard")));
+        assertFalse("icon", Voice.askedFor(open, home));
+        assertFalse("unknown", Voice.askedFor(open, null));
+        assertFalse("widget", Voice.askedFor(new android.content.Intent("open.fed").putExtra("open", "fed"), gemini));
+        assertFalse("recent apps", Voice.askedFor(new android.content.Intent(open).addFlags(android.content.Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY), gemini));
+    }
+
+    private static android.content.Intent heard(String words) {
+        return new android.content.Intent().putStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS, new java.util.ArrayList<>(Collections.singletonList(words)));
+    }
+
+    /** The rows of the large widget as text, top to bottom. */
+    private List<String> rows(View v) {
+        android.widget.ListAdapter a = ((android.widget.ListView) v.findViewById(R.id.list)).getAdapter();
+        List<String> out = new java.util.ArrayList<>();
+        for (int i = 0; i < a.getCount(); i++) {
+            View r = a.getView(i, null, new FrameLayout(c));
+            out.add(r.findViewById(R.id.d_name) != null ? text(r, R.id.d_name) + " | " + text(r, R.id.d_total)
+                : text(r, R.id.e_what) + " | " + text(r, R.id.e_more) + " | " + text(r, R.id.e_time));
+        }
+        return out;
+    }
+
+    @Test
+    public void largeWidgetListsPastFeeds() {
+        assertEquals("No feeds logged yet", text(draw(at(20, 7, 0), 600), R.id.empty));
+        db.configure("https://x.firebaseio.com", "s", "Matt", "oz", 0);
+        db.log("fed", "4.5 oz", at(19, 21, 0));
+        db.log("slept", null, at(19, 22, 0));
+        db.log("woke", null, at(20, 1, 0));
+        db.receive(Collections.singletonList(new Entry("a", at(20, 1, 10), "fed", "3.5 oz", "Sam", false, false)));
+        db.log("made", null, at(20, 7, 50));
+        db.log("fed", "3 oz", at(20, 8, 0));
+        long now = at(20, 9, 0);
+        View v = draw(now, 600);
+        assertEquals("Fed at 8:00 AM", text(v, R.id.fed));
+        assertEquals("3 oz", text(v, R.id.fed_amount));
+        assertEquals(Arrays.asList("Today | 2 feeds · 6.5 oz · 1 h sleep", "Ate 3 oz | after 6 h 50 min | 8:00 AM", "Ate 3.5 oz | after 4 h 10 min · Sam | 1:10 AM",
+            "Yesterday | 1 feed · 4.5 oz · 2 h sleep", "Ate 4.5 oz |  | 9:00 PM"), rows(v));
+        BabyWidget.act(c, BabyWidget.VIEW, "all", now);
+        List<String> all = rows(draw(now, 600));
+        assertEquals(8, all.size());
+        assertEquals("Woke up | after 3 h | 1:00 AM", all.get(4));
+        BabyWidget.act(c, BabyWidget.VIEW, "trends", now);
+        v = draw(now, 600);
+        assertTrue(shown(v, R.id.trends));
+        assertEquals("Eaten · avg 5.5 oz", text(v, R.id.eaten_title));
+        assertEquals("Sleep · avg 1.5 h", text(v, R.id.slept_title));
+        assertEquals(2, rows(v).size());
+        db.configure("https://x.firebaseio.com", "s", "Matt", "oz", at(20, 2, 0));
+        BabyWidget.act(c, BabyWidget.VIEW, "feeds", now);
+        assertEquals("a cleared list stays cleared, the totals stay whole", Arrays.asList("Today | 2 feeds · 6.5 oz · 1 h sleep", "Ate 3 oz | after 6 h 50 min | 8:00 AM"), rows(draw(now, 600)));
+    }
+
     /** Pictures of the widget, kept with the build so its look can be checked. */
     @Test
     public void pictures() throws Exception {
@@ -238,11 +383,31 @@ public class WidgetTest {
         RuntimeEnvironment.setQualifiers("+night");
         BabyWidget.act(c, BabyWidget.BACK, null, now);
         save("dark", at(20, 17, 0), 340, 250);
+        for (int d = 13; d < 20; d++) {
+            db.log("slept", null, at(d, 0, 30));
+            db.log("woke", null, at(d, 5 + d % 3, 40));
+            for (int h : new int[] {0, 6, 9, 12, 16, 20}) db.log("fed", h == 9 ? "2.5 oz" : d % 2 == 0 ? "3 oz" : "4 oz", at(d, h, 5 + d));
+        }
+        save("big-none", at(20, 17, 0), 376, 620);
+        save("big-370", now, 340, 370);
+        RuntimeEnvironment.setQualifiers("+notnight");
+        save("big-feeds", now, 376, 620);
+        BabyWidget.act(c, BabyWidget.VIEW, "all", now);
+        save("big-all", now, 376, 620);
+        BabyWidget.act(c, BabyWidget.VIEW, "trends", now);
+        save("big-trends", now, 376, 620);
+        BabyWidget.act(c, BabyWidget.FED, null, now);
+        save("big-amounts", at(20, 14, 5) - 35 * Rules.MIN, 340, 470);
+        save("big-trends-370", now, 340, 370);
+        RuntimeEnvironment.setFontScale(1.3f);
+        save("big-trends-text", now, 376, 620);
+        BabyWidget.act(c, BabyWidget.VIEW, "all", now);
+        save("big-all-text", now, 376, 620);
     }
 
     private void save(String name, long now, int w, int h) throws Exception {
         float d = c.getResources().getDisplayMetrics().density;
-        View v = draw(now, h);
+        View v = draw(now, w, h);
         v.measure(View.MeasureSpec.makeMeasureSpec((int) (w * d), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec((int) (h * d), View.MeasureSpec.EXACTLY));
         v.layout(0, 0, v.getMeasuredWidth(), v.getMeasuredHeight());
         Bitmap b = Bitmap.createBitmap(v.getWidth(), v.getHeight(), Bitmap.Config.ARGB_8888);
