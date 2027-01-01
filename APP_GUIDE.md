@@ -699,8 +699,10 @@ Copy [`PlayerService.kt`](https://github.com/Godfathersmerf/Flashcards/blob/main
 
 - Start with the most useful content. Kana Cards plays kanji and words, and the basic letters only when picked.
 - Mix the lists, so that a short drive has some of each.
-- Show the question, wait, then say the answer. The owner asked for a 2-second wait. The released build still waits 3.5.
-- The car gives you play, next and back, so give those buttons the app's main actions. The owner asked for this: Next early shows the answer, Next on the answer means "got it", and Back means "missed it". No press marks nothing. You can't go back a card then. This is in [pull request 19](https://github.com/Godfathersmerf/Flashcards/pull/19) and wasn't released when this was written. In the released build, listening doesn't change review dates or statistics.
+- Show the question, wait 2 seconds, then say the answer. Leave the answer up for 4 seconds, so that there is time to mark it.
+- The car gives you play, next and back, so give those buttons the app's main actions. The owner asked for this: Next early shows the answer, Next on the answer means "got it", and Back means "missed it". You can't go back a card then. This is in Kana Cards from build 46.
+- A card that nobody presses a button on isn't marked, so just listening doesn't change review dates or statistics. Knowing a card that wasn't due doesn't move its date either.
+- Save a mark outside the player, so that it is kept when the car is switched off right after.
 - Don't use a double tap. The app would have to wait after every press to see if a second one comes.
 - Leave out anything that needs reading.
 
