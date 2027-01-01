@@ -105,7 +105,8 @@ class MainActivity : Activity() {
         text("In the car", 20f)
         text("Kana Cards shows up in Android Auto as a music app: the card fills the player, then the answer is spoken. " +
             "The first time, in the phone's Android Auto settings, tap Version and permission info about 10 times, open the menu (three dots), Developer settings, " +
-            "and turn on Unknown sources. Listening doesn't change your review dates.", 15f, "#CBCFBB")
+            "and turn on Unknown sources. " +
+            "Next shows the answer, then Next again means you got it. Back means you missed it. Cards you only listen to aren't marked.", 15f, "#CBCFBB")
         button("Play the cards on this phone") {
             startForegroundService(Intent(this, PlayerService::class.java).setAction(PlayerService.PLAY))
         }
